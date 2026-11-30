@@ -1,0 +1,32 @@
+---
+title: "Data Story"
+subtitle: "Agricultural, demographic, landscape, and respondent-frame context across five project districts"
+---
+
+The unified Shiny dashboard presents the descriptive BPS-related indicator explorer, agricultural landscape layers, respondent-frame summaries, and quality context in one application. Launch it from the project root with:
+
+    Rscript -e 'shiny::runApp("dashboard")'
+
+## Project geography
+
+The project covers Kabupaten Takalar, Nagekeo, Kupang, Timor Tengah Selatan, and Timor Tengah Utara. Phase 2 provides five validated district boundaries and 874 2026 GDB village-boundary features. Administrative boundary coverage does not imply complete indicator coverage.
+
+## Agricultural and socioeconomic context
+
+The Phase 3 explorer uses source-traceable, prepared 2023 BPS-related district and kecamatan metrics. The dashboard retains table/worksheet metadata, indicator definitions, units, and comparability flags. Many definitions and units remain pending; empty metric coverage is not converted to zero. No trend is shown unless source periods are comparable. See the [indicator catalogue](docs/dashboard_indicator_catalogue.html) and [dashboard methods](docs/dashboard_methodology.html).
+
+The Phase 4 landscape explorer includes mapped paddy-source polygons, OSM roads, and district-specific agricultural, transport, settlement, built-environment, and facility layers. Layer definitions, vintages, and coverage vary. These are descriptive map sources, not complete agricultural inventories or travel-accessibility measures. Rivers were not available, and the inspected Kupang irrigation source was empty. See the [spatial catalogue](docs/spatial_data_catalogue.html), [coverage report](docs/spatial_coverage_report.html), and [methods](docs/spatial_explorer_methodology.html).
+
+## Respondent-frame context
+
+The audited source list has 998 candidate records. Eligibility remains undetermined; the workbook does not provide an approved farmer definition. Of the records, 666 have ages in the previously proposed 18–29 band, 131 fall outside it, and 201 have missing age. Only 215 records have both village and subdistrict text, and strict name matching links 92 records to seven reference village units. These figures describe the source list, not the intended target population.
+
+The respondent frame is incomplete for probability selection. No people or candidate locations are mapped; frame details appear as aggregate-only diagnostics. Read the [respondent-frame assessment](docs/respondent_frame_assessment.html) before interpreting candidate counts.
+
+## Coverage and quality
+
+Source presence, geographic matching, and missingness are distinct. A missing layer, unmatched geography, or blank indicator is not a zero or evidence that a real-world feature is absent. The dashboard provides coverage notes at the source and geography levels.
+
+## Documentation
+
+Browse the [documentation library](docs/index.html) for Phase 1–6 inventories, catalogues, methods, QA reports, and decision records. For spatial and sampling inference, use the separate [Sampling Decisions page](analysis.html).

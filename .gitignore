@@ -1,0 +1,27 @@
+.DSStore
+
+.env
+
+data/raw
+data/processed
+
+
+/.quarto/
+**/*.quarto_ipynb
+
+# Processed products may include restricted candidate aggregates or full
+# administrative geometry. Review before committing or publishing.
+/data/processed/
+/data/private/
+/outputs/
+renv/library/
+renv/staging/
+
+
+/docs/
+eda.R
+spatial_eval.qmd
+
+README.md
+
+*sqlite.bak

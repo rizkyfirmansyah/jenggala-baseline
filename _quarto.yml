@@ -1,0 +1,19 @@
+project:
+  type: website
+  output-dir: _site
+
+website:
+  title: "Jenggala Agricultural Context"
+  navbar:
+    left:
+      - href: index.qmd
+        text: "Data Story"
+      - href: analysis.qmd
+        text: "Sampling Decisions"
+
+format:
+  html:
+    theme: cosmo
+    toc: true
+    code-fold: true
+    embed-resources: false
