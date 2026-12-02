@@ -1,6 +1,78 @@
 ---
 title: "Quantitative design and spatial analysis"
-subtitle: "Spatial evidence, frame feasibility, and design diagnostics"
+subtitle: "Candidate frame, proposed sampling design, and respondent tables"
+format:
+  html:
+    toc: true
+    code-fold: true
+    embed-resources: false
+execute:
+  echo: false
+  warning: false
 ---
 
-## Current evidence and design status
+## Candidate recipient frame
+
+The consolidated workbook contains a candidate-recipient table assembled from district files. The table below shows the fields needed to describe the frame while excluding names, telephone numbers, personal addresses, free-text team notes, and row-level source identifiers. Search and sort are available; each page shows 10 records.
+
+```{r}
+library(readxl)
+library(dplyr)
+library(DT)
+
+candidate_path <- "../../data/processed/Jenggala_Konsolidasi_Calon_Penerima SN 301126.xlsx"
+candidate_raw <- read_excel(candidate_path, sheet = "Calon_Penerima", .name_repair = "minimal")
+candidate_fields <- c(
+  "Kabupaten", "Provinsi", "Nama Kelompok (standar)",
+  "Desa (dari profil kelompok)", "Kecamatan (dari profil kelompok)",
+  "Jenis Kelamin", "Usia", "Kelompok Usia (target 18–29)",
+  "Dihitung?", "Flag Kualitas Data"
+)
+candidate_table <- candidate_raw |>
+  select(any_of(candidate_fields))
+
+datatable(
+  candidate_table,
+  rownames = FALSE,
+  filter = "top",
+  options = list(pageLength = 10, lengthMenu = c(10, 25, 50), scrollX = TRUE)
+) |>
+  formatStyle(columns = names(candidate_table), `white-space` = "nowrap")
+```
+
+The workbook has `r nrow(candidate_raw)` candidate rows in this sheet. These are candidate records, not a verified eligible population; the quality flags and missing frame fields should be reviewed before drawing a probability sample.
+
+## Proposed stratified random sample of 530
+
+The intended design is a stratified random sample with a target of 530 respondents. Kabupaten can serve as the primary stratum, with proportional allocation from the eligible frame (\(n_h = 530 \times N_h/N\)); within each stratum, respondents would be selected at random. Any additional balancing by sex or age should be specified before selection, and the selection process should retain a random seed and inclusion probabilities for reproducibility.
+
+The supplied `sampled_respondents_530.xlsx` currently contains **317 data rows** in a random seed, or inclusion probabilities, so the records below cannot yet be verified as a completed 530-person stratified random sample. The updated candidate frame has Kabupaten values for all 2,103 rows, which makes Kabupaten-based allocation calculable once the eligible population is confirmed.
+
+```{r}
+sample_path <- "../../data/processed/sampled_respondents_530.xlsx"
+sample_raw <- read_excel(sample_path, sheet = 1, .name_repair = "minimal")
+sample_fields <- c(
+  "Kabupaten", "Provinsi", "Nama Kelompok (standar)",
+  "Desa (dari profil kelompok)", "Kecamatan (dari profil kelompok)",
+  "Sex", "Age", "Age_cohort", "is_disability", "priority_disability"
+)
+sample_table <- sample_raw |>
+  select(any_of(sample_fields))
+
+datatable(
+  sample_table,
+  rownames = FALSE,
+  filter = "top",
+  options = list(pageLength = 10, lengthMenu = c(10, 25, 50), scrollX = TRUE)
+) |>
+  formatStyle(columns = names(sample_table), `white-space` = "nowrap")
+```
+
+Counts in the supplied sample workbook by Kabupaten:
+
+```{r}
+sample_raw |>
+  count(Kabupaten, name = "Jumlah baris") |>
+  arrange(desc(`Jumlah baris`)) |>
+  datatable(rownames = FALSE, options = list(pageLength = 10, dom = "t"))
+```
