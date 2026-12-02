@@ -150,7 +150,7 @@ Population totals vary across districts, while the number of records with popula
 
 ## Agricultural landscapes and livelihoods
 
-The tables below show Kecamatan-level agricultural statistics from the 2023 Census of Agriculture. Choose a district to view its available figures. Table titles are retained from the source worksheets; metrics remain as reported by each source table.
+The tables below show Kecamatan-level agricultural statistics from the 2023 Census of Agriculture. Choose a district to view its available figures. Table titles are retained from the source worksheets; metrics remain as reported by each source table. Numeric values use comma thousands separators. Repeated Kecamatan entries in the source are shown separately and labeled by entry order.
 
 <label for="ag-district-select"><strong>District</strong></label>
 <select id="ag-district-select" aria-label="Choose district for agricultural tables">
@@ -162,38 +162,61 @@ The tables below show Kecamatan-level agricultural statistics from the 2023 Cens
 </select>
 
 ```{r}
-#| results: asis
 #| echo: false
 table_patterns <- c(
-  "2.1.4" = "^(Tabel|Table)\\s*2\\.1\\.4\\b",
-  "3.1" = "^(Tabel|Table)\\s*3\\.1\\b",
-  "3.2" = "^(Tabel|Table)\\s*3\\.2\\b",
-  "6.1.1" = "^(Tabel|Table)\\s*6\\.1\\.1\\b"
+  "2.1.4" = "^(Tabel|Table)[[:space:]]*2\\.1\\.4([[:space:]]|$)",
+  "3.1" = "^(Tabel|Table)[[:space:]]*3\\.1([[:space:]]|$)",
+  "3.2" = "^(Tabel|Table)[[:space:]]*3\\.2([[:space:]]|$)",
+  "6.1.1" = "^(Tabel|Table)[[:space:]]*6\\.1\\.1([[:space:]]|$)"
 )
-for (district_name in district_order) {
-  district_key_id <- paste0("district-panel-", which(district_order == district_name))
-  cat(sprintf('<div class="ag-district-panel" id="%s" data-district="%s">\n',
-    district_key_id, htmltools::htmlEscape(district_name)))
+district_panels <- lapply(seq_along(district_order), function(district_index) {
+  district_name <- district_order[[district_index]]
+  district_key_id <- paste0("district-panel-", district_index)
   district_data <- ag_kecamatan |> filter(district == district_name, source_level == "Kecamatan")
+  panel_content <- list()
   for (table_no in names(table_patterns)) {
     table_data <- district_data |> filter(grepl(table_patterns[[table_no]], source_title, ignore.case = TRUE))
     if (!nrow(table_data)) {
-      cat('<p>No matching Kecamatan-level records were found for this district.</p>\n')
+      panel_content[[length(panel_content) + 1]] <- htmltools::tags$p(
+        "No matching Kecamatan-level records were found for this district."
+      )
       next
     }
     table_title <- table_data |> distinct(source_title) |> slice(1) |> pull(source_title)
-    display_data <- table_data |> select(kecamatan, metric, value_text) |> distinct() |>
-      pivot_wider(names_from = metric, values_from = value_text) |> arrange(kecamatan)
-    cat(sprintf('<p><strong>%s</strong></p>\n', htmltools::htmlEscape(table_title)))
-    table_widget <- DT::datatable(
+    display_rows <- table_data |>
+      mutate(display_value = if_else(
+        !is.na(value_numeric),
+        format(value_numeric, big.mark = ",", decimal.mark = ".", scientific = FALSE, trim = TRUE, digits = 15),
+        value_text
+      )) |>
+      group_by(kecamatan, metric) |> mutate(source_entry = row_number()) |> ungroup() |>
+      group_by(kecamatan) |> mutate(has_multiple_entries = max(source_entry) > 1) |> ungroup() |>
+      mutate(kecamatan_display = if_else(
+        has_multiple_entries,
+        paste0(kecamatan, " (entry ", source_entry, ")"),
+        kecamatan
+      ))
+    display_data <- display_rows |>
+      select(kecamatan = kecamatan_display, metric, source_entry, display_value) |>
+      pivot_wider(id_cols = c(kecamatan, source_entry), names_from = metric, values_from = display_value) |>
+      select(-source_entry) |> arrange(kecamatan)
+    panel_content[[length(panel_content) + 1]] <- htmltools::tags$p(
+      htmltools::tags$strong(table_title)
+    )
+    panel_content[[length(panel_content) + 1]] <- DT::datatable(
       display_data,
       rownames = FALSE,
       options = list(pageLength = 10, lengthMenu = c(10, 25, 50), scrollX = TRUE)
     )
-    cat(as.character(knitr::knit_print(table_widget)))
   }
-  cat('</div>\n')
-}
+  panel_args <- c(list(
+    id = district_key_id,
+    class = "ag-district-panel",
+    `data-district` = district_name
+  ), panel_content)
+  do.call(htmltools::tags$div, panel_args)
+})
+htmltools::tagList(district_panels)
 ```
 
 <script>
