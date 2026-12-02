@@ -1,9 +1,13 @@
 project:
   type: website
-  output-dir: _site
+  output-dir: docs
+  render:
+    - index.qmd
+    - analysis.qmd
+  post-render: Rscript scripts/copy_data_story_docs.R
 
 website:
-  title: "Jenggala Agricultural Context"
+  title: "Jenggala Baseline Study"
   navbar:
     left:
       - href: index.qmd
@@ -17,3 +21,7 @@ format:
     toc: true
     code-fold: true
     embed-resources: false
+
+execute:
+  echo: false
+  warning: false
