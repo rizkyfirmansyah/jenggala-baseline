@@ -18,10 +18,13 @@ renv/library/
 renv/staging/
 
 
-/docs/
 eda.R
 spatial_eval.qmd
 
 README.md
 
 *sqlite.bak
+
+supporting_docs/
+spatial_eval_files/
+scripts/

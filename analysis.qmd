@@ -1,37 +1,6 @@
 ---
-title: "Sampling Decisions"
+title: "Quantitative design and spatial analysis"
 subtitle: "Spatial evidence, frame feasibility, and design diagnostics"
 ---
 
-The unified dashboard's Sampling Decisions panel brings together spatial-unit diagnostics, scenario planning, and the Phase 6 design workbench. Launch the single Shiny application from the project root:
-
-    Rscript -e 'shiny::runApp("dashboard")'
-
 ## Current evidence and design status
-
-Phase 5 audited 998 candidate records. Subdistrict geography is missing for 783 records; only 215 have both village and subdistrict text. Strict normalized name matching identifies 92 records at seven reference village units, while 123 complete text pairs remain unresolved. This does not establish zero candidates in other villages.
-
-The workbook does not define an approved target population, age reference date, farmer eligibility, or unique-person identity process. Current BPS agricultural-household indicators are context-only while definitions, units, aggregation rules, and comparability remain pending. No validated youth-farmer denominator is available.
-
-## Spatial diagnostics
-
-Village-boundary centroid spacing can be summarized within selected districts in the unified app. This describes the administrative geography, not candidate locations or selected PSUs.
-
-Global Moran's I and LISA are not estimated on project data: five district counts are too few, and seven name-matched village units do not form a complete candidate surface. Generic methods are implemented and checked on synthetic fixtures; no project spatial-autocorrelation result is implied. A result would require an appropriate, sufficiently complete indicator, defensible spatial unit, and documented spatial weights.
-
-## Conditional design for review
-
-A district-stratified, two-stage cluster design is a candidate for methodological review if district domains are required: select code-validated village/kelurahan PSUs with a verified eligible-population size measure, then select eligible people by SRS within selected PSUs. This remains conditional. Candidate-count PPS would inherit frame omissions, and current BPS household measures are not validated target-population denominators.
-
-The dashboard exposes sample-size sensitivity, proportional/equal/minimum-plus-remainder/custom allocation scenarios, sex-category feasibility, and workload calendars. All inputs are editable planning assumptions. No actual PSU or respondent selection, reserve list, allocation approval, or survey weights are produced.
-
-## Decision package
-
-- [Phase 6 design package](docs/phase6_design_package.html)
-- [Sampling decision register](docs/sampling_design_decisions.html)
-- [Spatial autocorrelation methods](docs/spatial_autocorrelation_methodology.html)
-- [Spatial dispersion methods](docs/spatial_dispersion_methodology.html)
-- [Spatial representativeness limits](docs/spatial_representativeness_methodology.html)
-- [Unified dashboard QA](docs/unified_dashboard_qa_report.html)
-
-See the [documentation library](docs/index.html) for the full Phase 1–6 methods and QA reports.
