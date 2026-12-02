@@ -40,5 +40,26 @@
     "title": "Jenggala Baseline Study",
     "section": "Sources and methods",
     "text": "Sources and methods\nVillages and districts are from the Indonesia Geospasial dataset. Roads and rivers are from the OpenStreetMap. Population obtained from the Ministry of Home Affairs Dukcapil. Paddy rice fields are from the Ministry of Agriculture. The database was created by merging multiple source workbooks, sheets, and metrics into a single table with consistent column names. Meanwhile, all the agricultural data were obtained from the Census of Agriculture 2023 Central Statistics Agency and processed into a single table with consistent column names. The agricultural data are not complete for all districts or categories, and the source workbooks do not always specify reference years. The evidence is descriptive, not causal, and should be interpreted as a baseline orientation rather than a definitive ranking of conditions."
+  },
+  {
+    "objectID": "analysis.html",
+    "href": "analysis.html",
+    "title": "Quantitative design and spatial analysis",
+    "section": "",
+    "text": "The consolidated workbook contains a candidate-recipient table assembled from district files. The table below shows the fields needed to describe the frame while excluding names, telephone numbers, personal addresses, free-text team notes, and row-level source identifiers. Search and sort are available; each page shows 10 records.\n\n\n\n\n\n\nThe workbook has 2103 candidate rows in this sheet. These are candidate records, not a verified eligible population; the quality flags and missing frame fields should be reviewed before drawing a probability sample."
+  },
+  {
+    "objectID": "analysis.html#candidate-recipient-frame",
+    "href": "analysis.html#candidate-recipient-frame",
+    "title": "Quantitative design and spatial analysis",
+    "section": "",
+    "text": "The consolidated workbook contains a candidate-recipient table assembled from district files. The table below shows the fields needed to describe the frame while excluding names, telephone numbers, personal addresses, free-text team notes, and row-level source identifiers. Search and sort are available; each page shows 10 records.\n\n\n\n\n\n\nThe workbook has 2103 candidate rows in this sheet. These are candidate records, not a verified eligible population; the quality flags and missing frame fields should be reviewed before drawing a probability sample."
+  },
+  {
+    "objectID": "analysis.html#proposed-stratified-random-sample-of-530",
+    "href": "analysis.html#proposed-stratified-random-sample-of-530",
+    "title": "Quantitative design and spatial analysis",
+    "section": "Proposed stratified random sample of 530",
+    "text": "Proposed stratified random sample of 530\nThe intended design is a stratified random sample with a target of 530 respondents. Kabupaten can serve as the primary stratum, with proportional allocation from the eligible frame ((n_h = 530 N_h/N)); within each stratum, respondents would be selected at random. Any additional balancing by sex or age should be specified before selection, and the selection process should retain a random seed and inclusion probabilities for reproducibility.\nThe supplied sampled_respondents_530.xlsx currently contains 317 data rows in a random seed, or inclusion probabilities, so the records below cannot yet be verified as a completed 530-person stratified random sample. The updated candidate frame has Kabupaten values for all 2,103 rows, which makes Kabupaten-based allocation calculable once the eligible population is confirmed.\n\n\n\n\n\n\nCounts in the supplied sample workbook by Kabupaten:"
   }
 ]
