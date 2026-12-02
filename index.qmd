@@ -17,13 +17,15 @@ library(scales)
 library(sfarrow)
 
 district_order <- c("Timor Tengah Selatan", "Timor Tengah Utara", "Kabupaten Kupang", "Nagekeo", "Takalar")
-db <- dbConnect(SQLite(), "agricultural_villages.sqlite", readonly = TRUE)
+db <- dbConnect(SQLite(), "thematic.sqlite", readonly = TRUE)
 pop_raw <- dbGetQuery(db, "SELECT KDEPUM, WADMKC, WADMKD, WADMKK, district, jumlah_penduduk, jumlah_kk, kepadatan_penduduk FROM village_data")
 pop <- pop_raw |>
   mutate(district = recode(district, "Kupang" = "Kabupaten Kupang"), district = recode(district,
     "Timor Tengah Selatan" = "Timor Tengah Selatan", "Timor Tengah Utara" = "Timor Tengah Utara")) |>
   filter(district %in% c("Timor Tengah Selatan", "Timor Tengah Utara", "Kabupaten Kupang", "Nagekeo", "Takalar"))
-ag <- dbGetQuery(db, "SELECT district, district_key, category, source_file, source_sheet, source_level, metric, value_text, value_numeric FROM district_context_metrics") |>
+ag <- dbGetQuery(db, "SELECT district, district_key, category, source_file, source_sheet, source_title, source_level, metric, value_text, value_numeric FROM district_context_metrics") |>
+  mutate(district = recode(district, "Kupang" = "Kabupaten Kupang"))
+ag_kecamatan <- dbGetQuery(db, "SELECT district, kecamatan, source_sheet, source_title, source_level, metric, value_text, value_numeric FROM kecamatan_metrics") |>
   mutate(district = recode(district, "Kupang" = "Kabupaten Kupang"))
 dbDisconnect(db)
 villages <- st_read("data/raw/jenggala_layers.gpkg", layer = "villages", quiet = TRUE)
@@ -60,6 +62,9 @@ ag_table <- ag |> filter(category %in% ag_categories, source_sheet == "agr_hh_co
   source_level == "District", metric == "Agricultural_Households") |>
   select(category, district, value_numeric) |>
   distinct() |> pivot_wider(names_from = district, values_from = value_numeric)
+ag_titles <- ag |> filter(category %in% ag_categories, source_sheet == "agr_hh_corporation_subsector",
+  source_level == "District", metric == "Agricultural_Households") |>
+  distinct(district, source_title) |> arrange(factor(district, levels = district_order))
 ag_value <- function(category_name, district_name) {
   row <- ag_table[ag_table$category == category_name, , drop = FALSE]
   if (nrow(row) != 1 || !district_name %in% names(row)) return(NA_real_)
@@ -144,12 +149,70 @@ Population totals vary across districts, while the number of records with popula
 
 ## Agricultural landscapes and livelihoods
 
-The database contains a broad collection of agricultural measures, but records vary by source workbook, sheet, metric, and district. To make comparability visible, the table below uses only the exact combination `agr_hh_corporation_subsector` + `District` + `Agricultural_Households` for the listed categories. Its values are household counts as defined by the source sheet; households can appear in more than one category, so categories must not be added to estimate unique agricultural households. Missing district entries mean no matching record was found, not zero.
+The tables below show Kecamatan-level agricultural statistics from the 2023 Census of Agriculture. Choose a district to view its available figures. Table titles are retained from the source worksheets; metrics remain as reported by each source table.
+
+<label for="ag-district-select"><strong>District</strong></label>
+<select id="ag-district-select" aria-label="Choose district for agricultural tables">
+  <option>Timor Tengah Selatan</option>
+  <option>Timor Tengah Utara</option>
+  <option selected>Kabupaten Kupang</option>
+  <option>Nagekeo</option>
+  <option>Takalar</option>
+</select>
+
+```{r}
+#| results: asis
+#| echo: false
+table_patterns <- c(
+  "2.1.4" = "^(Tabel|Table)\\s*2\\.1\\.4\\b",
+  "3.1" = "^(Tabel|Table)\\s*3\\.1\\b",
+  "3.2" = "^(Tabel|Table)\\s*3\\.2\\b",
+  "6.1.1" = "^(Tabel|Table)\\s*6\\.1\\.1\\b"
+)
+for (district_name in district_order) {
+  district_key_id <- paste0("district-panel-", which(district_order == district_name))
+  cat(sprintf('<div class="ag-district-panel" id="%s" data-district="%s">\n',
+    district_key_id, htmltools::htmlEscape(district_name)))
+  district_data <- ag_kecamatan |> filter(district == district_name, source_level == "Kecamatan")
+  for (table_no in names(table_patterns)) {
+    table_data <- district_data |> filter(grepl(table_patterns[[table_no]], source_title, ignore.case = TRUE))
+    cat(sprintf('<h3>Table %s</h3>\n', table_no))
+    if (!nrow(table_data)) {
+      cat('<p>No matching Kecamatan-level records were found for this district.</p>\n')
+      next
+    }
+    table_title <- table_data |> distinct(source_title) |> slice(1) |> pull(source_title)
+    display_data <- table_data |> select(kecamatan, metric, value_text) |> distinct() |>
+      pivot_wider(names_from = metric, values_from = value_text) |> arrange(kecamatan)
+    cat(sprintf('<p><strong>%s</strong></p>\n', htmltools::htmlEscape(table_title)))
+    cat(as.character(knitr::kable(display_data, format = "html", row.names = FALSE)))
+    cat('\n')
+  }
+  cat('</div>\n')
+}
+```
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  const select = document.getElementById("ag-district-select");
+  const panels = document.querySelectorAll(".ag-district-panel");
+  function showDistrict() {
+    panels.forEach(panel => {
+      panel.hidden = panel.dataset.district !== select.value;
+    });
+  }
+  select.addEventListener("change", showDistrict);
+  showDistrict();
+});
+</script>
+
+The district-level category comparison below uses a separate district-context measure. Its values are household counts as defined by that source sheet; households can appear in more than one category, so categories must not be added to estimate unique agricultural households. Missing entries mean no matching record was found, not zero.
 
 ```{r}
 #| echo: false
 ag_table |> kable(digits = 0, caption = "Available district agricultural-household category counts from one consistent source-sheet/metric definition. NA indicates no matching record.")
 ```
+
 
 ```{r}
 #| echo: false
