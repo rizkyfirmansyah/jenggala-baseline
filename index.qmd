@@ -13,6 +13,7 @@ library(tidyr)
 library(ggplot2)
 library(leaflet)
 library(knitr)
+library(DT)
 library(scales)
 library(sfarrow)
 
@@ -176,7 +177,6 @@ for (district_name in district_order) {
   district_data <- ag_kecamatan |> filter(district == district_name, source_level == "Kecamatan")
   for (table_no in names(table_patterns)) {
     table_data <- district_data |> filter(grepl(table_patterns[[table_no]], source_title, ignore.case = TRUE))
-    cat(sprintf('<h3>Table %s</h3>\n', table_no))
     if (!nrow(table_data)) {
       cat('<p>No matching Kecamatan-level records were found for this district.</p>\n')
       next
@@ -185,8 +185,12 @@ for (district_name in district_order) {
     display_data <- table_data |> select(kecamatan, metric, value_text) |> distinct() |>
       pivot_wider(names_from = metric, values_from = value_text) |> arrange(kecamatan)
     cat(sprintf('<p><strong>%s</strong></p>\n', htmltools::htmlEscape(table_title)))
-    cat(as.character(knitr::kable(display_data, format = "html", row.names = FALSE)))
-    cat('\n')
+    table_widget <- DT::datatable(
+      display_data,
+      rownames = FALSE,
+      options = list(pageLength = 10, lengthMenu = c(10, 25, 50), scrollX = TRUE)
+    )
+    cat(as.character(knitr::knit_print(table_widget)))
   }
   cat('</div>\n')
 }
