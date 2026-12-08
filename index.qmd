@@ -30,10 +30,20 @@ ag_kecamatan <- dbGetQuery(db, "SELECT district, kecamatan, source_sheet, source
   mutate(district = recode(district, "Kupang" = "Kabupaten Kupang"))
 dbDisconnect(db)
 villages <- st_read("data/raw/jenggala_layers.gpkg", layer = "villages", quiet = TRUE)
+subdistricts <- st_read("../../data/raw/subdistrict.shp", quiet = TRUE)
 districts <- st_read("data/processed/admin_boundaries.gpkg", layer = "districts_validated", quiet = TRUE)
+### Accessibility Layers
 rivers <- st_read("data/raw/jenggala_layers.gpkg", layer = "rivers", quiet = TRUE)
 roads <- st_read("data/raw/jenggala_layers.gpkg", layer = "roads", quiet = TRUE)
-rice_extent <- st_read_parquet("data/raw/lahan_baku_sawah.parquet")
+
+### Thematic layers
+rice_extent <- st_read("../../data/raw/lahan_baku_sawah.shp", quiet = TRUE)
+agricultural_land <- st_read("../../data/raw/pertanian_lahan_kering_2023_klhk.shp", quiet = TRUE)
+jenggala_respondents_plan_csv <- read.csv("../../data/processed/jenggala_calon_penerima_geocoded.csv", stringsAsFactors = FALSE)
+jenggala_respondents_plan <- jenggala_respondents_plan_csv |>
+  filter(!is.na(WKT), nzchar(trimws(WKT))) |>
+  st_as_sf(wkt = "WKT", crs = 4326)
+
 districts <- districts |> mutate(profile_district = recode(canonical_district_label,
   "Timor Tengah Selatan" = "Timor Tengah Selatan", "Timor Tengah Utara" = "Timor Tengah Utara",
   "Kabupaten Kupang" = "Kabupaten Kupang", "Nagekeo" = "Nagekeo", "Takalar" = "Takalar"))
@@ -83,9 +93,12 @@ ag_value <- function(category_name, district_name) {
 #| echo: false
 road_candidates <- roads |> select(fclass, name) |> st_transform(4326) |> st_zm(drop = TRUE, what = "ZM")
 districts_ll <- districts |> st_transform(4326) |> st_zm(drop = TRUE, what = "ZM")
+subdistricts_ll <- subdistricts |> st_transform(4326) |> st_zm(drop = TRUE, what = "ZM")
 rice_ll <- rice_extent |> st_transform(4326) |> st_zm(drop = TRUE, what = "ZM")
+agricultural_land_ll <- agricultural_land |> st_transform(4326) |> st_zm(drop = TRUE, what = "ZM")
 rivers_ll <- rivers |> st_transform(4326) |> st_zm(drop = TRUE, what = "ZM")
 villages_ll <- villages |> st_transform(4326) |> st_zm(drop = TRUE, what = "ZM")
+respondents_plan_ll <- jenggala_respondents_plan |> st_transform(4326) |> st_zm(drop = TRUE, what = "ZM")
 map <- leaflet(options = leafletOptions(preferCanvas = TRUE)) |>
   addProviderTiles(providers$Esri.WorldImagery, group = "Satellite") |>
   addProviderTiles(providers$Esri.WorldGrayCanvas, group = "Gray canvas") |>
@@ -93,17 +106,24 @@ map <- leaflet(options = leafletOptions(preferCanvas = TRUE)) |>
     fill = FALSE, popup = ~paste0("<b>", WADMKD, "</b><br>", WADMKC, "<br>", WADMKK, "<br>Code: ", KDEPUM)) |>
   addPolygons(data = districts_ll, group = "Project districts", color = "#152f42", weight = 2,
     fill = FALSE, label = ~profile_district, popup = ~paste0("<b>", profile_district, "</b>")) |>
+  addPolygons(data = subdistricts_ll, group = "Subdistricts", color = "#244f6d", weight = 2,
+    fill = FALSE) |>
   addPolylines(data = rivers_ll, group = "Rivers", color = "#2e9ae7", weight = 1.5) |>
   addPolygons(data = rice_ll, group = "Rice field extent", color = "#5e9934", weight = 1.8,
     fillColor = "#538132", fillOpacity = 0.7, smoothFactor = 0.4,
     label = ~wadmkk, popup = ~paste0("<b>Rice field extent</b><br>Administrative label: ", wadmkk,
-      "<br>Mapped polygon area (km²): ", round(luas_polyg, 3)))
+      "<br>Mapped polygon area (km²): ", round(luas_polyg, 3))) |>
+  addPolygons(data = agricultural_land_ll, group = "Agricultural land", color = "#5e9934", weight = 1.8,
+    fillColor = "#b9833f", fillOpacity = 0.55, smoothFactor = 0.4,
+    label = ~PL_2023, popup = ~paste0("<b>Agricultural land</b>: ", PL_2023)) |>
+  addPolygons(data = respondents_plan_ll, group = "Respondent plan locations", color = "#b2182b", weight = 1,
+    fillColor = "#ef8a62", fillOpacity = 0.65, smoothFactor = 0.4)
 road_candidates <- road_candidates[st_intersects(road_candidates, st_union(districts_ll), sparse = FALSE)[,1], ]
 road_candidates <- st_transform(road_candidates, 6933) |>
   st_simplify(dTolerance = 75, preserveTopology = TRUE) |> st_transform(4326)
 map <- map |> addPolylines(data = road_candidates, group = "Mapped roads", color = "#152f42", weight = 0.8,
   opacity = 0.72, popup = ~paste0(ifelse(is.na(name), "Unnamed mapped road", name), "<br>Class: ", fclass)) |>
-  addLayersControl(baseGroups = c("Satellite", "Gray canvas"), overlayGroups = c("Village boundaries", "Project districts", "Rivers", "Mapped roads", "Rice field extent"),
+  addLayersControl(baseGroups = c("Satellite", "Gray canvas"), overlayGroups = c("Village boundaries", "Project districts", "Subdistricts", "Rivers", "Mapped roads", "Rice field extent", "Agricultural land", "Respondent plan locations"),
     options = layersControlOptions(collapsed = FALSE)) |>
   addScaleBar(position = "bottomleft", options = scaleBarOptions(imperial = FALSE)) |>
   fitBounds(lng1 = 118.3, lat1 = -11.9, lng2 = 125.1, lat2 = -4.2)
@@ -164,6 +184,7 @@ The tables below show Kecamatan-level agricultural statistics from the 2023 Cens
 ```{r}
 #| echo: false
 table_patterns <- c(
+  "2.1.2" = "^(Tabel|Table)[[:space:]]*2\\.1\\.2([[:space:]]|$)",
   "2.1.4" = "^(Tabel|Table)[[:space:]]*2\\.1\\.4([[:space:]]|$)",
   "3.1" = "^(Tabel|Table)[[:space:]]*3\\.1([[:space:]]|$)",
   "3.2" = "^(Tabel|Table)[[:space:]]*3\\.2([[:space:]]|$)",
@@ -237,12 +258,6 @@ The district-level category comparison below uses a separate district-context me
 
 ```{r}
 #| echo: false
-ag_table |> kable(digits = 0, caption = "Available district agricultural-household category counts from one consistent source-sheet/metric definition. NA indicates no matching record.")
-```
-
-
-```{r}
-#| echo: false
 ag_availability |> mutate(category = as.character(category)) |>
   kable(col.names = c("Agricultural category", "Districts with at least one record"),
     caption = "Coverage of the selected agricultural categories in district_context_metrics")
@@ -250,11 +265,11 @@ ag_availability |> mutate(category = as.character(category)) |>
 
 The eight requested categories are represented unevenly. The selected source-sheet measure is present for only a subset of districts and categories; values from other sheets may use different definitions or reference years and are not silently combined here. The available evidence describes counts of agricultural households as defined in source tables. It does not measure production, cultivated area, productivity, income, or the number of unique households across subsectors.
 
-Among the three districts with matched values in this source-sheet series, the paddy category count is `r scales::comma(ag_value("Padi/Paddy", "Takalar"))` for Takalar, `r scales::comma(ag_value("Padi/Paddy", "Kabupaten Kupang"))` for Kabupaten Kupang, and `r scales::comma(ag_value("Padi/Paddy", "Nagekeo"))` for Nagekeo. Livestock category counts are `r scales::comma(ag_value("Peternakan/Livestock", "Kabupaten Kupang"))`, `r scales::comma(ag_value("Peternakan/Livestock", "Nagekeo"))`, and `r scales::comma(ag_value("Peternakan/Livestock", "Takalar"))`, respectively.
+<!-- Among the three districts with matched values in this source-sheet series, the paddy category count is `r scales::comma(ag_value("Padi/Paddy", "Takalar"))` for Takalar, `r scales::comma(ag_value("Padi/Paddy", "Kabupaten Kupang"))` for Kabupaten Kupang, and `r scales::comma(ag_value("Padi/Paddy", "Nagekeo"))` for Nagekeo. Livestock category counts are `r scales::comma(ag_value("Peternakan/Livestock", "Kabupaten Kupang"))`, `r scales::comma(ag_value("Peternakan/Livestock", "Nagekeo"))`, and `r scales::comma(ag_value("Peternakan/Livestock", "Takalar"))`, respectively. -->
 
-## Five district profiles
+<!-- ## Five district profiles -->
 
-```{r}
+<!-- ```{r}
 #| echo: false
 district_profiles <- geo_summary |> st_drop_geometry() |>
   mutate(district = profile_district) |> left_join(
@@ -266,7 +281,7 @@ district_profiles <- geo_summary |> st_drop_geometry() |>
   select(district, mapped_villages, population, population_records, households, ag_household_measure_available)
 district_profiles |> kable(col.names = c("District", "Mapped villages", "Recorded population", "Rows with population", "Recorded households", "Selected agriculture measure"),
   digits = 0, caption = "Consistent evidence snapshot across the five districts")
-```
+``` -->
 
 <!-- 
 ## What the evidence means for Jenggala

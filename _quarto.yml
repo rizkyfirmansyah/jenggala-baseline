@@ -5,6 +5,9 @@ project:
     - index.qmd
     - analysis.qmd
   post-render: Rscript scripts/copy_data_story_docs.R
+  preview:
+    port: 4321
+    browser: true
 
 website:
   title: "Jenggala Baseline Study"
