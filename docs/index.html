@@ -1,0 +1,1051 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Jenggala Baseline Study</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-d31a0c91b01e363be7b7a36e602e2c70.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<script src="site_libs/htmlwidgets-1.6.4/htmlwidgets.js"></script>
+<script src="site_libs/mapdeck-binding-0.3.6/mapdeck.js"></script>
+<script src="site_libs/mpadeck_functions-0.0.1/mapdeck_functions.js"></script>
+<script src="site_libs/deckgl-8.9.33/deckgl.min.js"></script>
+<script src="site_libs/legend-0.0.1/legend.js"></script>
+<script src="site_libs/title-0.0.1/title.js"></script>
+<script src="site_libs/mapdeck_location-0.0.1/mapdeck_location.js"></script>
+<script src="site_libs/mapdeck_colours-0.0.1/mapdeck_colours.js"></script>
+<script src="site_libs/mapdeck_coordinates-0.0.1/mapdeck_coordinates.js"></script>
+<link href="site_libs/mapdeck-0.0.1/mapdeck.css" rel="stylesheet">
+<link href="site_libs/mapboxgl-1.13.0/mapbox-gl.css" rel="stylesheet">
+<script src="site_libs/mapboxgl-1.13.0/mapbox-gl.js"></script>
+<script src="site_libs/mpadeck-binding-0.3.6/mapdeck.js"></script>
+<script src="site_libs/scatterplot-1.0.0/scatterplot.js"></script>
+<link href="site_libs/htmltools-fill-0.5.9/fill.css" rel="stylesheet">
+<link href="site_libs/datatables-css-0.0.0/datatables-crosstalk.css" rel="stylesheet">
+<script src="site_libs/datatables-binding-0.34.0/datatables.js"></script>
+<script src="site_libs/jquery-3.6.0/jquery-3.6.0.min.js"></script>
+<link href="site_libs/dt-core-1.13.6/css/jquery.dataTables.min.css" rel="stylesheet">
+<link href="site_libs/dt-core-1.13.6/css/jquery.dataTables.extra.css" rel="stylesheet">
+<script src="site_libs/dt-core-1.13.6/js/jquery.dataTables.min.js"></script>
+<link href="site_libs/crosstalk-1.2.2/css/crosstalk.min.css" rel="stylesheet">
+<script src="site_libs/crosstalk-1.2.2/js/crosstalk.min.js"></script>
+
+
+</head>
+
+<body class="nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="./index.html">
+    <span class="navbar-title">Jenggala Baseline Study</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link active" href="./index.html" aria-current="page"> 
+<span class="menu-text">Data Story</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./analysis.html"> 
+<span class="menu-text">Sampling Decisions</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+            <div id="quarto-search" class="" title="Search"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#understanding-the-jenggala-landscape" id="toc-understanding-the-jenggala-landscape" class="nav-link active" data-scroll-target="#understanding-the-jenggala-landscape">Understanding the Jenggala landscape</a></li>
+  <li><a href="#people-and-settlements" id="toc-people-and-settlements" class="nav-link" data-scroll-target="#people-and-settlements">People and settlements</a></li>
+  <li><a href="#agricultural-landscapes-and-livelihoods" id="toc-agricultural-landscapes-and-livelihoods" class="nav-link" data-scroll-target="#agricultural-landscapes-and-livelihoods">Agricultural landscapes and livelihoods</a></li>
+  <li><a href="#sources-and-methods" id="toc-sources-and-methods" class="nav-link" data-scroll-target="#sources-and-methods">Sources and methods</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Jenggala Baseline Study</h1>
+<p class="subtitle lead">Five-district evidence snapshot for youth, gender, and agriculture</p>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<!-- The five project districts span parts of **South Sulawesi and East Nusa Tenggara**. -->
+<section id="understanding-the-jenggala-landscape" class="level2">
+<h2 class="anchored" data-anchor-id="understanding-the-jenggala-landscape">Understanding the Jenggala landscape</h2>
+<div class="cell">
+<div id="fig-landscape" class="cell-output-display quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-landscape-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div id="htmlwidget-1688316b345647423a57" style="width:672px;height:650px;" class="mapdeck html-widget"></div>
+<script type="application/json" data-for="htmlwidget-1688316b345647423a57">{"x":{"access_token":"pk.eyJ1IjoicmZjdW5ndXQiLCJhIjoiY214ZndnNHg4MDAyNzJ4czgyMWg1OXBqYiJ9.Dz8qqPYJPazsjOdPnIEnRw","style":"mapbox://styles/mapbox/light-v10","pitch":0,"zoom":4.4,"location":[121.5,-8.1],"bearing":0,"max_zoom":20,"min_zoom":0,"max_pitch":60,"min_pitch":0,"show_view_state":false,"repeat_view":false,"calls":[{"functions":"add_scatterplot_geo_columnar","args":["mapdeck",{"fill_colour":[178.0,24.0,43.0,255.0,178.0,24.0,43.0,255.0,178.0,24.0,43.0,255.0,178.0,24.0,43.0,255.0,178.0,24.0,43.0,255.0,178.0,24.0,43.0,255.0,178.0,24.0,43.0,255.0,178.0,24.0,43.0,255.0,178.0,24.0,43.0,255.0,178.0,24.0,43.0,255.0,178.0,24.0,43.0,255.0,178.0,24.0,43.0,255.0,178.0,24.0,43.0,255.0,178.0,24.0,43.0,255.0,178.0,24.0,43.0,255.0,178.0,24.0,43.0,255.0,178.0,24.0,43.0,255.0,178.0,24.0,43.0,255.0,178.0,24.0,43.0,255.0,178.0,24.0,43.0,255.0,178.0,24.0,43.0,255.0,178.0,24.0,43.0,255.0,178.0,24.0,43.0,255.0,178.0,24.0,43.0,255.0,178.0,24.0,43.0,255.0,178.0,24.0,43.0,255.0,178.0,24.0,43.0,255.0,178.0,24.0,43.0,255.0,178.0,24.0,43.0,255.0,178.0,24.0,43.0,255.0,178.0,24.0,43.0,255.0,178.0,24.0,43.0,255.0,178.0,24.0,43.0,255.0,178.0,24.0,43.0,255.0,178.0,24.0,43.0,255.0,178.0,24.0,43.0,255.0,178.0,24.0,43.0,255.0,178.0,24.0,43.0,255.0,178.0,24.0,43.0,255.0,178.0,24.0,43.0,255.0,178.0,24.0,43.0,255.0,178.0,24.0,43.0,255.0,178.0,24.0,43.0,255.0,178.0,24.0,43.0,255.0,178.0,24.0,43.0,255.0,178.0,24.0,43.0,255.0,178.0,24.0,43.0,255.0,178.0,24.0,43.0,255.0,178.0,24.0,43.0,255.0,178.0,24.0,43.0,255.0,178.0,24.0,43.0,255.0,178.0,24.0,43.0,255.0,178.0,24.0,43.0,255.0,178.0,24.0,43.0,255.0,178.0,24.0,43.0,255.0,178.0,24.0,43.0,255.0,178.0,24.0,43.0,255.0,178.0,24.0,43.0,255.0,178.0,24.0,43.0,255.0,178.0,24.0,43.0,255.0,178.0,24.0,43.0,255.0,178.0,24.0,43.0,255.0,178.0,24.0,43.0,255.0,178.0,24.0,43.0,255.0,178.0,24.0,43.0,255.0,178.0,24.0,43.0,255.0,178.0,24.0,43.0,255.0,178.0,24.0,43.0,255.0,178.0,24.0,43.0,255.0,178.0,24.0,43.0,255.0,178.0,24.0,43.0,255.0,178.0,24.0,43.0,255.0,178.0,24.0,43.0,255.0,178.0,24.0,43.0,255.0,178.0,24.0,43.0,255.0,178.0,24.0,43.0,255.0,178.0,24.0,43.0,255.0,178.0,24.0,43.0,255.0,178.0,24.0,43.0,255.0,178.0,24.0,43.0,255.0,178.0,24.0,43.0,255.0,178.0,24.0,43.0,255.0,178.0,24.0,43.0,255.0,178.0,24.0,43.0,255.0,178.0,24.0,43.0,255.0,178.0,24.0,43.0,255.0,178.0,24.0,43.0,255.0,178.0,24.0,43.0,255.0,178.0,24.0,43.0,255.0,178.0,24.0,43.0,255.0,178.0,24.0,43.0,255.0,178.0,24.0,43.0,255.0,178.0,24.0,43.0,255.0,178.0,24.0,43.0,255.0,178.0,24.0,43.0,255.0,178.0,24.0,43.0,255.0,178.0,24.0,43.0,255.0,178.0,24.0,43.0,255.0,178.0,24.0,43.0,255.0],"stroke_colour":[255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0,255.0],"stroke_width":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"radius":[250.0,250.0,250.0,250.0,250.0,250.0,250.0,250.0,250.0,250.0,250.0,250.0,250.0,250.0,250.0,250.0,250.0,250.0,250.0,250.0,250.0,250.0,250.0,250.0,250.0,250.0,250.0,250.0,250.0,250.0,250.0,250.0,250.0,250.0,250.0,250.0,250.0,250.0,250.0,250.0,250.0,250.0,250.0,250.0,250.0,250.0,250.0,250.0,250.0,250.0,250.0,250.0,250.0,250.0,250.0,250.0,250.0,250.0,250.0,250.0,250.0,250.0,250.0,250.0,250.0,250.0,250.0,250.0,250.0,250.0,250.0,250.0,250.0,250.0,250.0,250.0,250.0,250.0,250.0,250.0,250.0,250.0,250.0,250.0,250.0,250.0,250.0,250.0,250.0,250.0,250.0,250.0,250.0,250.0,250.0,250.0,250.0,250.0,250.0],"lon":[123.601266,123.665357,123.675812,123.682598,123.69075,123.685029,123.687185,123.714574,123.712113,123.704062,123.773073,123.72093,123.727724,123.888898,123.851398,123.85182,123.892956,123.917715,124.057014,121.130975,121.150254,121.162909,121.164798,121.164483,121.199198,121.207335,121.22128,121.245742,121.230758,121.234823,121.253426,121.253658,121.275695,121.304237,121.303835,121.309783,121.280285,121.312305,121.342265,124.213029,124.213124,124.199428,124.246469,124.264977,124.258552,124.273017,124.285322,124.272643,124.305715,124.514758,124.502035,124.516238,124.526922,124.537672,124.547551,124.561633,124.565303,124.569315,124.570531,124.560959,124.631357,124.607212,124.604763,124.641268,124.673807,124.742972,124.793446,124.255121,124.27553,124.309378,124.366432,124.383837,124.365845,124.446323,124.456123,124.516167,124.557486,124.665248,124.693303,124.745832,119.289209,119.282366,119.366154,119.363048,119.387343,119.377246,119.383729,119.413435,119.411308,119.431705,119.437311,119.442892,119.46630999999999,119.482937,119.46746,119.489946,119.516566,119.492887,119.530091],"lat":[-10.020054,-10.187138,-10.198524,-9.992155,-10.13247,-10.139359,-10.164661,-10.187641,-10.12674,-10.206127,-9.995247,-10.162204,-9.854186,-10.065653,-10.134495,-9.785795,-10.248715,-10.009212,-9.990995,-8.864516,-8.870661,-8.860646,-8.763375,-8.884715,-8.624898,-8.866061,-8.71174,-8.612635,-8.595203,-8.752733,-8.737821,-8.675516,-8.777352,-8.876365,-8.851167,-8.863213,-8.629034,-8.724678,-8.577203,-9.678354,-9.712439,-9.653418,-9.67336,-9.877729,-9.763934,-9.684689,-9.877938,-9.92228,-9.847905,-9.856714,-9.766099,-9.883226,-9.742099,-9.785678,-9.719705,-9.743789,-9.823542,-9.764193,-9.695501,-9.655329,-9.886036,-9.858183,-9.740536,-9.716072,-9.870006,-9.637245,-9.727461,-9.47193,-9.55125,-9.501703,-9.462558,-9.424888,-9.438635,-9.443692,-9.431397,-9.574601,-9.50045,-9.459727,-9.427722,-9.476246,-5.495639,-5.51659,-5.36026,-5.402588,-5.445721,-5.309448,-5.37543,-5.472963,-5.416928,-5.417651,-5.438621,-5.514606,-5.363738,-5.534707,-5.515091,-5.414028,-5.404884,-5.383978,-5.375031],"tooltip":["<b>Kab. Kupang\u003c/b><br>Candidate records at this location: 1","<b>Kab. Kupang\u003c/b><br>Candidate records at this location: 5","<b>Kab. Kupang\u003c/b><br>Candidate records at this location: 1","<b>Kab. Kupang\u003c/b><br>Candidate records at this location: 47","<b>Kab. Kupang\u003c/b><br>Candidate records at this location: 52","<b>Kab. Kupang\u003c/b><br>Candidate records at this location: 5","<b>Kab. Kupang\u003c/b><br>Candidate records at this location: 48","<b>Kab. Kupang\u003c/b><br>Candidate records at this location: 14","<b>Kab. Kupang\u003c/b><br>Candidate records at this location: 2","<b>Kab. Kupang\u003c/b><br>Candidate records at this location: 1","<b>Kab. Kupang\u003c/b><br>Candidate records at this location: 8","<b>Kab. Kupang\u003c/b><br>Candidate records at this location: 9","<b>Kab. Kupang\u003c/b><br>Candidate records at this location: 2","<b>Kab. Kupang\u003c/b><br>Candidate records at this location: 70","<b>Kab. Kupang\u003c/b><br>Candidate records at this location: 9","<b>Kab. Kupang\u003c/b><br>Candidate records at this location: 8","<b>Kab. Kupang\u003c/b><br>Candidate records at this location: 10","<b>Kab. Kupang\u003c/b><br>Candidate records at this location: 71","<b>Kab. Kupang\u003c/b><br>Candidate records at this location: 1","<b>Nagekeo\u003c/b><br>Candidate records at this location: 3","<b>Nagekeo\u003c/b><br>Candidate records at this location: 2","<b>Nagekeo\u003c/b><br>Candidate records at this location: 4","<b>Nagekeo\u003c/b><br>Candidate records at this location: 15","<b>Nagekeo\u003c/b><br>Candidate records at this location: 1","<b>Nagekeo\u003c/b><br>Candidate records at this location: 35","<b>Nagekeo\u003c/b><br>Candidate records at this location: 1","<b>Nagekeo\u003c/b><br>Candidate records at this location: 44","<b>Nagekeo\u003c/b><br>Candidate records at this location: 34","<b>Nagekeo\u003c/b><br>Candidate records at this location: 18","<b>Nagekeo\u003c/b><br>Candidate records at this location: 9","<b>Nagekeo\u003c/b><br>Candidate records at this location: 15","<b>Nagekeo\u003c/b><br>Candidate records at this location: 17","<b>Nagekeo\u003c/b><br>Candidate records at this location: 60","<b>Nagekeo\u003c/b><br>Candidate records at this location: 16","<b>Nagekeo\u003c/b><br>Candidate records at this location: 18","<b>Nagekeo\u003c/b><br>Candidate records at this location: 14","<b>Nagekeo\u003c/b><br>Candidate records at this location: 41","<b>Nagekeo\u003c/b><br>Candidate records at this location: 9","<b>Nagekeo\u003c/b><br>Candidate records at this location: 40","<b>TTS\u003c/b><br>Candidate records at this location: 10","<b>TTS\u003c/b><br>Candidate records at this location: 68","<b>TTS\u003c/b><br>Candidate records at this location: 15","<b>TTS\u003c/b><br>Candidate records at this location: 6","<b>TTS\u003c/b><br>Candidate records at this location: 6","<b>TTS\u003c/b><br>Candidate records at this location: 19","<b>TTS\u003c/b><br>Candidate records at this location: 18","<b>TTS\u003c/b><br>Candidate records at this location: 17","<b>TTS\u003c/b><br>Candidate records at this location: 10","<b>TTS\u003c/b><br>Candidate records at this location: 9","<b>TTS\u003c/b><br>Candidate records at this location: 25","<b>TTS\u003c/b><br>Candidate records at this location: 24","<b>TTS\u003c/b><br>Candidate records at this location: 7","<b>TTS\u003c/b><br>Candidate records at this location: 11","<b>TTS\u003c/b><br>Candidate records at this location: 5","<b>TTS\u003c/b><br>Candidate records at this location: 13","<b>TTS\u003c/b><br>Candidate records at this location: 34","<b>TTS\u003c/b><br>Candidate records at this location: 10","<b>TTS\u003c/b><br>Candidate records at this location: 11","<b>TTS\u003c/b><br>Candidate records at this location: 20","<b>TTS\u003c/b><br>Candidate records at this location: 12","<b>TTS\u003c/b><br>Candidate records at this location: 11","<b>TTS\u003c/b><br>Candidate records at this location: 7","<b>TTS\u003c/b><br>Candidate records at this location: 10","<b>TTS\u003c/b><br>Candidate records at this location: 15","<b>TTS\u003c/b><br>Candidate records at this location: 17","<b>TTS\u003c/b><br>Candidate records at this location: 1","<b>TTS\u003c/b><br>Candidate records at this location: 12","<b>TTU\u003c/b><br>Candidate records at this location: 18","<b>TTU\u003c/b><br>Candidate records at this location: 90","<b>TTU\u003c/b><br>Candidate records at this location: 48","<b>TTU\u003c/b><br>Candidate records at this location: 29","<b>TTU\u003c/b><br>Candidate records at this location: 13","<b>TTU\u003c/b><br>Candidate records at this location: 39","<b>TTU\u003c/b><br>Candidate records at this location: 20","<b>TTU\u003c/b><br>Candidate records at this location: 54","<b>TTU\u003c/b><br>Candidate records at this location: 10","<b>TTU\u003c/b><br>Candidate records at this location: 8","<b>TTU\u003c/b><br>Candidate records at this location: 59","<b>TTU\u003c/b><br>Candidate records at this location: 22","<b>TTU\u003c/b><br>Candidate records at this location: 20","<b>Takalar\u003c/b><br>Candidate records at this location: 21","<b>Takalar\u003c/b><br>Candidate records at this location: 2","<b>Takalar\u003c/b><br>Candidate records at this location: 16","<b>Takalar\u003c/b><br>Candidate records at this location: 11","<b>Takalar\u003c/b><br>Candidate records at this location: 10","<b>Takalar\u003c/b><br>Candidate records at this location: 2","<b>Takalar\u003c/b><br>Candidate records at this location: 20","<b>Takalar\u003c/b><br>Candidate records at this location: 20","<b>Takalar\u003c/b><br>Candidate records at this location: 2","<b>Takalar\u003c/b><br>Candidate records at this location: 13","<b>Takalar\u003c/b><br>Candidate records at this location: 1","<b>Takalar\u003c/b><br>Candidate records at this location: 5","<b>Takalar\u003c/b><br>Candidate records at this location: 1","<b>Takalar\u003c/b><br>Candidate records at this location: 1","<b>Takalar\u003c/b><br>Candidate records at this location: 11","<b>Takalar\u003c/b><br>Candidate records at this location: 19","<b>Takalar\u003c/b><br>Candidate records at this location: 100","<b>Takalar\u003c/b><br>Candidate records at this location: 103","<b>Takalar\u003c/b><br>Candidate records at this location: 5"],"geometry":[123.601266,-10.020054,123.665357,-10.187138,123.675812,-10.198524,123.682598,-9.992155,123.69075,-10.13247,123.685029,-10.139359,123.687185,-10.164661,123.714574,-10.187641,123.712113,-10.12674,123.704062,-10.206127,123.773073,-9.995247,123.72093,-10.162204,123.727724,-9.854186,123.888898,-10.065653,123.851398,-10.134495,123.85182,-9.785795,123.892956,-10.248715,123.917715,-10.009212,124.057014,-9.990995,121.130975,-8.864516,121.150254,-8.870661,121.162909,-8.860646,121.164798,-8.763375,121.164483,-8.884715,121.199198,-8.624898,121.207335,-8.866061,121.22128,-8.71174,121.245742,-8.612635,121.230758,-8.595203,121.234823,-8.752733,121.253426,-8.737821,121.253658,-8.675516,121.275695,-8.777352,121.304237,-8.876365,121.303835,-8.851167,121.309783,-8.863213,121.280285,-8.629034,121.312305,-8.724678,121.342265,-8.577203,124.213029,-9.678354,124.213124,-9.712439,124.199428,-9.653418,124.246469,-9.67336,124.264977,-9.877729,124.258552,-9.763934,124.273017,-9.684689,124.285322,-9.877938,124.272643,-9.92228,124.305715,-9.847905,124.514758,-9.856714,124.502035,-9.766099,124.516238,-9.883226,124.526922,-9.742099,124.537672,-9.785678,124.547551,-9.719705,124.561633,-9.743789,124.565303,-9.823542,124.569315,-9.764193,124.570531,-9.695501,124.560959,-9.655329,124.631357,-9.886036,124.607212,-9.858183,124.604763,-9.740536,124.641268,-9.716072,124.673807,-9.870006,124.742972,-9.637245,124.793446,-9.727461,124.255121,-9.47193,124.27553,-9.55125,124.309378,-9.501703,124.366432,-9.462558,124.383837,-9.424888,124.365845,-9.438635,124.446323,-9.443692,124.456123,-9.431397,124.516167,-9.574601,124.557486,-9.50045,124.665248,-9.459727,124.693303,-9.427722,124.745832,-9.476246,119.289209,-5.495639,119.282366,-5.51659,119.366154,-5.36026,119.363048,-5.402588,119.387343,-5.445721,119.377246,-5.309448,119.383729,-5.37543,119.413435,-5.472963,119.411308,-5.416928,119.431705,-5.417651,119.437311,-5.438621,119.442892,-5.514606,119.46630999999999,-5.363738,119.482937,-5.534707,119.46746,-5.515091,119.489946,-5.414028,119.516566,-5.404884,119.492887,-5.383978,119.530091,-5.375031]},99,"jenggala-calon-penerima",false,"#AAFFFFFF",{"fill_colour":[false],"stroke_colour":[false]},"rgb",[[119.28236555654541,-10.24871498871129],[124.79344570972269,-5.309448286738812]],false,false,null,4,9,null,false]}]},"evals":[],"jsHooks":{"render":[{"code":"function(el, x, cfg) {\n  if (!cfg.url || !Object.values(cfg.layers).some(Boolean)) return;\n  const deckMap = window[el.id + 'map'];\n  if (!deckMap || typeof deckMap.getMapboxMap !== 'function') return;\n  const addWms = function() {\n    const map = deckMap.getMapboxMap();\n    const endpoint = new URL(cfg.url, window.location.href);\n    const controls = document.createElement('div');\n    controls.className = 'mapboxgl-ctrl mapboxgl-ctrl-group';\n    const recipientLayerId = 'scatterplot-jenggala-calon-penerima';\n    const setRecipientVisibility = function(visible) {\n      const layers = window[el.id + 'layers'];\n      if (!layers) return;\n      const layerIndex = layers.findIndex(layer => layer.id === recipientLayerId);\n      if (layerIndex < 0) return;\n      layers[layerIndex] = layers[layerIndex].clone({visible: visible});\n      deckMap.setProps({layers: [...layers]});\n    };\n    setRecipientVisibility(false);\n    Object.entries(cfg.layers).forEach(([key, layerName]) => {\n      if (!layerName) return;\n      const sourceId = 'jenggala-wms-' + key;\n      const layerId = 'jenggala-wms-layer-' + key;\n      const params = new URLSearchParams(endpoint.search);\n      params.set('service', 'WMS');\n      params.set('version', '1.1.1');\n      params.set('request', 'GetMap');\n      params.set('layers', layerName);\n      params.set('styles', '');\n      params.set('format', 'image/png');\n      params.set('transparent', 'true');\n      params.set('srs', 'EPSG:3857');\n      params.set('width', '256');\n      params.set('height', '256');\n      params.delete('bbox');\n      const tiles = endpoint.origin + endpoint.pathname + '?' + params.toString() +\n        '&bbox={bbox-epsg-3857}';\n      if (!map.getSource(sourceId)) {\n        map.addSource(sourceId, {\n          type: 'raster', tiles: [tiles], tileSize: 256,\n          attribution: 'Geoserver WMS'\n        });\n        map.addLayer({id: layerId, type: 'raster', source: sourceId,\n          layout: {visibility: key === 'villages' ? 'visible' : 'none'},\n          paint: {'raster-opacity': 0.82}});\n      }\n      const label = document.createElement('label');\n      label.style.cssText = 'display:block;padding:5px 9px;white-space:nowrap;font:12px sans-serif;';\n      const checkbox = document.createElement('input');\n      checkbox.type = 'checkbox';\n      checkbox.checked = key === 'villages';\n      checkbox.setAttribute('aria-label', key + ' WMS overlay');\n      checkbox.addEventListener('change', () => map.setLayoutProperty(layerId, 'visibility', checkbox.checked ? 'visible' : 'none'));\n      label.appendChild(checkbox);\n      const layerLabels = {villages: 'Village boundaries', subdistricts: 'Subdistricts', roads: 'Roads',\n        rivers: 'Rivers', agricultural_land: 'Agricultural land', rice: 'Rice fields',};\n      label.appendChild(document.createTextNode(' ' + layerLabels[key]));\n      controls.appendChild(label);\n    });\n    const recipientLabel = document.createElement('label');\n    recipientLabel.style.cssText = 'display:block;padding:5px 9px;white-space:nowrap;font:12px sans-serif;';\n    const recipientCheckbox = document.createElement('input');\n    recipientCheckbox.type = 'checkbox';\n    recipientCheckbox.checked = false;\n    recipientCheckbox.setAttribute('aria-label', 'Jenggala calon penerima locations');\n    recipientCheckbox.addEventListener('change', () => setRecipientVisibility(recipientCheckbox.checked));\n    recipientLabel.appendChild(recipientCheckbox);\n    recipientLabel.appendChild(document.createTextNode(' Jenggala calon penerima'));\n    controls.appendChild(recipientLabel);\n    if (controls.childElementCount) map.addControl({onAdd: () => controls, onRemove: () => controls.remove()}, 'top-left');\n  };\n  if (deckMap.getMapboxMap().isStyleLoaded()) addWms();\n  else deckMap.getMapboxMap().once('load', addWms);\n}","data":{"url":"https://stable.demo.geonode.org/geoserver/wms?access_token=qQ0O5igrjCGc7uhsyblvBba7NEZ7pK","layers":{"villages":"geonode:villages_e3bdb1dd138bc8e642658f568b2ce0ab","subdistricts":"geonode:subdistrict","roads":"geonode:osm_roads_71f53caf8e63f50def89e62ef4e495a5","rivers":"geonode:osm_rivers","rice":"geonode:lahan_baku_sawah","agricultural_land":"geonode:pertanian_lahan_kering_2023_klhk"}}}]}}</script>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-landscape-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1: Project boundaries and landscape layers.
+</figcaption>
+</figure>
+</div>
+</div>
+<p>The districts occupy different island settings: Takalar is in South Sulawesi; the other four are in East Nusa Tenggara.</p>
+<div class="cell">
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<caption>Administrative coverage in the validated boundary file</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;">District</th>
+<th style="text-align: right;">Mapped village features</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Kabupaten Kupang</td>
+<td style="text-align: right;">178</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Kabupaten Takalar</td>
+<td style="text-align: right;">112</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Kabupaten Nagekeo</td>
+<td style="text-align: right;">113</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Kabupaten Timor Tengah Selatan</td>
+<td style="text-align: right;">278</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Kabupaten Timor Tengah Utara</td>
+<td style="text-align: right;">193</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+<section id="people-and-settlements" class="level2">
+<h2 class="anchored" data-anchor-id="people-and-settlements">People and settlements</h2>
+<p>Across the five project districts it contains <strong>1,632,423 recorded residents</strong> and <strong>458,150 recorded households</strong>.</p>
+<div class="cell">
+<div class="cell-output-display">
+<div id="fig-population" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-population-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="index_files/figure-html/fig-population-1.png" class="img-fluid figure-img" width="672">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-population-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;2: Population and households summed from available ecords. Missing records are excluded from the bars and shown in the table below.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<div class="cell">
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<caption>Coverage and district summaries. Density divides available population by validated district area; it is partial where population records are missing.</caption>
+<colgroup>
+<col style="width: 14%">
+<col style="width: 9%">
+<col style="width: 14%">
+<col style="width: 10%">
+<col style="width: 14%">
+<col style="width: 9%">
+<col style="width: 7%">
+<col style="width: 18%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">District</th>
+<th style="text-align: right;">Village rows</th>
+<th style="text-align: right;">Rows with population</th>
+<th style="text-align: right;">Population sum</th>
+<th style="text-align: right;">Rows with households</th>
+<th style="text-align: right;">Household sum</th>
+<th style="text-align: right;">Area (km²)</th>
+<th style="text-align: right;">Recorded population / km²</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Timor Tengah Selatan</td>
+<td style="text-align: right;">278</td>
+<td style="text-align: right;">276</td>
+<td style="text-align: right;">486337</td>
+<td style="text-align: right;">276</td>
+<td style="text-align: right;">136247</td>
+<td style="text-align: right;">NA</td>
+<td style="text-align: right;">NA</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Timor Tengah Utara</td>
+<td style="text-align: right;">193</td>
+<td style="text-align: right;">191</td>
+<td style="text-align: right;">273752</td>
+<td style="text-align: right;">191</td>
+<td style="text-align: right;">75249</td>
+<td style="text-align: right;">NA</td>
+<td style="text-align: right;">NA</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Kabupaten Kupang</td>
+<td style="text-align: right;">177</td>
+<td style="text-align: right;">177</td>
+<td style="text-align: right;">397810</td>
+<td style="text-align: right;">177</td>
+<td style="text-align: right;">104081</td>
+<td style="text-align: right;">5143.4</td>
+<td style="text-align: right;">77.3</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Nagekeo</td>
+<td style="text-align: right;">113</td>
+<td style="text-align: right;">113</td>
+<td style="text-align: right;">164457</td>
+<td style="text-align: right;">113</td>
+<td style="text-align: right;">43853</td>
+<td style="text-align: right;">NA</td>
+<td style="text-align: right;">NA</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Takalar</td>
+<td style="text-align: right;">110</td>
+<td style="text-align: right;">100</td>
+<td style="text-align: right;">310067</td>
+<td style="text-align: right;">100</td>
+<td style="text-align: right;">98720</td>
+<td style="text-align: right;">NA</td>
+<td style="text-align: right;">NA</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>Population totals vary across districts, while the number of records with population also varies.</p>
+</section>
+<section id="agricultural-landscapes-and-livelihoods" class="level2">
+<h2 class="anchored" data-anchor-id="agricultural-landscapes-and-livelihoods">Agricultural landscapes and livelihoods</h2>
+<p>The tables below show Kecamatan-level agricultural statistics from the 2023 Census of Agriculture. Choose a district to view its available figures. Table titles are retained from the source worksheets; metrics remain as reported by each source table. Numeric values use comma thousands separators. Repeated Kecamatan entries in the source are shown separately and labeled by entry order.</p>
+<p><label for="ag-district-select"><strong>District</strong></label> <select id="ag-district-select" aria-label="Choose district for agricultural tables"> <option>Timor Tengah Selatan</option> <option>Timor Tengah Utara</option> <option selected="">Kabupaten Kupang</option> <option>Nagekeo</option> <option>Takalar</option> </select></p>
+<div class="cell">
+<div class="cell-output-display">
+<div id="district-panel-1" class="ag-district-panel" data-district="Timor Tengah Selatan">
+<p>
+<strong>Table 2.1.2 The Number of Agricultural Households by District and Age Group of Households Heads in Timor Tengah Selatan Regency, 2023</strong>
+</p>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-de40d74aa928766310a8" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-de40d74aa928766310a8">{"x":{"filter":"none","vertical":false,"data":[["Amanatun Selatan","Amanatun Utara","Amanuban Barat","Amanuban Selatan","Amanuban Tengah","Amanuban Timur","Batu Putih","Boking","Fatukopa","Fatumnasi","Fautmolo","Kolbano","Kota Soe","Kualin","Kuanfatu","Kuatnana","Mollo Barat","Mollo Selatan","Mollo Tengah","Mollo Utara","Noebana","Noebeba","Nunbena","Nunkolo","Oenino","Polen","Santian","Tobu","Toianas"],["0","2","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0"],["60","40","45","96","25","43","26","37","18","33","28","40","10","76","53","32","26","27","27","39","11","38","13","31","28","24","16","21","60"],["419","375","471","740","308","359","298","251","133","212","159","446","153","611","504","313","193","399","184","397","157","296","128","369","270","331","134","184","311"],["905","755","993","1,424","743","820","691","546","320","408","355","990","474","1,157","902","680","460","852","427","957","274","648","284","657","643","724","296","446","586"],["1,107","996","1,180","1,451","770","995","697","666","398","419","468","1,157","583","1,154","1,118","835","463","817","441","1,209","352","633","337","820","606","793","380","640","773"],["1,124","1,053","1,091","1,208","812","883","613","591","348","365","439","1,152","680","998","1,145","804","417","754","406","1,148","323","637","305","844","620","843","388","597","668"],["1,014","889","769","1,012","687","799","512","574","264","335","453","1,152","505","908","1,063","665","349","555","348","1,056","292","506","311","810","617","692","375","476","608"],["4,629","4,110","4,549","5,931","3,345","3,899","2,837","2,665","1,481","1,772","1,902","4,937","2,405","4,904","4,785","3,329","1,908","3,404","1,833","4,806","1,409","2,758","1,378","3,531","2,784","3,407","1,589","2,364","3,006"]],"container":"<table class=\"display\">\n  <thead>\n    <tr>\n      <th>kecamatan<\/th>\n      <th>0_14<\/th>\n      <th>15_24<\/th>\n      <th>25_34<\/th>\n      <th>35_44<\/th>\n      <th>45_54<\/th>\n      <th>55_64<\/th>\n      <th>65<\/th>\n      <th>Total<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"pageLength":10,"lengthMenu":[10,25,50],"scrollX":true,"columnDefs":[{"name":"kecamatan","targets":0},{"name":"0_14","targets":1},{"name":"15_24","targets":2},{"name":"25_34","targets":3},{"name":"35_44","targets":4},{"name":"45_54","targets":5},{"name":"55_64","targets":6},{"name":"65","targets":7},{"name":"Total","targets":8}],"order":[],"autoWidth":false,"orderClasses":false}},"evals":[],"jsHooks":[]}</script>
+<p>
+<strong>Table 2.1.4 The Number of Agricultural Households and Subsector Farmer Households by District in Timor Tengah Selatan Regency, 2023</strong>
+</p>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-97e9eff102edcc345a76" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-97e9eff102edcc345a76">{"x":{"filter":"none","vertical":false,"data":[["Amanatun Selatan","Amanatun Utara","Amanuban Barat","Amanuban Selatan","Amanuban Tengah","Amanuban Timur","Batu Putih","Boking","Fatukopa","Fatumnasi","Fautmolo","Kolbano","Kota Soe","Kualin","Kuanfatu","Kuatnana","Mollo Barat","Mollo Selatan","Mollo Tengah","Mollo Utara","Noebana","Noebeba","Nunbena","Nunkolo","Oenino","Polen","Santian","Tobu","Toianas"],["4,629","4,110","4,549","5,931","3,345","3,899","2,837","2,665","1,481","1,772","1,902","4,937","2,405","4,904","4,785","3,329","1,908","3,404","1,833","4,806","1,409","2,758","1,378","3,531","2,784","3,407","1,589","2,364","3,006"],["4,629","4,110","4,549","5,931","3,344","3,899","2,836","2,665","1,481","1,772","1,902","4,936","2,399","4,901","4,785","3,328","1,861","3,398","1,833","4,806","1,409","2,757","1,378","3,531","2,784","3,407","1,589","2,364","3,002"],["4,628","3,823","4,287","5,876","3,093","3,856","2,710","2,616","1,481","1,343","1,897","4,870","1,833","4,335","4,661","3,268","1,785","3,237","1,721","4,520","1,409","2,739","1,361","3,523","2,774","3,390","1,589","2,328","2,986"],["3,576","2,617","2,737","2,537","2,257","1,374","1,624","1,323","613","1,759","1,784","2,487","1,190","1,634","4,241","2,002","336","2,041","1,388","3,709","1,130","1,027","633","2,180","2,168","3,060","443","2,108","2,512"],["3,382","3,209","1,397","2,999","2,202","3,033","1,267","2,437","1,187","992","1,827","3,900","421","2,663","4,505","2,186","1,283","1,398","1,149","2,947","1,250","2,245","1,002","2,547","2,116","2,717","1,263","1,921","2,389"],["3,859","2,641","3,496","5,275","3,078","1,035","2,500","2,309","554","1,612","1,661","3,904","1,857","3,446","4,252","3,005","1,504","2,560","1,486","3,985","646","2,574","1,303","2,961","2,491","2,821","926","2,127","2,499"],["28","1","59","68","36","5","17","115","0","153","8","83","54","75","17","17","23","162","60","160","2","14","19","150","4","79","0","78","0"],["28","1","59","30","36","5","17","20","0","153","8","8","54","11","17","17","23","162","60","160","2","13","19","7","4","79","0","78","0"],["0","0","0","38","0","0","0","95","0","0","0","75","0","64","0","0","0","0","0","2","0","1","0","143","0","0","0","1","0"],["247","1,443","621","3,703","1,691","399","781","649","502","938","1,168","640","490","1,471","3,497","800","1,196","755","546","1,598","228","523","458","996","1,714","1,852","17","1,089","1,371"],["8","1","22","61","104","6","50","6","13","13","0","6","5","7","4","112","390","58","20","67","0","2","74","19","11","18","16","0","0"]],"container":"<table class=\"display\">\n  <thead>\n    <tr>\n      <th>kecamatan<\/th>\n      <th>Agricultural_Households<\/th>\n      <th>Total_Farmer_Households<\/th>\n      <th>Food_Crop<\/th>\n      <th>Horticulture<\/th>\n      <th>Estate_Crop<\/th>\n      <th>Livestock<\/th>\n      <th>Total_Fishery_Perikanan_Households<\/th>\n      <th>Aquaculture<\/th>\n      <th>Fish_Capture<\/th>\n      <th>Forestry_Households<\/th>\n      <th>Agricultural_Services_Households<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"pageLength":10,"lengthMenu":[10,25,50],"scrollX":true,"columnDefs":[{"name":"kecamatan","targets":0},{"name":"Agricultural_Households","targets":1},{"name":"Total_Farmer_Households","targets":2},{"name":"Food_Crop","targets":3},{"name":"Horticulture","targets":4},{"name":"Estate_Crop","targets":5},{"name":"Livestock","targets":6},{"name":"Total_Fishery_Perikanan_Households","targets":7},{"name":"Aquaculture","targets":8},{"name":"Fish_Capture","targets":9},{"name":"Forestry_Households","targets":10},{"name":"Agricultural_Services_Households","targets":11}],"order":[],"autoWidth":false,"orderClasses":false}},"evals":[],"jsHooks":[]}</script>
+<p>
+<strong>Table 3.1 The Number of Individual Agricultural Holder by District and Age Group in Timor Tengah Selatan Regency (people), 2023</strong>
+</p>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-bd305fba70668ee2c75a" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-bd305fba70668ee2c75a">{"x":{"filter":"none","vertical":false,"data":[["Amanatun Selatan","Amanatun Utara","Amanuban Barat","Amanuban Selatan","Amanuban Tengah","Amanuban Timur","Batu Putih","Boking","Fatukopa","Fatumnasi","Fautmolo","Kolbano","Kota Soe","Kualin","Kuatnana","Mollo Barat","Mollo Selatan","Mollo Tengah","Mollo Utara","Noebana","Noebeba","Nunbena","Nunkolo","Oenino","Polen","Santian","Tobu","Toianas"],["0","2","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0"],["62","42","58","112","29","45","30","52","19","39","28","43","18","84","34","33","37","34","47","12","46","41","35","30","45","20","22","61"],["423","380","516","778","326","369","308","275","133","229","163","455","181","617","316","205","417","205","437","162","309","189","390","282","351","150","188","317"],["910","761","1,018","1,450","756","834","702","567","320","426","358","1,002","494","1,162","684","474","871","431","1,003","279","669","332","670","653","737","309","449","601"],["1,113","999","1,195","1,452","778","1,002","698","675","400","427","472","1,160","584","1,162","835","468","824","446","1,233","353","642","360","831","622","799","383","649","781"],["1,124","1,052","1,084","1,186","816","878","617","598","350","366","440","1,156","674","993","804","412","751","405","1,154","320","633","315","849","621","839","386","600","664"],["1,005","877","742","961","649","775","491","575","260","292","443","1,131","473","892","662","327","541","334","993","284","488","295","783","576","661","368","466","582"],["4,637","4,113","4,613","5,939","3,354","3,903","2,846","2,742","1,482","1,779","1,904","4,947","2,424","4,910","3,335","1,919","3,441","1,855","4,867","1,410","2,787","1,532","3,558","2,784","3,432","1,616","2,374","3,006"]],"container":"<table class=\"display\">\n  <thead>\n    <tr>\n      <th>kecamatan<\/th>\n      <th>0_14<\/th>\n      <th>15_24<\/th>\n      <th>25_34<\/th>\n      <th>35_44<\/th>\n      <th>45_54<\/th>\n      <th>55_64<\/th>\n      <th>65<\/th>\n      <th>Total<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"pageLength":10,"lengthMenu":[10,25,50],"scrollX":true,"columnDefs":[{"name":"kecamatan","targets":0},{"name":"0_14","targets":1},{"name":"15_24","targets":2},{"name":"25_34","targets":3},{"name":"35_44","targets":4},{"name":"45_54","targets":5},{"name":"55_64","targets":6},{"name":"65","targets":7},{"name":"Total","targets":8}],"order":[],"autoWidth":false,"orderClasses":false}},"evals":[],"jsHooks":[]}</script>
+<p>
+<strong>Table 3.2 The Number of Individual Agricultural Holder by District and Gender in Timor Tengah Selatan Regency (people), 2023</strong>
+</p>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-f05a588612c6a53843d5" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-f05a588612c6a53843d5">{"x":{"filter":"none","vertical":false,"data":[["Amanatun Selatan","Amanatun Utara","Amanuban Barat","Amanuban Selatan","Amanuban Tengah","Amanuban Timur","Batu Putih","Boking","Fatukopa","Fatumnasi","Fautmolo","Kolbano","Kota Soe","Kualin","Kuatnana","Mollo Barat","Mollo Selatan","Mollo Tengah","Mollo Utara","Noebana","Noebeba","Nunbena","Nunkolo","Oenino","Polen","Santian","Tobu","Toianas"],["3,586","2,976","3,784","5,080","2,713","3,142","2,390","2,081","1,186","1,477","1,531","4,059","1,942","4,097","2,760","1,625","2,872","1,490","3,990","1,101","2,345","1,289","2,753","2,271","2,809","1,198","1,886","2,262"],["1,051","1,137","829","859","641","761","456","661","296","302","373","888","482","813","575","294","569","365","877","309","442","243","805","513","623","418","488","744"],["4,637","4,113","4,613","5,939","3,354","3,903","2,846","2,742","1,482","1,779","1,904","4,947","2,424","4,910","3,335","1,919","3,441","1,855","4,867","1,410","2,787","1,532","3,558","2,784","3,432","1,616","2,374","3,006"]],"container":"<table class=\"display\">\n  <thead>\n    <tr>\n      <th>kecamatan<\/th>\n      <th>Male<\/th>\n      <th>Female<\/th>\n      <th>Total<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"pageLength":10,"lengthMenu":[10,25,50],"scrollX":true,"columnDefs":[{"name":"kecamatan","targets":0},{"name":"Male","targets":1},{"name":"Female","targets":2},{"name":"Total","targets":3}],"order":[],"autoWidth":false,"orderClasses":false}},"evals":[],"jsHooks":[]}</script>
+<p>
+<strong>Tabel 6.1.1 Jumlah Petani Milenial Menurut Kecamatan, Jenis Kelamin, dan Klasifikasi Petani Milenial di Kabupaten Timor Tengah Selatan (orang), 2023</strong>
+</p>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-df8d2d9ca58665670054" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-df8d2d9ca58665670054">{"x":{"filter":"none","vertical":false,"data":[["Amanatun Selatan","Amanatun Utara","Amanuban Barat","Amanuban Selatan","Amanuban Tengah","Amanuban Timur","Batu Putih","Boking","Fatukopa","Fatumnasi","Fautmolo","Kolbano","Kota Soe","Kualin","Kuatnana","Mollo Barat","Mollo Selatan","Mollo Tengah","Mollo Utara","Noebana","Noebeba","Nunbena","Nunkolo","Oenino","Polen","Santian","Tobu","Toianas"],["0","0","0","0","0","0","1","0","0","0","0","0","0","0","0","0","2","0","1","0","0","0","0","0","1","0","0","0"],["8","1","25","417","6","46","169","3","28","63","0","3","14","3","29","63","97","11","102","1","2","30","0","90","50","0","0","21"],["66","2","91","939","30","157","554","3","93","167","1","7","106","5","79","239","310","19","335","5","10","98","2","271","197","2","3","86"],["784","582","885","1,019","577","618","416","505","217","323","321","896","306","1,175","567","305","646","355","732","263","583","300","693","468","566","245","360","497"],["858","585","1,001","2,375","613","821","1,140","511","338","553","322","906","426","1,183","675","607","1,055","385","1,170","269","595","428","695","829","814","247","363","604"],["0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0"],["1","0","4","25","2","7","17","0","3","8","0","0","3","0","1","4","10","4","6","0","0","0","0","8","3","0","1","5"],["14","1","20","129","2","12","89","1","13","25","0","2","8","0","10","45","59","0","58","0","0","9","0","34","22","0","1","27"],["132","189","128","106","84","86","39","92","40","45","41","64","79","101","72","57","86","49","95","40","51","39","77","67","92","51","55","114"],["147","190","152","260","88","105","145","93","56","78","41","66","90","101","83","106","155","53","159","40","51","48","77","109","117","51","57","146"],["0","0","0","0","0","0","1","0","0","0","0","0","0","0","0","0","2","0","1","0","0","0","0","0","1","0","0","0"],["9","1","29","442","8","53","186","3","31","71","0","3","17","3","30","67","107","15","108","1","2","30","0","98","53","0","1","26"],["80","3","111","1,068","32","169","643","4","106","192","1","9","114","5","89","284","369","19","393","5","10","107","2","305","219","2","4","113"],["916","771","1,013","1,125","661","704","455","597","257","368","362","960","385","1,276","639","362","732","404","827","303","634","339","770","535","658","296","415","611"],["1,005","775","1,153","2,635","701","926","1,285","604","394","631","363","972","516","1,284","758","713","1,210","438","1,329","309","646","476","772","938","931","298","420","750"]],"container":"<table class=\"display\">\n  <thead>\n    <tr>\n      <th>kecamatan<\/th>\n      <th>Male_Using_Technology_19_Years<\/th>\n      <th>Male_Using_Technology_19_39_Years<\/th>\n      <th>Male_Using_Technology_39_Years<\/th>\n      <th>Male_Without_Using_Technology_19_39_Years<\/th>\n      <th>Male_Millenial_Farmers<\/th>\n      <th>Female_Using_Technology_19_Years<\/th>\n      <th>Female_Using_Technology_19_39_Years<\/th>\n      <th>Female_Using_Technology_39_Years<\/th>\n      <th>Female_Without_Using_Technology_19_39_Years<\/th>\n      <th>Female_Millenial_Farmers<\/th>\n      <th>Male_Female_Using_Technology_19_Years<\/th>\n      <th>Male_Female_Using_Technology_19_39_Years<\/th>\n      <th>Male_Female_Using_Technology_39_Years<\/th>\n      <th>Male_Female_Without_Using_Technology_19_39_Years<\/th>\n      <th>Millenial_Farmers<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"pageLength":10,"lengthMenu":[10,25,50],"scrollX":true,"columnDefs":[{"name":"kecamatan","targets":0},{"name":"Male_Using_Technology_19_Years","targets":1},{"name":"Male_Using_Technology_19_39_Years","targets":2},{"name":"Male_Using_Technology_39_Years","targets":3},{"name":"Male_Without_Using_Technology_19_39_Years","targets":4},{"name":"Male_Millenial_Farmers","targets":5},{"name":"Female_Using_Technology_19_Years","targets":6},{"name":"Female_Using_Technology_19_39_Years","targets":7},{"name":"Female_Using_Technology_39_Years","targets":8},{"name":"Female_Without_Using_Technology_19_39_Years","targets":9},{"name":"Female_Millenial_Farmers","targets":10},{"name":"Male_Female_Using_Technology_19_Years","targets":11},{"name":"Male_Female_Using_Technology_19_39_Years","targets":12},{"name":"Male_Female_Using_Technology_39_Years","targets":13},{"name":"Male_Female_Without_Using_Technology_19_39_Years","targets":14},{"name":"Millenial_Farmers","targets":15}],"order":[],"autoWidth":false,"orderClasses":false}},"evals":[],"jsHooks":[]}</script>
+</div>
+<div id="district-panel-2" class="ag-district-panel" data-district="Timor Tengah Utara">
+<p>
+<strong>Table 2.1.2 The Number of Agricultural Households by District and Age Group of Households Heads in Timor Tengah Utara Regency, 2023</strong>
+</p>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-0ec4d90a9458cb837d67" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-0ec4d90a9458cb837d67">{"x":{"filter":"none","vertical":false,"data":[["Biboki Anleu","Biboki Feotleu","Biboki Moenleu","Biboki Selatan","Biboki Utara","Bikomi Nilulat","Bikomi Selatan","Bikomi Tengah","Bikomi Utara","Insana","Insana Barat","Insana Fafinesu","Insana Tengah","Insana Utara","Kota Kefamenanu","Miomaffo Barat","Miomaffo Tengah","Miomaffo Timur","Musi","Mutis","Naibenu","Noemuti","Noemuti Timur"],["0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0"],["42","20","29","34","19","8","20","24","8","23","13","12","31","22","18","27","14","24","17","8","8","18","6"],["368","109","166","193","262","102","291","179","124","339","201","121","254","290","377","267","112","241","106","134","88","245","124"],["831","216","372","426","544","211","503","352","266","822","463","338","502","542","1,059","569","271","589","215","309","242","625","194"],["861","235","358","435","556","257","530","457","364","1,043","533","317","574","504","1,233","859","349","668","275","369","295","651","239"],["717","217","306","490","541","274","499","445","363","1,002","564","315","568","434","1,242","935","330","672","281","371","284","656","198"],["516","187","230","419","430","242","332","333","386","798","394","254","456","322","783","713","275","653","239","272","268","595","226"],["3,335","984","1,461","1,997","2,352","1,094","2,175","1,790","1,511","4,027","2,168","1,357","2,385","2,114","4,712","3,370","1,351","2,847","1,133","1,463","1,181","2,790","987"]],"container":"<table class=\"display\">\n  <thead>\n    <tr>\n      <th>kecamatan<\/th>\n      <th>0_14<\/th>\n      <th>15_24<\/th>\n      <th>25_34<\/th>\n      <th>35_44<\/th>\n      <th>45_54<\/th>\n      <th>55_64<\/th>\n      <th>65<\/th>\n      <th>Total<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"pageLength":10,"lengthMenu":[10,25,50],"scrollX":true,"columnDefs":[{"name":"kecamatan","targets":0},{"name":"0_14","targets":1},{"name":"15_24","targets":2},{"name":"25_34","targets":3},{"name":"35_44","targets":4},{"name":"45_54","targets":5},{"name":"55_64","targets":6},{"name":"65","targets":7},{"name":"Total","targets":8}],"order":[],"autoWidth":false,"orderClasses":false}},"evals":[],"jsHooks":[]}</script>
+<p>
+<strong>Table 2.1.4 The Number of Agricultural Households and Subsector Farmer Households by District in Timor Tengah Utara Regency, 2023</strong>
+</p>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-420426c873779150291b" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-420426c873779150291b">{"x":{"filter":"none","vertical":false,"data":[["Biboki Anleu","Biboki Feotleu","Biboki Moenleu","Biboki Selatan","Biboki Utara","Bikomi Nilulat","Bikomi Selatan","Bikomi Tengah","Bikomi Utara","Insana","Insana Barat","Insana Fafinesu","Insana Tengah","Insana Utara","Kota Kefamenanu","Miomaffo Barat","Miomaffo Tengah","Miomaffo Timur","Musi","Mutis","Naibenu","Noemuti","Noemuti Timur"],["3,335","984","1,461","1,997","2,352","1,094","2,175","1,790","1,511","4,027","2,168","1,357","2,385","2,114","4,712","3,370","1,351","2,847","1,133","1,463","1,181","2,790","987"],["3,279","984","1,412","1,992","2,347","1,092","2,174","1,786","1,510","4,021","2,165","1,356","2,385","2,048","4,649","3,370","1,350","2,829","1,132","1,463","1,181","2,788","987"],["2,958","893","1,232","1,852","2,307","1,046","1,892","1,630","1,395","3,846","2,099","1,324","2,363","1,815","2,654","3,171","1,252","2,468","983","1,324","1,023","2,720","906"],["668","62","142","802","679","346","1,521","348","391","2,610","852","364","1,263","428","1,243","2,736","662","1,377","629","363","691","1,749","378"],["816","875","72","1,337","896","843","993","1,059","1,249","2,619","995","509","1,409","120","983","2,351","854","2,079","989","418","891","1,840","445"],["3,113","637","1,266","1,775","1,822","938","1,941","1,401","1,388","3,263","1,618","1,089","2,004","1,479","3,863","2,454","1,257","2,460","1,037","1,171","1,095","2,245","712"],["131","1","109","2","3","6","16","3","1","35","2","0","5","249","77","31","4","66","146","4","1","34","1"],["56","1","26","2","3","6","16","3","1","34","2","0","5","100","77","31","4","66","146","4","1","34","1"],["75","0","83","0","0","0","0","0","0","1","0","0","0","149","0","0","0","0","0","0","0","0","0"],["1,344","274","203","1,218","1,038","708","1,086","720","1,324","2,863","1,303","601","1,174","354","1,196","2,252","555","2,236","893","739","863","1,448","291"],["612","13","90","23","1,022","4","289","3","6","108","476","0","37","97","70","30","133","472","7","7","2","159","70"]],"container":"<table class=\"display\">\n  <thead>\n    <tr>\n      <th>kecamatan<\/th>\n      <th>Agricultural_Households<\/th>\n      <th>Total_Farmer_Households<\/th>\n      <th>Food_Crop<\/th>\n      <th>Horticulture<\/th>\n      <th>Estate_Crop<\/th>\n      <th>Livestock<\/th>\n      <th>Total_Fishery_Households<\/th>\n      <th>Aquaculture<\/th>\n      <th>Fish_Capture<\/th>\n      <th>Forestry_Households<\/th>\n      <th>Agricultural_Services_Households<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"pageLength":10,"lengthMenu":[10,25,50],"scrollX":true,"columnDefs":[{"name":"kecamatan","targets":0},{"name":"Agricultural_Households","targets":1},{"name":"Total_Farmer_Households","targets":2},{"name":"Food_Crop","targets":3},{"name":"Horticulture","targets":4},{"name":"Estate_Crop","targets":5},{"name":"Livestock","targets":6},{"name":"Total_Fishery_Households","targets":7},{"name":"Aquaculture","targets":8},{"name":"Fish_Capture","targets":9},{"name":"Forestry_Households","targets":10},{"name":"Agricultural_Services_Households","targets":11}],"order":[],"autoWidth":false,"orderClasses":false}},"evals":[],"jsHooks":[]}</script>
+<p>
+<strong>Table 3.1 The Number of Individual Agricultural Holder by District and Age Group in Timor Tengah Utara Regency (people), 2023</strong>
+</p>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-614aaaccbc354a5649f4" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-614aaaccbc354a5649f4">{"x":{"filter":"none","vertical":false,"data":[["Biboki Anleu","Biboki Feotleu","Biboki Moenleu","Biboki Selatan","Biboki Utara","Bikomi Nilulat","Bikomi Selatan","Bikomi Tengah","Bikomi Utara","Insana","Insana Barat","Insana Fafinesu","Insana Tengah","Insana Utara","Kota Kefamenanu","Miomaffo Barat","Miomaffo Tengah","Miomaffo Timur","Musi","Mutis","Naibenu","Noemuti","Noemuti Timur"],["0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0"],["42","25","32","35","20","9","33","23","9","22","23","10","41","24","32","32","18","29","17","14","9","22","6"],["376","116","177","213","262","102","321","182","135","341","236","123","289","299","422","300","143","251","109","159","97","264","135"],["834","221","374","429","547","210","513","354","275","825","481","338","519","545","1,096","598","286","582","220","322","246","648","206"],["862","237","360","447","557","257","537","458","370","1,050","546","319","576","505","1,235","885","350","673","276","376","304","666","240"],["718","217","307","485","542","275","505","446","369","1,002","576","315","576","432","1,240","949","338","677","281","378","285","656","196"],["512","185","224","399","425","242","345","333","367","795","406","252","467","320","754","667","282","657","236","264","257","558","226"],["3,344","1,001","1,474","2,008","2,353","1,095","2,254","1,796","1,525","4,035","2,268","1,357","2,468","2,125","4,779","3,431","1,417","2,869","1,139","1,513","1,198","2,814","1,009"]],"container":"<table class=\"display\">\n  <thead>\n    <tr>\n      <th>kecamatan<\/th>\n      <th>0_14<\/th>\n      <th>15_24<\/th>\n      <th>25_34<\/th>\n      <th>35_44<\/th>\n      <th>45_54<\/th>\n      <th>55_64<\/th>\n      <th>65<\/th>\n      <th>Total<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"pageLength":10,"lengthMenu":[10,25,50],"scrollX":true,"columnDefs":[{"name":"kecamatan","targets":0},{"name":"0_14","targets":1},{"name":"15_24","targets":2},{"name":"25_34","targets":3},{"name":"35_44","targets":4},{"name":"45_54","targets":5},{"name":"55_64","targets":6},{"name":"65","targets":7},{"name":"Total","targets":8}],"order":[],"autoWidth":false,"orderClasses":false}},"evals":[],"jsHooks":[]}</script>
+<p>
+<strong>Table 3.2 The Number of Individual Agricultural Holder by District and Gender in Timor Tengah Utara Regency (people), 2023</strong>
+</p>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-3900d241d29d823b8cb4" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-3900d241d29d823b8cb4">{"x":{"filter":"none","vertical":false,"data":[["Biboki Anleu","Biboki Feotleu","Biboki Moenleu","Biboki Selatan","Biboki Utara","Bikomi Nilulat","Bikomi Selatan","Bikomi Tengah","Bikomi Utara","Insana","Insana Barat","Insana Fafinesu","Insana Tengah","Insana Utara","Kota Kefamenanu","Miomaffo Barat","Miomaffo Tengah","Miomaffo Timur","Musi","Mutis","Naibenu","Noemuti","Noemuti Timur"],["2,877","875","1,268","1,613","2,000","913","1,839","1,424","1,186","3,271","1,745","1,117","2,001","1,781","3,937","2,482","1,056","2,275","862","1,253","956","2,159","827"],["467","126","206","395","353","182","415","372","339","764","523","240","467","344","842","949","361","594","277","260","242","655","182"],["3,344","1,001","1,474","2,008","2,353","1,095","2,254","1,796","1,525","4,035","2,268","1,357","2,468","2,125","4,779","3,431","1,417","2,869","1,139","1,513","1,198","2,814","1,009"]],"container":"<table class=\"display\">\n  <thead>\n    <tr>\n      <th>kecamatan<\/th>\n      <th>Male<\/th>\n      <th>Female<\/th>\n      <th>Total<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"pageLength":10,"lengthMenu":[10,25,50],"scrollX":true,"columnDefs":[{"name":"kecamatan","targets":0},{"name":"Male","targets":1},{"name":"Female","targets":2},{"name":"Total","targets":3}],"order":[],"autoWidth":false,"orderClasses":false}},"evals":[],"jsHooks":[]}</script>
+<p>
+<strong>Tabel 6.1.1 Jumlah Petani Milenial Menurut Kecamatan, Jenis Kelamin, dan Klasifikasi Petani Milenial di Kabupaten Timor Tengah Utara (orang), 2023</strong>
+</p>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-92d599070a848f3d41d6" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-92d599070a848f3d41d6">{"x":{"filter":"none","vertical":false,"data":[["Biboki Anleu","Biboki Feotleu","Biboki Moenleu","Biboki Selatan","Biboki Utara","Bikomi Nilulat","Bikomi Selatan","Bikomi Tengah","Bikomi Utara","Insana","Insana Barat","Insana Fafinesu","Insana Tengah","Insana Utara","Kota Kefamenanu","Miomaffo Barat","Miomaffo Tengah","Miomaffo Timur","Musi","Mutis","Naibenu","Noemuti","Noemuti Timur"],["0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","1","0"],["284","60","119","46","354","0","25","0","7","163","185","0","201","163","120","47","31","34","0","0","2","132","70"],["763","125","249","148","1,118","5","76","0","7","774","813","1","688","390","403","226","128","175","1","0","2","588","264"],["445","164","229","320","134","184","484","331","230","464","201","239","299","371","693","396","187","419","161","277","190","334","128"],["1,492","349","597","514","1,606","189","585","331","244","1,401","1,199","240","1,188","924","1,216","669","346","628","162","277","194","1,055","462"],["0","0","0","0","0","0","0","0","0","0","0","0","0","0","1","0","0","0","0","0","0","0","0"],["21","0","5","4","37","0","1","0","2","19","54","0","21","15","6","11","3","6","0","0","0","18","5"],["139","15","32","22","210","0","9","0","6","147","201","0","130","68","48","61","36","34","0","0","0","114","45"],["39","16","25","60","18","27","83","41","27","76","48","31","48","33","108","132","51","53","55","42","21","65","13"],["199","31","62","86","265","27","93","41","35","242","303","31","199","116","163","204","90","93","55","42","21","197","63"],["0","0","0","0","0","0","0","0","0","0","0","0","0","0","1","0","0","0","0","0","0","1","0"],["305","60","124","50","391","0","26","0","9","182","239","0","222","178","126","58","34","40","0","0","2","150","75"],["902","140","281","170","1,328","5","85","0","13","921","1,014","1","818","458","451","287","164","209","1","0","2","702","309"],["484","180","254","380","152","211","567","372","257","540","249","270","347","404","801","528","238","472","216","319","211","399","141"],["1,691","380","659","600","1,871","216","678","372","279","1,643","1,502","271","1,387","1,040","1,379","873","436","721","217","319","215","1,252","525"]],"container":"<table class=\"display\">\n  <thead>\n    <tr>\n      <th>kecamatan<\/th>\n      <th>Male_Using_Technology_19_Years<\/th>\n      <th>Male_Using_Technology_19_39_Years<\/th>\n      <th>Male_Using_Technology_39_Years<\/th>\n      <th>Male_Without_Using_Technology_19_39_Years<\/th>\n      <th>Male_Millenial_Farmers<\/th>\n      <th>Female_Using_Technology_19_Years<\/th>\n      <th>Female_Using_Technology_19_39_Years<\/th>\n      <th>Female_Using_Technology_39_Years<\/th>\n      <th>Female_Without_Using_Technology_19_39_Years<\/th>\n      <th>Female_Millenial_Farmers<\/th>\n      <th>Male_Female_Using_Technology_19_Years<\/th>\n      <th>Male_Female_Using_Technology_19_39_Years<\/th>\n      <th>Male_Female_Using_Technology_39_Years<\/th>\n      <th>Male_Female_Without_Using_Technology_19_39_Years<\/th>\n      <th>Millenial_Farmers<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"pageLength":10,"lengthMenu":[10,25,50],"scrollX":true,"columnDefs":[{"name":"kecamatan","targets":0},{"name":"Male_Using_Technology_19_Years","targets":1},{"name":"Male_Using_Technology_19_39_Years","targets":2},{"name":"Male_Using_Technology_39_Years","targets":3},{"name":"Male_Without_Using_Technology_19_39_Years","targets":4},{"name":"Male_Millenial_Farmers","targets":5},{"name":"Female_Using_Technology_19_Years","targets":6},{"name":"Female_Using_Technology_19_39_Years","targets":7},{"name":"Female_Using_Technology_39_Years","targets":8},{"name":"Female_Without_Using_Technology_19_39_Years","targets":9},{"name":"Female_Millenial_Farmers","targets":10},{"name":"Male_Female_Using_Technology_19_Years","targets":11},{"name":"Male_Female_Using_Technology_19_39_Years","targets":12},{"name":"Male_Female_Using_Technology_39_Years","targets":13},{"name":"Male_Female_Without_Using_Technology_19_39_Years","targets":14},{"name":"Millenial_Farmers","targets":15}],"order":[],"autoWidth":false,"orderClasses":false}},"evals":[],"jsHooks":[]}</script>
+</div>
+<div id="district-panel-3" class="ag-district-panel" data-district="Kabupaten Kupang">
+<p>
+<strong>Table 2.1.2 The Number of Agricultural Households by District and Age Group of Households Heads in Kupang Regency, 2023</strong>
+</p>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-d8184dbc61037d322896" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-d8184dbc61037d322896">{"x":{"filter":"none","vertical":false,"data":[["Amabi Oefeto","Amabi Oefeto Timur","Amarasi","Amarasi Barat","Amarasi Selatan","Amarasi Timur","Amfoang Barat Daya","Amfoang Barat Laut","Amfoang Selatan","Amfoang Tengah","Amfoang Timur","Amfoang Utara","Fatuleu","Fatuleu Barat","Fatuleu Tengah","Kupang Barat","Kupang Tengah","Kupang Timur","Nekamese","Semau","Semau Selatan","Sulamu","Taebenu","Takari"],["0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0"],["16","88","19","18","5","22","7","14","12","12","13","14","46","31","5","16","53","74","12","16","27","23","17","63"],["231","538","245","300","152","217","96","159","113","110","155","132","473","289","55","346","614","906","252","169","202","379","254","533"],["477","847","708","711","452","433","228","478","436","343","348","356","1,151","523","247","830","1,428","1,848","599","403","393","948","747","1,167"],["420","832","943","985","585","462","255","580","524","320","403","440","1,196","441","340","906","1,548","1,930","546","404","295","912","804","1,138"],["355","720","858","880","544","349","255","415","457","294","363","309","1,066","454","291","619","1,221","1,788","526","355","203","708","689","1,094"],["289","645","718","755","487","287","149","285","383","253","238","262","798","328","229","509","640","1,272","348","337","204","561","550","908"],["1,788","3,670","3,491","3,649","2,225","1,770","990","1,931","1,925","1,332","1,520","1,513","4,730","2,066","1,167","3,226","5,504","7,818","2,283","1,684","1,324","3,531","3,061","4,903"]],"container":"<table class=\"display\">\n  <thead>\n    <tr>\n      <th>kecamatan<\/th>\n      <th>0_14<\/th>\n      <th>15_24<\/th>\n      <th>25_34<\/th>\n      <th>35_44<\/th>\n      <th>45_54<\/th>\n      <th>55_64<\/th>\n      <th>65<\/th>\n      <th>Total<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"pageLength":10,"lengthMenu":[10,25,50],"scrollX":true,"columnDefs":[{"name":"kecamatan","targets":0},{"name":"0_14","targets":1},{"name":"15_24","targets":2},{"name":"25_34","targets":3},{"name":"35_44","targets":4},{"name":"45_54","targets":5},{"name":"55_64","targets":6},{"name":"65","targets":7},{"name":"Total","targets":8}],"order":[],"autoWidth":false,"orderClasses":false}},"evals":[],"jsHooks":[]}</script>
+<p>
+<strong>Table 2.1.4 The Number of Agricultural Households and Subsector Farmer Households by District in Kupang Regency, 2023</strong>
+</p>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-95ae359719f0774be27e" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-95ae359719f0774be27e">{"x":{"filter":"none","vertical":false,"data":[["Amabi Oefeto","Amabi Oefeto Timur","Amarasi","Amarasi Barat","Amarasi Selatan","Amarasi Timur","Amfoang Barat Daya","Amfoang Barat Laut","Amfoang Selatan","Amfoang Tengah","Amfoang Timur","Amfoang Utara","Fatuleu","Fatuleu Barat","Fatuleu Tengah","Kupang Barat","Kupang Tengah","Kupang Timur","Nekamese","Semau","Semau Selatan","Sulamu","Taebenu","Takari"],["1,788","3,670","3,491","3,649","2,225","1,770","990","1,931","1,925","1,332","1,520","1,513","4,730","2,066","1,167","3,226","5,504","7,818","2,283","1,684","1,324","3,531","3,061","4,903"],["1,788","3,669","3,485","3,646","2,224","1,770","990","1,931","1,925","1,332","1,520","1,505","4,712","2,060","1,167","3,013","5,428","7,800","2,279","1,587","1,194","3,127","3,057","4,896"],["1,583","3,308","2,421","2,509","1,483","1,468","967","1,819","1,641","1,236","1,460","1,326","4,159","1,980","1,057","1,777","2,581","6,076","1,811","1,445","1,084","2,437","2,103","4,306"],["994","2,171","2,170","2,740","1,288","724","464","494","1,428","865","313","459","1,739","395","388","639","873","2,114","1,109","534","788","341","1,331","2,871"],["534","1,451","2,211","2,935","1,807","368","820","915","1,339","986","314","673","1,765","211","247","172","235","256","704","143","168","129","762","2,411"],["1,597","2,870","2,540","3,315","1,969","1,540","951","1,638","1,662","1,167","1,414","1,419","4,155","1,775","929","2,531","4,303","6,233","1,786","1,424","691","2,748","2,756","4,173"],["7","0","14","39","8","39","13","57","11","2","55","121","46","40","0","528","127","80","43","680","707","1,105","9","32"],["7","0","11","7","3","3","0","2","11","2","0","4","46","0","0","298","20","41","9","426","679","737","9","29"],["0","0","3","32","5","38","13","55","0","0","55","121","0","40","0","294","107","41","34","289","63","571","0","3"],["710","344","1,222","1,752","848","254","45","121","226","311","349","180","1,011","53","80","337","119","67","762","79","43","131","450","1,468"],["1","16","67","38","8","5","2","20","0","0","3","10","93","251","0","181","31","85","24","2","8","211","50","19"]],"container":"<table class=\"display\">\n  <thead>\n    <tr>\n      <th>kecamatan<\/th>\n      <th>Agricultural_Households<\/th>\n      <th>Total_Farmer_Households<\/th>\n      <th>Food_Crop<\/th>\n      <th>Horticulture<\/th>\n      <th>Estate_Crop<\/th>\n      <th>Livestock<\/th>\n      <th>Total_Fishery_Households<\/th>\n      <th>Aquaculture<\/th>\n      <th>Fish_Capture<\/th>\n      <th>Forestry_Households<\/th>\n      <th>Agricultural_Services_Households<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"pageLength":10,"lengthMenu":[10,25,50],"scrollX":true,"columnDefs":[{"name":"kecamatan","targets":0},{"name":"Agricultural_Households","targets":1},{"name":"Total_Farmer_Households","targets":2},{"name":"Food_Crop","targets":3},{"name":"Horticulture","targets":4},{"name":"Estate_Crop","targets":5},{"name":"Livestock","targets":6},{"name":"Total_Fishery_Households","targets":7},{"name":"Aquaculture","targets":8},{"name":"Fish_Capture","targets":9},{"name":"Forestry_Households","targets":10},{"name":"Agricultural_Services_Households","targets":11}],"order":[],"autoWidth":false,"orderClasses":false}},"evals":[],"jsHooks":[]}</script>
+<p>
+<strong>Table 3.1 The Number of Individual Agricultural Holder by District and Age Group in Kupang Regency (people), 2023</strong>
+</p>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-3753dea212705ac13bb3" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-3753dea212705ac13bb3">{"x":{"filter":"none","vertical":false,"data":[["Amabi Oefeto","Amabi Oefeto Timur","Amarasi","Amarasi Barat","Amarasi Selatan","Amarasi Timur","Amfoang Barat Daya","Amfoang Barat Laut","Amfoang Selatan","Amfoang Tengah","Amfoang Timur","Amfoang Utara","Fatuleu","Fatuleu Barat","Fatuleu Tengah","Kupang Barat","Kupang Tengah","Kupang Timur","Nekamese","Semau","Semau Selatan","Sulamu","Taebenu","Takari"],["0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","1","0","0","0","1","1","0","0","0"],["17","97","21","22","9","24","7","15","23","19","27","16","47","36","6","40","89","138","16","21","51","52","29","76"],["235","547","256","326","163","233","98","168","150","135","197","139","485","303","58","419","738","1,109","280","195","247","505","316","566"],["482","855","730","739","462","444","229","487","462","373","366","362","1,162","533","255","881","1,510","1,986","623","424","417","1,032","786","1,190"],["422","836","954","997","592","464","254","589","527","326","409","445","1,204","441","345","926","1,496","1,964","561","407","304","931","832","1,144"],["355","722","853","879","550","350","256","414","457","285","363","304","1,069","448","289","622","1,160","1,778","524","354","209","721","666","1,096"],["279","637","697","715","492","278","149","268","353","228","209","254","783","306","217","488","581","1,185","349","325","208","541","457","896"],["1,790","3,694","3,511","3,678","2,268","1,793","993","1,941","1,972","1,366","1,571","1,520","4,750","2,067","1,170","3,377","5,574","8,160","2,353","1,727","1,437","3,782","3,086","4,968"]],"container":"<table class=\"display\">\n  <thead>\n    <tr>\n      <th>kecamatan<\/th>\n      <th>0_14<\/th>\n      <th>15_24<\/th>\n      <th>25_34<\/th>\n      <th>35_44<\/th>\n      <th>45_54<\/th>\n      <th>55_64<\/th>\n      <th>65<\/th>\n      <th>Total<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"pageLength":10,"lengthMenu":[10,25,50],"scrollX":true,"columnDefs":[{"name":"kecamatan","targets":0},{"name":"0_14","targets":1},{"name":"15_24","targets":2},{"name":"25_34","targets":3},{"name":"35_44","targets":4},{"name":"45_54","targets":5},{"name":"55_64","targets":6},{"name":"65","targets":7},{"name":"Total","targets":8}],"order":[],"autoWidth":false,"orderClasses":false}},"evals":[],"jsHooks":[]}</script>
+<p>
+<strong>Table 3.2 The Number of Individual Agricultural Holder by District and Gender in Kupang Regency (people), 2023</strong>
+</p>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-6608a4d517441bb32a70" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-6608a4d517441bb32a70">{"x":{"filter":"none","vertical":false,"data":[["Amabi Oefeto","Amabi Oefeto Timur","Amarasi","Amarasi Barat","Amarasi Selatan","Amarasi Timur","Amfoang Barat Daya","Amfoang Barat Laut","Amfoang Selatan","Amfoang Tengah","Amfoang Timur","Amfoang Utara","Fatuleu","Fatuleu Barat","Fatuleu Tengah","Kupang Barat","Kupang Tengah","Kupang Timur","Nekamese","Semau","Semau Selatan","Sulamu","Taebenu","Takari"],["1,517","3,103","2,879","3,045","1,901","1,556","886","1,712","1,730","1,214","1,359","1,301","3,970","1,790","935","2,901","4,332","6,928","1,936","1,506","1,273","3,326","2,512","4,113"],["273","591","632","633","367","237","107","229","242","152","212","219","780","277","235","476","1,242","1,232","417","221","164","456","574","855"],["1,790","3,694","3,511","3,678","2,268","1,793","993","1,941","1,972","1,366","1,571","1,520","4,750","2,067","1,170","3,377","5,574","8,160","2,353","1,727","1,437","3,782","3,086","4,968"]],"container":"<table class=\"display\">\n  <thead>\n    <tr>\n      <th>kecamatan<\/th>\n      <th>Male<\/th>\n      <th>Female<\/th>\n      <th>Total<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"pageLength":10,"lengthMenu":[10,25,50],"scrollX":true,"columnDefs":[{"name":"kecamatan","targets":0},{"name":"Male","targets":1},{"name":"Female","targets":2},{"name":"Total","targets":3}],"order":[],"autoWidth":false,"orderClasses":false}},"evals":[],"jsHooks":[]}</script>
+<p>
+<strong>Table 6.1.1 The Number of Millenial Farmers by Subdistrict, Gender, and Classification of Millenial Farmers in Kupang Regency (people), 2023</strong>
+</p>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-473e6c562b5836633749" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-473e6c562b5836633749">{"x":{"filter":"none","vertical":false,"data":[["Amabi Oefeto","Amabi Oefeto Timur","Amarasi","Amarasi Barat","Amarasi Selatan","Amarasi Timur","Amfoang Barat Daya","Amfoang Barat Laut","Amfoang Selatan","Amfoang Tengah","Amfoang Timur","Amfoang Utara","Fatuleu","Fatuleu Barat","Fatuleu Tengah","Kupang Barat","Kupang Tengah","Kupang Timur","Nekamese","Semau","Semau Selatan","Sulamu","Taebenu","Takari"],["0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","6","0","0","0","0","1","0"],["142","119","47","0","0","8","3","62","16","55","229","0","78","468","2","104","360","1,107","18","112","228","146","216","168"],["367","300","232","6","0","5","11","211","49","216","548","2","300","1,042","7","278","1,116","2,883","55","259","441","279","699","475"],["309","821","483","593","311","435","209","343","317","224","155","286","868","104","156","696","812","935","515","272","252","876","381","885"],["818","1,240","762","599","311","448","223","616","382","495","932","288","1,246","1,614","165","1,078","2,288","4,931","588","643","921","1,301","1,297","1,528"],["0","0","0","0","0","0","0","0","0","0","0","0","0","2","0","0","0","2","0","0","0","1","1","0"],["11","5","5","0","0","0","0","5","0","5","16","0","5","28","0","4","51","81","0","5","17","6","42","10"],["59","38","40","1","0","0","0","28","3","10","86","0","26","184","2","25","152","377","9","15","55","21","165","66"],["23","94","50","54","29","35","6","15","26","15","9","18","113","10","25","50","303","144","59","12","9","58","50","107"],["93","137","95","55","29","35","6","48","29","30","111","18","144","224","27","79","506","604","68","32","81","86","258","183"]],"container":"<table class=\"display\">\n  <thead>\n    <tr>\n      <th>kecamatan<\/th>\n      <th>Male_Using_Technology_19_Years<\/th>\n      <th>Male_Using_Technology_19_39_Years<\/th>\n      <th>Male_Using_Technology_39_Years<\/th>\n      <th>Male_Without_Using_Technology_19_39_Years<\/th>\n      <th>Male_Millenial_Farmers<\/th>\n      <th>Female_Using_Technology_19_Tahun_Years<\/th>\n      <th>Female_Using_Technology_19_39_Years<\/th>\n      <th>Female_Using_Technology_39_Years<\/th>\n      <th>Female_Without_Using_Technology_19_39_Years<\/th>\n      <th>Female_Millenial_Farmers<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"pageLength":10,"lengthMenu":[10,25,50],"scrollX":true,"columnDefs":[{"name":"kecamatan","targets":0},{"name":"Male_Using_Technology_19_Years","targets":1},{"name":"Male_Using_Technology_19_39_Years","targets":2},{"name":"Male_Using_Technology_39_Years","targets":3},{"name":"Male_Without_Using_Technology_19_39_Years","targets":4},{"name":"Male_Millenial_Farmers","targets":5},{"name":"Female_Using_Technology_19_Tahun_Years","targets":6},{"name":"Female_Using_Technology_19_39_Years","targets":7},{"name":"Female_Using_Technology_39_Years","targets":8},{"name":"Female_Without_Using_Technology_19_39_Years","targets":9},{"name":"Female_Millenial_Farmers","targets":10}],"order":[],"autoWidth":false,"orderClasses":false}},"evals":[],"jsHooks":[]}</script>
+</div>
+<div id="district-panel-4" class="ag-district-panel" data-district="Nagekeo">
+<p>
+<strong>Table 2.1.2 The Number of Agricultural Households by District and Age Group of Households Heads in Nagekeo Regency, 2023</strong>
+</p>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-0df77a6de722e47ad4fd" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-0df77a6de722e47ad4fd">{"x":{"filter":"none","vertical":false,"data":[["Aesesa","Aesesa Selatan","Boawae","Keo Tengah","Mauponggo","Nangaroro","Wolowae"],["0","0","0","0","1","0","0"],["37","6","24","12","20","6","4"],["516","177","456","152","222","245","109"],["1,780","328","1,629","540","902","829","304"],["1,858","298","1,901","782","1,215","1,128","311"],["1,605","215","1,497","629","977","847","280"],["965","126","925","467","698","622","133"],["6,761","1,150","6,432","2,582","4,035","3,677","1,141"]],"container":"<table class=\"display\">\n  <thead>\n    <tr>\n      <th>kecamatan<\/th>\n      <th>0_14<\/th>\n      <th>15_24<\/th>\n      <th>25_34<\/th>\n      <th>35_44<\/th>\n      <th>45_54<\/th>\n      <th>55_64<\/th>\n      <th>65<\/th>\n      <th>Total<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"pageLength":10,"lengthMenu":[10,25,50],"scrollX":true,"columnDefs":[{"name":"kecamatan","targets":0},{"name":"0_14","targets":1},{"name":"15_24","targets":2},{"name":"25_34","targets":3},{"name":"35_44","targets":4},{"name":"45_54","targets":5},{"name":"55_64","targets":6},{"name":"65","targets":7},{"name":"Total","targets":8}],"order":[],"autoWidth":false,"orderClasses":false}},"evals":[],"jsHooks":[]}</script>
+<p>
+<strong>Table 2.1.4 The Number of Agricultural Households and Subsector Farmer Households by District in Nagekeo Regency, 2023</strong>
+</p>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-101a91484ad4e1b4f019" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-101a91484ad4e1b4f019">{"x":{"filter":"none","vertical":false,"data":[["Aesesa","Aesesa Selatan","Boawae","Keo Tengah","Mauponggo","Nangaroro","Wolowae"],["6,761","1,150","6,432","2,582","4,035","3,677","1,141"],["6,662","1,150","6,431","2,566","3,994","3,661","1,113"],["5,382","1,030","5,562","435","1,713","2,549","762"],["1,102","477","2,456","845","1,715","1,266","136"],["1,726","1,017","5,450","2,423","3,444","3,306","544"],["5,906","1,134","6,212","2,307","3,858","3,438","1,087"],["314","1","48","88","82","161","88"],["88","1","48","26","10","47","0"],["228","0","0","62","73","114","88"],["952","901","3,493","446","724","1,249","31"],["128","19","138","33","46","48","3"]],"container":"<table class=\"display\">\n  <thead>\n    <tr>\n      <th>kecamatan<\/th>\n      <th>Agricultural_Households<\/th>\n      <th>Total_Farmer_Households<\/th>\n      <th>Food_Crop<\/th>\n      <th>Horticulture<\/th>\n      <th>Estate_Crop<\/th>\n      <th>Livestock<\/th>\n      <th>Total_Fishery_Households<\/th>\n      <th>Aquaculture<\/th>\n      <th>Fish_Capture<\/th>\n      <th>Forestry_Households<\/th>\n      <th>Agricultural_Services_Households<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"pageLength":10,"lengthMenu":[10,25,50],"scrollX":true,"columnDefs":[{"name":"kecamatan","targets":0},{"name":"Agricultural_Households","targets":1},{"name":"Total_Farmer_Households","targets":2},{"name":"Food_Crop","targets":3},{"name":"Horticulture","targets":4},{"name":"Estate_Crop","targets":5},{"name":"Livestock","targets":6},{"name":"Total_Fishery_Households","targets":7},{"name":"Aquaculture","targets":8},{"name":"Fish_Capture","targets":9},{"name":"Forestry_Households","targets":10},{"name":"Agricultural_Services_Households","targets":11}],"order":[],"autoWidth":false,"orderClasses":false}},"evals":[],"jsHooks":[]}</script>
+<p>
+<strong>Table 3.1 The Number of Individual Agricultural Holder by District and Age Group in Nagekeo Regency (people), 2023</strong>
+</p>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-d712cd65cadf177e3ae4" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-d712cd65cadf177e3ae4">{"x":{"filter":"none","vertical":false,"data":[["Aesesa","Aesesa Selatan","Boawae","Keo Tengah","Mauponggo","Nangaroro","Wolowae"],["0","0","0","0","1","0","0"],["90","5","38","15","22","6","25"],["817","181","531","171","236","260","181"],["2,008","332","1,697","558","920","840","345"],["1,936","302","1,942","808","1,224","1,139","326"],["1,610","220","1,517","632","985","848","303"],["873","134","915","447","689","617","167"],["7,334","1,174","6,640","2,631","4,077","3,713","1,347"]],"container":"<table class=\"display\">\n  <thead>\n    <tr>\n      <th>kecamatan<\/th>\n      <th>0_14<\/th>\n      <th>15_24<\/th>\n      <th>25_34<\/th>\n      <th>35_44<\/th>\n      <th>45_54<\/th>\n      <th>55_64<\/th>\n      <th>65<\/th>\n      <th>Total<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"pageLength":10,"lengthMenu":[10,25,50],"scrollX":true,"columnDefs":[{"name":"kecamatan","targets":0},{"name":"0_14","targets":1},{"name":"15_24","targets":2},{"name":"25_34","targets":3},{"name":"35_44","targets":4},{"name":"45_54","targets":5},{"name":"55_64","targets":6},{"name":"65","targets":7},{"name":"Total","targets":8}],"order":[],"autoWidth":false,"orderClasses":false}},"evals":[],"jsHooks":[]}</script>
+<p>
+<strong>Table 3.2 The Number of Individual Agricultural Holder by District and Gender in Nagekeo Regency (people), 2023</strong>
+</p>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-cf26ec3391db20f446d2" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-cf26ec3391db20f446d2">{"x":{"filter":"none","vertical":false,"data":[["Aesesa","Aesesa Selatan","Boawae","Keo Tengah","Mauponggo","Nangaroro","Wolowae"],["6,147","1,033","5,637","2,169","3,506","3,100","1,109"],["1,187","141","1,003","462","571","613","238"],["7,334","1,174","6,640","2,631","4,077","3,713","1,347"]],"container":"<table class=\"display\">\n  <thead>\n    <tr>\n      <th>kecamatan<\/th>\n      <th>Male<\/th>\n      <th>Female<\/th>\n      <th>Total<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"pageLength":10,"lengthMenu":[10,25,50],"scrollX":true,"columnDefs":[{"name":"kecamatan","targets":0},{"name":"Male","targets":1},{"name":"Female","targets":2},{"name":"Total","targets":3}],"order":[],"autoWidth":false,"orderClasses":false}},"evals":[],"jsHooks":[]}</script>
+<p>
+<strong>Tabel 6.1.1 Jumlah Petani Milenial Menurut Kecamatan, Jenis Kelamin, dan Klasifikasi Petani Milenial di Kabupaten Nagekeo (orang), 2023</strong>
+</p>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-4c0d569acd5c8feb05c9" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-4c0d569acd5c8feb05c9">{"x":{"filter":"none","vertical":false,"data":[["Aesesa","Aesesa Selatan","Boawae","Keo Tengah","Mauponggo","Nangaroro","Wolowae"],["0","0","0","0","0","0","0"],["1,021","122","258","26","32","96","57"],["3,161","259","899","82","163","468","176"],["573","186","889","322","527","453","254"],["4,755","567","2,046","430","722","1,017","487"],["0","0","0","0","0","0","0"],["85","5","28","1","5","11","1"],["472","27","120","7","14","50","11"],["144","27","108","44","50","51","56"],["701","59","256","52","69","112","68"],["0","0","0","0","0","0","0"],["1,106","127","286","27","37","107","58"],["3,633","286","1,019","89","177","518","187"],["717","213","997","366","577","504","310"],["5,456","626","2,302","482","791","1,129","555"]],"container":"<table class=\"display\">\n  <thead>\n    <tr>\n      <th>kecamatan<\/th>\n      <th>Male_Using_Technology_19_Years<\/th>\n      <th>Male_Using_Technology_19_39_Years<\/th>\n      <th>Male_Using_Technology_39_Years<\/th>\n      <th>Male_Without_Using_Technology_19_39_Years<\/th>\n      <th>Male_Millenial_Farmers<\/th>\n      <th>Female_Using_Technology_19_Years<\/th>\n      <th>Female_Using_Technology_19_39_Years<\/th>\n      <th>Female_Using_Technology_39_Years<\/th>\n      <th>Female_Without_Using_Technology_19_39_Years<\/th>\n      <th>Female_Millenial_Farmers<\/th>\n      <th>Male_Female_Using_Technology_19_Years<\/th>\n      <th>Male_Female_Using_Technology_19_39_Years<\/th>\n      <th>Male_Female_Using_Technology_39_Years<\/th>\n      <th>Male_Female_Without_Using_Technology_19_39_Years<\/th>\n      <th>Millenial_Farmers<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"pageLength":10,"lengthMenu":[10,25,50],"scrollX":true,"columnDefs":[{"name":"kecamatan","targets":0},{"name":"Male_Using_Technology_19_Years","targets":1},{"name":"Male_Using_Technology_19_39_Years","targets":2},{"name":"Male_Using_Technology_39_Years","targets":3},{"name":"Male_Without_Using_Technology_19_39_Years","targets":4},{"name":"Male_Millenial_Farmers","targets":5},{"name":"Female_Using_Technology_19_Years","targets":6},{"name":"Female_Using_Technology_19_39_Years","targets":7},{"name":"Female_Using_Technology_39_Years","targets":8},{"name":"Female_Without_Using_Technology_19_39_Years","targets":9},{"name":"Female_Millenial_Farmers","targets":10},{"name":"Male_Female_Using_Technology_19_Years","targets":11},{"name":"Male_Female_Using_Technology_19_39_Years","targets":12},{"name":"Male_Female_Using_Technology_39_Years","targets":13},{"name":"Male_Female_Without_Using_Technology_19_39_Years","targets":14},{"name":"Millenial_Farmers","targets":15}],"order":[],"autoWidth":false,"orderClasses":false}},"evals":[],"jsHooks":[]}</script>
+</div>
+<div id="district-panel-5" class="ag-district-panel" data-district="Takalar">
+<p>
+<strong>Table 2.1.2 The Number of Agricultural Households by District and Age Group of Households Heads in Takalar Regency, 2023</strong>
+</p>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-220fd23a4a24e9963399" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-220fd23a4a24e9963399">{"x":{"filter":"none","vertical":false,"data":[["Galesong","Galesong Selatan","Galesong Utara","Kepulauan Tanakeke","Mappakasunggu","Pattallassang","Sanrobone"],["0","0","0","0","0","0","0"],["49","28","45","70","8","15","9"],["484","363","483","364","73","262","198"],["1,074","814","991","458","215","715","511"],["1,347","980","1,298","447","275","1,067","601"],["975","657","992","234","191","873","521"],["484","301","392","117","150","515","291"],["4,413","3,143","4,201","1,690","912","3,447","2,131"]],"container":"<table class=\"display\">\n  <thead>\n    <tr>\n      <th>kecamatan<\/th>\n      <th>1<\/th>\n      <th>84<\/th>\n      <th>873<\/th>\n      <th>1708<\/th>\n      <th>1926<\/th>\n      <th>1442<\/th>\n      <th>672<\/th>\n      <th>6706<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"pageLength":10,"lengthMenu":[10,25,50],"scrollX":true,"columnDefs":[{"name":"kecamatan","targets":0},{"name":"1","targets":1},{"name":"84","targets":2},{"name":"873","targets":3},{"name":"1708","targets":4},{"name":"1926","targets":5},{"name":"1442","targets":6},{"name":"672","targets":7},{"name":"6706","targets":8}],"order":[],"autoWidth":false,"orderClasses":false}},"evals":[],"jsHooks":[]}</script>
+<p>
+<strong>Table 2.1.4 The Number of Agricultural Households and Subsector Farmer Households by District in Takalar Regency, 2023</strong>
+</p>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-31a9ac2ebd03fc0e53dc" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-31a9ac2ebd03fc0e53dc">{"x":{"filter":"none","vertical":false,"data":[["Galesong","Galesong Selatan","Galesong Utara","Kepulauan Tanakeke","Mappakasunggu","Pattallassang","Sanrobone"],["4,413","3,143","4,201","1,690","912","3,447","2,131"],["3,609","2,552","2,550","579","663","3,410","1,887"],["3,060","2,406","1,860","557","285","2,492","1,352"],["819","266","444","81","32","697","297"],["3","53","7","15","0","37","1"],["1,068","624","917","107","452","1,995","1,262"],["889","678","1,830","1,545","409","59","480"],["42","41","20","1,173","298","46","419"],["848","640","1,811","848","145","13","208"],["13","18","0","2","0","68","1"],["38","28","52","19","1","37","18"]],"container":"<table class=\"display\">\n  <thead>\n    <tr>\n      <th>kecamatan<\/th>\n      <th>6706<\/th>\n      <th>5890<\/th>\n      <th>5034<\/th>\n      <th>1623<\/th>\n      <th>17<\/th>\n      <th>2652<\/th>\n      <th>1912<\/th>\n      <th>1595<\/th>\n      <th>554<\/th>\n      <th>36<\/th>\n      <th>21<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"pageLength":10,"lengthMenu":[10,25,50],"scrollX":true,"columnDefs":[{"name":"kecamatan","targets":0},{"name":"6706","targets":1},{"name":"5890","targets":2},{"name":"5034","targets":3},{"name":"1623","targets":4},{"name":"17","targets":5},{"name":"2652","targets":6},{"name":"1912","targets":7},{"name":"1595","targets":8},{"name":"554","targets":9},{"name":"36","targets":10},{"name":"21","targets":11}],"order":[],"autoWidth":false,"orderClasses":false}},"evals":[],"jsHooks":[]}</script>
+<p>
+<strong>Table 3.1 The Number of Individual Agricultural Holder by District and Age Group in Takalar Regency (people), 2023</strong>
+</p>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-b1e6c13d1d0019f69509" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-b1e6c13d1d0019f69509">{"x":{"filter":"none","vertical":false,"data":[["Galesong","Galesong Selatan","Galesong Utara","Kepulauan Tanakeke","Mappakasunggu","Pattallassang","Sanrobone"],["0","0","2","0","0","1","0"],["75","47","148","123","20","31","31"],["540","411","593","423","101","294","259"],["1,112","837","1,020","482","237","789","612"],["1,414","987","1,299","437","290","1,142","694"],["1,015","677","993","226","203","948","576"],["490","296","410","95","134","559","302"],["4,646","3,255","4,465","1,786","985","3,764","2,474"]],"container":"<table class=\"display\">\n  <thead>\n    <tr>\n      <th>kecamatan<\/th>\n      <th>1<\/th>\n      <th>128<\/th>\n      <th>994<\/th>\n      <th>1761<\/th>\n      <th>1956<\/th>\n      <th>1455<\/th>\n      <th>642<\/th>\n      <th>6937<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"pageLength":10,"lengthMenu":[10,25,50],"scrollX":true,"columnDefs":[{"name":"kecamatan","targets":0},{"name":"1","targets":1},{"name":"128","targets":2},{"name":"994","targets":3},{"name":"1761","targets":4},{"name":"1956","targets":5},{"name":"1455","targets":6},{"name":"642","targets":7},{"name":"6937","targets":8}],"order":[],"autoWidth":false,"orderClasses":false}},"evals":[],"jsHooks":[]}</script>
+<p>
+<strong>Table 3.2 The Number of Individual Agricultural Holder by District and Gender in Takalar Regency (people), 2023</strong>
+</p>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-d2b40b9862c7c62a967f" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-d2b40b9862c7c62a967f">{"x":{"filter":"none","vertical":false,"data":[["Galesong","Galesong Selatan","Galesong Utara","Kepulauan Tanakeke","Mappakasunggu","Pattallassang","Sanrobone"],["4,119","3,005","4,123","1,698","773","2,959","1,837"],["527","250","342","88","212","805","637"],["4,646","3,255","4,465","1,786","985","3,764","2,474"]],"container":"<table class=\"display\">\n  <thead>\n    <tr>\n      <th>kecamatan<\/th>\n      <th>6229<\/th>\n      <th>708<\/th>\n      <th>6937<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"pageLength":10,"lengthMenu":[10,25,50],"scrollX":true,"columnDefs":[{"name":"kecamatan","targets":0},{"name":"6229","targets":1},{"name":"708","targets":2},{"name":"6937","targets":3}],"order":[],"autoWidth":false,"orderClasses":false}},"evals":[],"jsHooks":[]}</script>
+<p>
+<strong>Tabel 6.1.1 Jumlah Petani Umur 19-39 tahun dan/atau menggunakan teknologi digital menurut Kecamatan, Kriteria, dan Jenis Kelamin (orang) di Kabupaten Takalar, 2023</strong>
+</p>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-0cfa6e5613a43071a917" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-0cfa6e5613a43071a917">{"x":{"filter":"none","vertical":false,"data":[["Galesong","Galesong Selatan","Galesong Utara","Kepulauan Tanakeke","Mappakasunggu","Pattallassang","Sanrobone"],["1","0","11","0","1","1","0"],["939","728","849","668","70","468","275"],["2,895","2,064","2,363","853","242","2,106","1,053"],["112","78","299","93","106","91","176"],["0","0","0","2","0","0","0"],["35","19","16","15","4","56","10"],["236","171","126","56","27","402","129"],["41","12","18","4","34","31","92"],["1","0","11","2","1","1","0"],["974","747","865","683","74","524","285"],["3,131","2,235","2,489","909","269","2,508","1,182"],["153","90","317","97","140","122","268"]],"container":"<table class=\"display\">\n  <thead>\n    <tr>\n      <th>kecamatan<\/th>\n      <th>1<\/th>\n      <th>1250<\/th>\n      <th>3598<\/th>\n      <th>613<\/th>\n      <th>0<\/th>\n      <th>55<\/th>\n      <th>465<\/th>\n      <th>30<\/th>\n      <th>1_1<\/th>\n      <th>1305<\/th>\n      <th>4063<\/th>\n      <th>643<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"pageLength":10,"lengthMenu":[10,25,50],"scrollX":true,"columnDefs":[{"name":"kecamatan","targets":0},{"name":"1","targets":1},{"name":"1250","targets":2},{"name":"3598","targets":3},{"name":"613","targets":4},{"name":"0","targets":5},{"name":"55","targets":6},{"name":"465","targets":7},{"name":"30","targets":8},{"name":"1_1","targets":9},{"name":"1305","targets":10},{"name":"4063","targets":11},{"name":"643","targets":12}],"order":[],"autoWidth":false,"orderClasses":false}},"evals":[],"jsHooks":[]}</script>
+</div>
+</div>
+</div>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  const select = document.getElementById("ag-district-select");
+  const panels = document.querySelectorAll(".ag-district-panel");
+  function showDistrict() {
+    panels.forEach(panel => {
+      panel.hidden = panel.dataset.district !== select.value;
+    });
+  }
+  select.addEventListener("change", showDistrict);
+  showDistrict();
+});
+</script>
+<p>The district-level category comparison below uses a separate district-context measure. Its values are household counts as defined by that source sheet; households can appear in more than one category, so categories must not be added to estimate unique agricultural households. Missing entries mean no matching record was found, not zero.</p>
+<div class="cell">
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<caption>Coverage of the selected agricultural categories in district_context_metrics</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Agricultural category</th>
+<th style="text-align: right;">Districts with at least one record</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Tanaman Pangan/Food Crop</td>
+<td style="text-align: right;">5</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Padi/Paddy</td>
+<td style="text-align: right;">5</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Palawija/Secondary Food Crops</td>
+<td style="text-align: right;">5</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Hortikultura/Horticulture</td>
+<td style="text-align: right;">5</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Perkebunan/Estate Crop</td>
+<td style="text-align: right;">5</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Peternakan/Livestock</td>
+<td style="text-align: right;">5</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Perikanan/Fishery</td>
+<td style="text-align: right;">5</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Budi Daya Ikan/Aquaculture</td>
+<td style="text-align: right;">5</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>The eight requested categories are represented unevenly. The selected source-sheet measure is present for only a subset of districts and categories; values from other sheets may use different definitions or reference years and are not silently combined here. The available evidence describes counts of agricultural households as defined in source tables. It does not measure production, cultivated area, productivity, income, or the number of unique households across subsectors.</p>
+<!-- Among the three districts with matched values in this source-sheet series, the paddy category count is NA for Takalar, NA for Kabupaten Kupang, and NA for Nagekeo. Livestock category counts are NA, NA, and NA, respectively. -->
+<!-- ## Five district profiles -->
+<!-- ```{r}
+#| echo: false
+district_profiles <- geo_summary |> st_drop_geometry() |>
+  mutate(district = profile_district) |> left_join(
+    ag |> filter(category %in% ag_categories, source_sheet == "agr_hh_corporation_subsector",
+      source_level == "District", metric == "Agricultural_Households") |>
+      distinct(district) |> mutate(ag_household_measure_available = "Yes"), by = "district") |>
+  mutate(ag_household_measure_available = replace_na(ag_household_measure_available, "No matched record"),
+    district = factor(district, levels = district_order)) |> arrange(district) |>
+  select(district, mapped_villages, population, population_records, households, ag_household_measure_available)
+district_profiles |> kable(col.names = c("District", "Mapped villages", "Recorded population", "Rows with population", "Recorded households", "Selected agriculture measure"),
+  digits = 0, caption = "Consistent evidence snapshot across the five districts")
+``` -->
+<!-- 
+## What the evidence means for Jenggala
+
+**Observed evidence:** validated boundaries cover all five districts; mapped roads provide an incomplete picture of transport infrastructure; village population and household values have missing records and no explicit reference year; the selected agricultural household measure is unevenly reported.
+
+**Program implications to test:**
+
+- **Youth economic empowerment and leadership:** collect age-disaggregated livelihood, skills, aspiration, and decision-making evidence directly. Population totals cannot serve as a youth denominator.
+- **Young women's participation and inclusion:** establish sex- and age-disaggregated participation baselines, document barriers to voice and resources, and track who influences local agricultural decisions.
+- **Climate-smart agriculture and diversification:** assess locally relevant crops, livestock, water access, seasonal hazards, practices, and market pathways before selecting interventions. Road or river presence alone is not an access measure.
+- **Institutional strengthening:** agree a shared indicator dictionary, source year, geographic identifiers, and missing-data protocol with district partners so future comparisons are interpretable.
+
+These are research and design implications, not causal conclusions from the current descriptive sources. Program choices should follow consultation and baseline measurements that directly address these questions. -->
+</section>
+<section id="sources-and-methods" class="level2">
+<h2 class="anchored" data-anchor-id="sources-and-methods">Sources and methods</h2>
+<p>Villages and districts are from the <a href="https://www.indonesia-geospasial.com/2026/09/download-data-shp-batas-administrasi-se.html">Indonesia Geospasial</a> dataset. Roads and rivers are from the OpenStreetMap. Population obtained from the Ministry of Home Affairs <a href="https://gis.dukcapil.kemendagri.go.id/peta/">Dukcapil</a>. Paddy rice fields are from the Ministry of Agriculture. The database was created by merging multiple source workbooks, sheets, and metrics into a single table with consistent column names. Meanwhile, all the agricultural data were obtained from the Census of Agriculture 2023 <a href="https://sensus.bps.go.id/publikasi/index/st2023?wilayah=312&amp;search=&amp;page=2&amp;per-page=10#">Central Statistics Agency</a> and processed into a single table with consistent column names. The agricultural data are not complete for all districts or categories, and the source workbooks do not always specify reference years. The evidence is descriptive, not causal, and should be interpreted as a baseline orientation rather than a definitive ranking of conditions.</p>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>
