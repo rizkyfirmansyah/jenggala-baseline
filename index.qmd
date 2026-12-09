@@ -55,6 +55,18 @@ village_summary <- st_read("data/processed/admin_boundaries.gpkg", layer = "vill
   rename(profile_district = canonical_district_label)
 # Detailed landscape layers are requested directly as WMS tiles and are not
 # serialized as full GeoJSON in the static page.
+recipient_locations <- data.table::fread(
+  "../../data/processed/jenggala_calon_penerima_geocoded.csv",
+  select = c("Kabupaten", "WKT"), showProgress = FALSE
+) |>
+  as_tibble() |>
+  filter(!is.na(WKT), nzchar(trimws(WKT)), !is.na(Kabupaten)) |>
+  count(Kabupaten, WKT, name = "candidate_records") |>
+  st_as_sf(wkt = "WKT", crs = 4326) |>
+  st_transform(6933) |>
+  st_point_on_surface() |>
+  st_transform(4326) |>
+  mutate(tooltip = paste0("<b>", Kabupaten, "</b><br>Candidate records at this location: ", candidate_records))
 
 districts <- districts |> mutate(profile_district = recode(canonical_district_label,
   "Timor Tengah Selatan" = "Timor Tengah Selatan", "Timor Tengah Utara" = "Timor Tengah Utara",
@@ -104,7 +116,18 @@ ag_value <- function(category_name, district_name) {
 map <- mapdeck::mapdeck(
   style = mapdeck::mapdeck_style("light"), location = c(121.5, -8.1), zoom = 4.4,
   pitch = 0, height = "650px"
-)
+) |>
+  mapdeck::add_scatterplot(
+    data = recipient_locations,
+    layer_id = "jenggala-calon-penerima",
+    radius = 250,
+    radius_min_pixels = 4,
+    radius_max_pixels = 9,
+    fill_colour = "#b2182b",
+    stroke_colour = "#ffffff",
+    tooltip = "tooltip",
+    update_view = FALSE
+  )
 
 # WMS images are requested by the browser only for visible map tiles. Configure
 # JENGGALA_WMS_URL and the matching layer names in the render environment.
@@ -118,6 +141,16 @@ map <- htmlwidgets::onRender(map, "function(el, x, cfg) {
     const endpoint = new URL(cfg.url, window.location.href);
     const controls = document.createElement('div');
     controls.className = 'mapboxgl-ctrl mapboxgl-ctrl-group';
+    const recipientLayerId = 'scatterplot-jenggala-calon-penerima';
+    const setRecipientVisibility = function(visible) {
+      const layers = window[el.id + 'layers'];
+      if (!layers) return;
+      const layerIndex = layers.findIndex(layer => layer.id === recipientLayerId);
+      if (layerIndex < 0) return;
+      layers[layerIndex] = layers[layerIndex].clone({visible: visible});
+      deckMap.setProps({layers: [...layers]});
+    };
+    setRecipientVisibility(false);
     Object.entries(cfg.layers).forEach(([key, layerName]) => {
       if (!layerName) return;
       const sourceId = 'jenggala-wms-' + key;
@@ -158,7 +191,17 @@ map <- htmlwidgets::onRender(map, "function(el, x, cfg) {
       label.appendChild(document.createTextNode(' ' + layerLabels[key]));
       controls.appendChild(label);
     });
-    if (controls.childElementCount) map.addControl({onAdd: () => controls, onRemove: () => controls.remove()}, 'top-right');
+    const recipientLabel = document.createElement('label');
+    recipientLabel.style.cssText = 'display:block;padding:5px 9px;white-space:nowrap;font:12px sans-serif;';
+    const recipientCheckbox = document.createElement('input');
+    recipientCheckbox.type = 'checkbox';
+    recipientCheckbox.checked = false;
+    recipientCheckbox.setAttribute('aria-label', 'Jenggala calon penerima locations');
+    recipientCheckbox.addEventListener('change', () => setRecipientVisibility(recipientCheckbox.checked));
+    recipientLabel.appendChild(recipientCheckbox);
+    recipientLabel.appendChild(document.createTextNode(' Jenggala calon penerima'));
+    controls.appendChild(recipientLabel);
+    if (controls.childElementCount) map.addControl({onAdd: () => controls, onRemove: () => controls.remove()}, 'top-left');
   };
   if (deckMap.getMapboxMap().isStyleLoaded()) addWms();
   else deckMap.getMapboxMap().once('load', addWms);
