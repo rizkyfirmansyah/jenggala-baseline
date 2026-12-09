@@ -11,11 +11,10 @@ library(RSQLite)
 library(dplyr)
 library(tidyr)
 library(ggplot2)
-library(leaflet)
 library(knitr)
 library(DT)
 library(scales)
-library(sfarrow)
+library(mapdeck)
 
 district_order <- c("Timor Tengah Selatan", "Timor Tengah Utara", "Kabupaten Kupang", "Nagekeo", "Takalar")
 db <- dbConnect(SQLite(), "thematic.sqlite", readonly = TRUE)
@@ -29,25 +28,37 @@ ag <- dbGetQuery(db, "SELECT district, district_key, category, source_file, sour
 ag_kecamatan <- dbGetQuery(db, "SELECT district, kecamatan, source_sheet, source_title, source_level, metric, value_text, value_numeric FROM kecamatan_metrics") |>
   mutate(district = recode(district, "Kupang" = "Kabupaten Kupang"))
 dbDisconnect(db)
-villages <- st_read("data/raw/jenggala_layers.gpkg", layer = "villages", quiet = TRUE)
-subdistricts <- st_read("../../data/raw/subdistrict.shp", quiet = TRUE)
-districts <- st_read("data/processed/admin_boundaries.gpkg", layer = "districts_validated", quiet = TRUE)
-### Accessibility Layers
-rivers <- st_read("data/raw/jenggala_layers.gpkg", layer = "rivers", quiet = TRUE)
-roads <- st_read("data/raw/jenggala_layers.gpkg", layer = "roads", quiet = TRUE)
 
-### Thematic layers
-rice_extent <- st_read("../../data/raw/lahan_baku_sawah.shp", quiet = TRUE)
-agricultural_land <- st_read("../../data/raw/pertanian_lahan_kering_2023_klhk.shp", quiet = TRUE)
-jenggala_respondents_plan_csv <- read.csv("../../data/processed/jenggala_calon_penerima_geocoded.csv", stringsAsFactors = FALSE)
-jenggala_respondents_plan <- jenggala_respondents_plan_csv |>
-  filter(!is.na(WKT), nzchar(trimws(WKT))) |>
-  st_as_sf(wkt = "WKT", crs = 4326)
+# -------------------------
+# Remote tile configuration
+# -------------------------
+geoserver_wms <- Sys.getenv(
+  "JENGGALA_WMS_URL",
+  "https://stable.demo.geonode.org/geoserver/wms"
+)
+mapbox_token <- Sys.getenv("MAPBOX_TOKEN", "pk.eyJ1IjoicmZjdW5ndXQiLCJhIjoiY214ZndnNHg4MDAyNzJ4czgyMWg1OXBqYiJ9.Dz8qqPYJPazsjOdPnIEnRw")
+if (nzchar(mapbox_token)) mapdeck::set_token(mapbox_token)
+wms_layers <- c(
+  villages = Sys.getenv("JENGGALA_WMS_VILLAGES", "geonode:villages_e3bdb1dd138bc8e642658f568b2ce0ab"),
+  # GeoServer rejected geonode:subdistrict; configure the exact published
+  # layer name after checking WMS GetCapabilities.
+  subdistricts = Sys.getenv("JENGGALA_WMS_DISTRICTS", "geonode:subdistrict"),
+  rice = Sys.getenv("JENGGALA_WMS_RICE", "geonode:lahan_baku_sawah"),
+  roads = Sys.getenv("JENGGALA_WMS_ROADS", "geonode:osm_roads_71f53caf8e63f50def89e62ef4e495a5"),
+  rivers = Sys.getenv("JENGGALA_WMS_RIVERS", "geonode:osm_rivers"),
+  agricultural_land = Sys.getenv("JENGGALA_WMS_AGRICULTURAL_LAND", "geonode:pertanian_lahan_kering_2023_klhk")
+)
+
+districts <- st_read("data/processed/admin_boundaries.gpkg", layer = "districts_validated", quiet = TRUE)
+village_summary <- st_read("data/processed/admin_boundaries.gpkg", layer = "villages_validated", quiet = TRUE) |>
+  st_drop_geometry() |> count(canonical_district_label, name = "mapped_villages") |>
+  rename(profile_district = canonical_district_label)
+# Detailed landscape layers are requested directly as WMS tiles and are not
+# serialized as full GeoJSON in the static page.
 
 districts <- districts |> mutate(profile_district = recode(canonical_district_label,
   "Timor Tengah Selatan" = "Timor Tengah Selatan", "Timor Tengah Utara" = "Timor Tengah Utara",
   "Kabupaten Kupang" = "Kabupaten Kupang", "Nagekeo" = "Nagekeo", "Takalar" = "Takalar"))
-villages <- villages |> mutate(profile_district = recode(WADMKK, "Kupang" = "Kabupaten Kupang"))
 districts_m <- st_transform(districts, 6933)
 areas <- districts_m |> st_drop_geometry() |> mutate(area_km2 = as.numeric(st_area(districts_m)) / 1e6) |>
   select(profile_district, area_km2)
@@ -58,7 +69,6 @@ pop_summary <- pop |> group_by(district) |> summarise(village_records = n(), pop
   mutate(population = if_else(population_records == 0, NA_real_, population),
     households = if_else(households_records == 0, NA_real_, households),
     recorded_population_per_km2 = population / area_km2)
-village_summary <- villages |> st_drop_geometry() |> count(profile_district, name = "mapped_villages")
 geo_summary <- districts_m |> select(profile_district) |>
   left_join(village_summary, by = "profile_district") |>
   left_join(pop_summary, by = c("profile_district" = "district")) |>
@@ -89,44 +99,65 @@ ag_value <- function(category_name, district_name) {
 
 ```{r}
 #| label: fig-landscape
-#| fig-cap: "Validated village and district boundaries with mapped OpenStreetMap road lines."
+#| fig-cap: "Project boundaries and landscape layers."
 #| echo: false
-road_candidates <- roads |> select(fclass, name) |> st_transform(4326) |> st_zm(drop = TRUE, what = "ZM")
-districts_ll <- districts |> st_transform(4326) |> st_zm(drop = TRUE, what = "ZM")
-subdistricts_ll <- subdistricts |> st_transform(4326) |> st_zm(drop = TRUE, what = "ZM")
-rice_ll <- rice_extent |> st_transform(4326) |> st_zm(drop = TRUE, what = "ZM")
-agricultural_land_ll <- agricultural_land |> st_transform(4326) |> st_zm(drop = TRUE, what = "ZM")
-rivers_ll <- rivers |> st_transform(4326) |> st_zm(drop = TRUE, what = "ZM")
-villages_ll <- villages |> st_transform(4326) |> st_zm(drop = TRUE, what = "ZM")
-respondents_plan_ll <- jenggala_respondents_plan |> st_transform(4326) |> st_zm(drop = TRUE, what = "ZM")
-map <- leaflet(options = leafletOptions(preferCanvas = TRUE)) |>
-  addProviderTiles(providers$Esri.WorldImagery, group = "Satellite") |>
-  addProviderTiles(providers$Esri.WorldGrayCanvas, group = "Gray canvas") |>
-  addPolygons(data = villages_ll, group = "Village boundaries", color = "#838485", weight = 0.45,
-    fill = FALSE, popup = ~paste0("<b>", WADMKD, "</b><br>", WADMKC, "<br>", WADMKK, "<br>Code: ", KDEPUM)) |>
-  addPolygons(data = districts_ll, group = "Project districts", color = "#152f42", weight = 2,
-    fill = FALSE, label = ~profile_district, popup = ~paste0("<b>", profile_district, "</b>")) |>
-  addPolygons(data = subdistricts_ll, group = "Subdistricts", color = "#244f6d", weight = 2,
-    fill = FALSE) |>
-  addPolylines(data = rivers_ll, group = "Rivers", color = "#2e9ae7", weight = 1.5) |>
-  addPolygons(data = rice_ll, group = "Rice field extent", color = "#5e9934", weight = 1.8,
-    fillColor = "#538132", fillOpacity = 0.7, smoothFactor = 0.4,
-    label = ~wadmkk, popup = ~paste0("<b>Rice field extent</b><br>Administrative label: ", wadmkk,
-      "<br>Mapped polygon area (km²): ", round(luas_polyg, 3))) |>
-  addPolygons(data = agricultural_land_ll, group = "Agricultural land", color = "#5e9934", weight = 1.8,
-    fillColor = "#b9833f", fillOpacity = 0.55, smoothFactor = 0.4,
-    label = ~PL_2023, popup = ~paste0("<b>Agricultural land</b>: ", PL_2023)) |>
-  addPolygons(data = respondents_plan_ll, group = "Respondent plan locations", color = "#b2182b", weight = 1,
-    fillColor = "#ef8a62", fillOpacity = 0.65, smoothFactor = 0.4)
-road_candidates <- road_candidates[st_intersects(road_candidates, st_union(districts_ll), sparse = FALSE)[,1], ]
-road_candidates <- st_transform(road_candidates, 6933) |>
-  st_simplify(dTolerance = 75, preserveTopology = TRUE) |> st_transform(4326)
-map <- map |> addPolylines(data = road_candidates, group = "Mapped roads", color = "#152f42", weight = 0.8,
-  opacity = 0.72, popup = ~paste0(ifelse(is.na(name), "Unnamed mapped road", name), "<br>Class: ", fclass)) |>
-  addLayersControl(baseGroups = c("Satellite", "Gray canvas"), overlayGroups = c("Village boundaries", "Project districts", "Subdistricts", "Rivers", "Mapped roads", "Rice field extent", "Agricultural land", "Respondent plan locations"),
-    options = layersControlOptions(collapsed = FALSE)) |>
-  addScaleBar(position = "bottomleft", options = scaleBarOptions(imperial = FALSE)) |>
-  fitBounds(lng1 = 118.3, lat1 = -11.9, lng2 = 125.1, lat2 = -4.2)
+districts_map <- districts |> st_transform(6933) |>
+  st_simplify(dTolerance = 250, preserveTopology = TRUE) |>
+  st_transform(4326) |> st_zm(drop = TRUE, what = "ZM") |>
+  mutate(tooltip = paste0("<b>", profile_district, "</b>"))
+map <- mapdeck::mapdeck(
+  style = mapdeck::mapdeck_style("light"), location = c(121.5, -8.1), zoom = 4.4,
+  pitch = 0, height = "650px"
+) |>
+  mapdeck::add_polygon(data = districts_map, layer_id = "districts", fill_colour = "#152f42",
+    fill_opacity = 0, stroke_colour = "#152f42", stroke_width = 2, tooltip = "tooltip")
+
+# WMS images are requested by the browser only for visible map tiles. Configure
+# JENGGALA_WMS_URL and the matching layer names in the render environment.
+wms_configuration <- list(url = geoserver_wms, layers = as.list(wms_layers))
+map <- htmlwidgets::onRender(map, "function(el, x, cfg) {
+  if (!cfg.url || !Object.values(cfg.layers).some(Boolean)) return;
+  const deckMap = window[el.id + 'map'];
+  if (!deckMap || typeof deckMap.getMapboxMap !== 'function') return;
+  const addWms = function() {
+    const map = deckMap.getMapboxMap();
+    const endpoint = new URL(cfg.url, window.location.href);
+    endpoint.search = '';
+    const controls = document.createElement('div');
+    controls.className = 'mapboxgl-ctrl mapboxgl-ctrl-group';
+    Object.entries(cfg.layers).forEach(([key, layerName]) => {
+      if (!layerName) return;
+      const sourceId = 'jenggala-wms-' + key;
+      const layerId = 'jenggala-wms-layer-' + key;
+      const tiles = endpoint.href + '?service=WMS&version=1.3.0&request=GetMap&layers=' +
+        encodeURIComponent(layerName) + '&styles=&format=image/png&transparent=true&srs=EPSG:3857&width=256&height=256&bbox={bbox-epsg-3857}';
+      if (!map.getSource(sourceId)) {
+        map.addSource(sourceId, {
+          type: 'raster', tiles: [tiles], tileSize: 256,
+          attribution: 'GeoNode WMS'
+        });
+        map.addLayer({id: layerId, type: 'raster', source: sourceId,
+          layout: {visibility: key === 'villages' ? 'visible' : 'none'},
+          paint: {'raster-opacity': 0.82}});
+      }
+      const label = document.createElement('label');
+      label.style.cssText = 'display:block;padding:5px 9px;white-space:nowrap;font:12px sans-serif;';
+      const checkbox = document.createElement('input');
+      checkbox.type = 'checkbox';
+      checkbox.checked = key === 'villages';
+      checkbox.setAttribute('aria-label', key + ' WMS overlay');
+      checkbox.addEventListener('change', () => map.setLayoutProperty(layerId, 'visibility', checkbox.checked ? 'visible' : 'none'));
+      label.appendChild(checkbox);
+      const layerLabels = {villages: 'Village boundaries', subdistricts: 'Subdistricts', roads: 'Roads',
+        rivers: 'Rivers', agricultural_land: 'Agricultural land', rice: 'Rice fields',};
+      label.appendChild(document.createTextNode(' ' + layerLabels[key]));
+      controls.appendChild(label);
+    });
+    if (controls.childElementCount) map.addControl({onAdd: () => controls, onRemove: () => controls.remove()}, 'top-right');
+  };
+  if (deckMap.getMapboxMap().isStyleLoaded()) addWms();
+  else deckMap.getMapboxMap().once('load', addWms);
+}", data = wms_configuration)
 map
 ```
 

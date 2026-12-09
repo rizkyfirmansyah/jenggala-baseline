@@ -46,8 +46,6 @@ The workbook has `r nrow(candidate_raw)` candidate rows in this sheet. These are
 
 The intended design is a stratified random sample with a target of 530 respondents. Kabupaten can serve as the primary stratum, with proportional allocation from the eligible frame (\(n_h = 530 \times N_h/N\)); within each stratum, respondents would be selected at random. Any additional balancing by sex or age should be specified before selection, and the selection process should retain a random seed and inclusion probabilities for reproducibility.
 
-The supplied `sampled_respondents_530.xlsx` currently contains **317 data rows** in a random seed, or inclusion probabilities, so the records below cannot yet be verified as a completed 530-person stratified random sample. The updated candidate frame has Kabupaten values for all 2,103 rows, which makes Kabupaten-based allocation calculable once the eligible population is confirmed.
-
 ```{r}
 sample_path <- "../../data/processed/sampled_respondents_530.xlsx"
 sample_raw <- read_excel(sample_path, sheet = 1, .name_repair = "minimal")
