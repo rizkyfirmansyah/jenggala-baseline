@@ -43,9 +43,9 @@ wms_layers <- c(
   # GeoServer rejected geonode:subdistrict; configure the exact published
   # layer name after checking WMS GetCapabilities.
   subdistricts = Sys.getenv("JENGGALA_WMS_DISTRICTS", "geonode:subdistrict"),
-  rice = Sys.getenv("JENGGALA_WMS_RICE", "geonode:lahan_baku_sawah"),
   roads = Sys.getenv("JENGGALA_WMS_ROADS", "geonode:osm_roads_71f53caf8e63f50def89e62ef4e495a5"),
   rivers = Sys.getenv("JENGGALA_WMS_RIVERS", "geonode:osm_rivers"),
+  rice = Sys.getenv("JENGGALA_WMS_RICE", "geonode:lahan_baku_sawah"),
   agricultural_land = Sys.getenv("JENGGALA_WMS_AGRICULTURAL_LAND", "geonode:pertanian_lahan_kering_2023_klhk")
 )
 
@@ -101,16 +101,10 @@ ag_value <- function(category_name, district_name) {
 #| label: fig-landscape
 #| fig-cap: "Project boundaries and landscape layers."
 #| echo: false
-districts_map <- districts |> st_transform(6933) |>
-  st_simplify(dTolerance = 250, preserveTopology = TRUE) |>
-  st_transform(4326) |> st_zm(drop = TRUE, what = "ZM") |>
-  mutate(tooltip = paste0("<b>", profile_district, "</b>"))
 map <- mapdeck::mapdeck(
   style = mapdeck::mapdeck_style("light"), location = c(121.5, -8.1), zoom = 4.4,
   pitch = 0, height = "650px"
-) |>
-  mapdeck::add_polygon(data = districts_map, layer_id = "districts", fill_colour = "#152f42",
-    fill_opacity = 0, stroke_colour = "#152f42", stroke_width = 2, tooltip = "tooltip")
+)
 
 # WMS images are requested by the browser only for visible map tiles. Configure
 # JENGGALA_WMS_URL and the matching layer names in the render environment.
@@ -122,19 +116,30 @@ map <- htmlwidgets::onRender(map, "function(el, x, cfg) {
   const addWms = function() {
     const map = deckMap.getMapboxMap();
     const endpoint = new URL(cfg.url, window.location.href);
-    endpoint.search = '';
     const controls = document.createElement('div');
     controls.className = 'mapboxgl-ctrl mapboxgl-ctrl-group';
     Object.entries(cfg.layers).forEach(([key, layerName]) => {
       if (!layerName) return;
       const sourceId = 'jenggala-wms-' + key;
       const layerId = 'jenggala-wms-layer-' + key;
-      const tiles = endpoint.href + '?service=WMS&version=1.3.0&request=GetMap&layers=' +
-        encodeURIComponent(layerName) + '&styles=&format=image/png&transparent=true&srs=EPSG:3857&width=256&height=256&bbox={bbox-epsg-3857}';
+      const params = new URLSearchParams(endpoint.search);
+      params.set('service', 'WMS');
+      params.set('version', '1.1.1');
+      params.set('request', 'GetMap');
+      params.set('layers', layerName);
+      params.set('styles', '');
+      params.set('format', 'image/png');
+      params.set('transparent', 'true');
+      params.set('srs', 'EPSG:3857');
+      params.set('width', '256');
+      params.set('height', '256');
+      params.delete('bbox');
+      const tiles = endpoint.origin + endpoint.pathname + '?' + params.toString() +
+        '&bbox={bbox-epsg-3857}';
       if (!map.getSource(sourceId)) {
         map.addSource(sourceId, {
           type: 'raster', tiles: [tiles], tileSize: 256,
-          attribution: 'GeoNode WMS'
+          attribution: 'Geoserver WMS'
         });
         map.addLayer({id: layerId, type: 'raster', source: sourceId,
           layout: {visibility: key === 'villages' ? 'visible' : 'none'},
