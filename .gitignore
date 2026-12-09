@@ -16,6 +16,7 @@ data/processed
 /outputs/
 renv/library/
 renv/staging/
+data/
 
 
 eda.R
