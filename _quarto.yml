@@ -4,6 +4,7 @@ project:
   render:
     - index.qmd
     - analysis.qmd
+    - kobo-tracking.qmd
   post-render: Rscript scripts/copy_data_story_docs.R
   preview:
     port: 4321
@@ -17,6 +18,8 @@ website:
         text: "Data Story"
       - href: analysis.qmd
         text: "Sampling Decisions"
+      - href: kobo-tracking.qmd
+        text: "Enumerator Assignments & Tracking"
 
 format:
   html:

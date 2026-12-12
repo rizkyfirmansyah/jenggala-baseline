@@ -15,6 +15,7 @@ library(knitr)
 library(DT)
 library(scales)
 library(mapdeck)
+library(dotenv)
 
 district_order <- c("Timor Tengah Selatan", "Timor Tengah Utara", "Kabupaten Kupang", "Nagekeo", "Takalar")
 db <- dbConnect(SQLite(), "thematic.sqlite", readonly = TRUE)
@@ -34,7 +35,7 @@ dbDisconnect(db)
 # -------------------------
 geoserver_wms <- Sys.getenv(
   "JENGGALA_WMS_URL",
-  "https://stable.demo.geonode.org/geoserver/wms?access_token=qQ0O5igrjCGc7uhsyblvBba7NEZ7pK"
+  "https://stable.demo.geonode.org/geoserver/wms?access_token=cSg5aPy4GUsRvlkJRZujaGcriv6lNX"
 )
 mapbox_token <- Sys.getenv("MAPBOX_TOKEN", "pk.eyJ1IjoicmZjdW5ndXQiLCJhIjoiY214ZndnNHg4MDAyNzJ4czgyMWg1OXBqYiJ9.Dz8qqPYJPazsjOdPnIEnRw")
 if (nzchar(mapbox_token)) mapdeck::set_token(mapbox_token)

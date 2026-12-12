@@ -1,0 +1,413 @@
+---
+title: "Enumerator Assignments & Survey Tracking"
+subtitle: "Daily fieldwork progress from the approved sample and Kobo submissions"
+format:
+  html:
+    toc: true
+    code-fold: true
+    embed-resources: false
+execute:
+  echo: false
+  warning: false
+---
+
+This dashboard brings together the approved sample, Kobo interview submissions, and non-response records. The summary below is refreshed when this Quarto page is rendered. The linked **Jenggala field tracker** is the working source of truth for current respondent-level assignments and follow-up; access to it should be limited to the field team.
+
+> **For enumerators:** open the `Enumerator_Assignments` tab in the field tracker and use the rows assigned to you for the date shown. Record each interview or non-response in the Kobo form using the respondent's assigned sample ID.
+>
+> **For supervisors and the quantitative lead:** review `Ongoing_Results` for completion and follow-up, and `Reserve_Suggestions` for possible replacements. A suggested reserve is not an approved replacement; follow the project's replacement protocol.
+
+```{r}
+#| include: false
+library(tidyverse)
+library(readxl)
+library(googlesheets4)
+library(googledrive)
+library(robotoolbox)
+library(stringr)
+library(DT)
+library(scales)
+library(dotenv)
+
+dotenv::load_dot_env(".env")
+
+# Credentials and asset references are provided by the render environment.
+sample_file <- Sys.getenv("JENGGALA_SAMPLE_FILE_ID")
+tracker_sheet_id <- Sys.getenv("JENGGALA_TRACKER_SHEET_ID")
+kobo_token <- Sys.getenv("KOBOTOOLBOX_TOKEN")
+main_asset_uid <- Sys.getenv("KOBOTOOLBOX_MAIN_ASSET_UID")
+log_asset_uid <- Sys.getenv("KOBOTOOLBOX_NONRESPONSE_ASSET_UID")
+if (any(!nzchar(c(sample_file, tracker_sheet_id, kobo_token, main_asset_uid)))) {
+  stop("Set JENGGALA_SAMPLE_FILE_ID, JENGGALA_TRACKER_SHEET_ID, KOBOTOOLBOX_TOKEN, and KOBOTOOLBOX_MAIN_ASSET_UID before rendering.")
+}
+
+# Update these dates and the roster before fieldwork. The schedule advances by
+# calendar days; it does not skip weekends or holidays.
+pilot_date <- as.Date("2026-12-17")
+day1_date <- as.Date("2027-01-04")
+enumerator_roster <- tribble(
+  ~Kabupaten, ~enumerator_gender_slot, ~enumerator_id, ~enumerator_name,
+  "Kupang",   "Male (1M)",            "ENUM_KPG_M1",  "Kupang Enumerator (M)",
+  "Kupang",   "Female (1F)",          "ENUM_KPG_F1",  "Kupang Enumerator (F)",
+  "Nagekeo",  "Male (1M)",            "ENUM_NGK_M1",  "Nagekeo Enumerator (M)",
+  "Nagekeo",  "Female (1F)",          "ENUM_NGK_F1",  "Nagekeo Enumerator (F)",
+  "Takalar",  "Male (1M)",            "ENUM_TKL_M1",  "Takalar Enumerator (M)",
+  "Takalar",  "Female (1F)",          "ENUM_TKL_F1",  "Takalar Enumerator (F)",
+  "TTS",      "Male (1M)",            "ENUM_TTS_M1",  "TTS Enumerator (M)",
+  "TTS",      "Female (1F)",          "ENUM_TTS_F1",  "TTS Enumerator (F)",
+  "TTU",      "Male (1M)",            "ENUM_TTU_M1",  "TTU Enumerator (M)",
+  "TTU",      "Female (1F)",          "ENUM_TTU_F1",  "TTU Enumerator (F)"
+)
+
+# Quarto runs this document non-interactively. Use either an existing cached
+# user OAuth token or a service-account key; never start an interactive prompt.
+service_account_json <- Sys.getenv("GOOGLE_SERVICE_ACCOUNT_JSON")
+google_email <- Sys.getenv("GARGLE_OAUTH_EMAIL")
+if (nzchar(service_account_json)) {
+  if (!file.exists(service_account_json)) {
+    stop("GOOGLE_SERVICE_ACCOUNT_JSON must point to a readable service-account JSON file.")
+  }
+  gs4_auth(
+    path = service_account_json,
+    scopes = c("https://www.googleapis.com/auth/drive", "https://www.googleapis.com/auth/spreadsheets")
+  )
+  drive_auth(path = service_account_json, scopes = "https://www.googleapis.com/auth/drive")
+} else if (nzchar(google_email)) {
+  # First authorize this account in an interactive R session, then render.
+  gs4_auth(email = google_email, cache = TRUE)
+  drive_auth(email = google_email, cache = TRUE)
+} else {
+  stop(paste(
+    "Google auth is not configured for non-interactive Quarto rendering.",
+    "Set GARGLE_OAUTH_EMAIL to an account with a cached gargle token,",
+    "or set GOOGLE_SERVICE_ACCOUNT_JSON to an authorized service-account JSON path."
+  ))
+}
+
+# Read the Excel workbook from Google Drive into a temporary local file.
+sample_path <- tempfile(fileext = ".xlsx")
+drive_download(as_id(sample_file), path = sample_path, overwrite = TRUE)
+main_df <- read_excel(sample_path, sheet = "Main_Sample", .name_repair = "minimal") %>%
+  mutate(sample_pool = "Main") %>%
+  arrange(
+    Kabupaten,
+    coalesce(kec_key_std, ""),
+    coalesce(`Desa (dari profil kelompok)`, ""),
+    coalesce(soft_cluster, ""),
+    coalesce(`Alamat (teks bebas)`, ""),
+    `ID Konsolidasi`
+  ) %>%
+  group_by(Kabupaten) %>%
+  mutate(
+    district_seq = row_number(),
+    day_round = ceiling(district_seq / 8),
+    pos_in_round = ((district_seq - 1) %% 8) + 1,
+    enumerator_gender_slot = if_else(pos_in_round <= 4, "Male (1M)", "Female (1F)"),
+    slot_in_enum_day = ((pos_in_round - 1) %% 4) + 1
+  ) %>%
+  ungroup()
+
+reserve_df <- read_excel(sample_path, sheet = "Reserve_List", .name_repair = "minimal") %>%
+  mutate(sample_pool = "Reserve") %>%
+  arrange(
+    Kabupaten,
+    reserve_order,
+    coalesce(soft_cluster, ""),
+    coalesce(`Desa (dari profil kelompok)`, ""),
+    `ID Konsolidasi`
+  )
+unlink(sample_path)
+
+assigned_batches <- main_df %>%
+  left_join(enumerator_roster, by = c("Kabupaten", "enumerator_gender_slot")) %>%
+  mutate(target_date = day1_date + (day_round - 1)) %>%
+  select(
+    target_date, day_round, slot_in_enum_day, Kabupaten,
+    enumerator_id, enumerator_name, enumerator_gender_slot,
+    `ID Konsolidasi`, `Desa (dari profil kelompok)`,
+    `Kecamatan (dari profil kelompok)`, `Alamat (teks bebas)`,
+    soft_cluster, Sex, age_bracket
+  )
+
+# Extract the standardized sample code from the Kobo form's ID field.
+extract_sample_id <- function(x) {
+  cleaned <- str_trim(as.character(x))
+  extracted <- str_extract(str_to_upper(cleaned), "[A-Z]+-CP-\\d+")
+  coalesce(extracted, na_if(cleaned, ""))
+}
+
+kobo_setup(url = "https://kf.kobotoolbox.org", token = kobo_token)
+main_asset <- kobo_asset(main_asset_uid)
+main_kobo_df <- kobo_submissions(main_asset)
+
+completed_main <- main_kobo_df %>%
+  mutate(matched_id = extract_sample_id(other_remarks)) %>%
+  filter(!is.na(matched_id)) %>%
+  transmute(
+    `ID Konsolidasi` = matched_id,
+    raw_other_remarks = as.character(other_remarks),
+    main_survey_done = TRUE,
+    main_submission_time = if ("_submission_time" %in% names(.)) as.character(`_submission_time`) else NA_character_,
+    main_uuid = if ("_uuid" %in% names(.)) as.character(`_uuid`) else NA_character_
+  ) %>%
+  distinct(`ID Konsolidasi`, .keep_all = TRUE)
+
+unmatched_main_remarks <- main_kobo_df %>%
+  filter(!is.na(other_remarks), str_trim(as.character(other_remarks)) != "") %>%
+  mutate(matched_id = extract_sample_id(other_remarks)) %>%
+  anti_join(assigned_batches, by = c("matched_id" = "ID Konsolidasi")) %>%
+  select(any_of(c("_uuid", "_submission_time", "other_remarks", "matched_id")))
+
+# If no non-response asset UID is configured, this part stays empty and the
+# dashboard reports that limitation. No placeholder asset is queried.
+nonresponse_log <- if (nzchar(log_asset_uid)) {
+  log_df <- kobo_submissions(kobo_asset(log_asset_uid))
+  log_df %>%
+    mutate(matched_id = extract_sample_id(original_sample_id)) %>%
+    filter(!is.na(matched_id)) %>%
+    transmute(
+      `ID Konsolidasi` = matched_id,
+      raw_original_sample_id = as.character(original_sample_id),
+      final_disposition_code = if ("final_disposition_code" %in% names(.)) as.character(final_disposition_code) else NA_character_,
+      replacement_approved = if ("replacement_approved" %in% names(.)) as.character(replacement_approved) else NA_character_,
+      replacement_sample_id = if ("replacement_sample_id" %in% names(.)) as.character(replacement_sample_id) else NA_character_,
+      log_submission_time = if ("_submission_time" %in% names(.)) as.character(`_submission_time`) else NA_character_
+    ) %>%
+    arrange(desc(log_submission_time)) %>%
+    distinct(`ID Konsolidasi`, .keep_all = TRUE)
+} else {
+  tibble(
+    `ID Konsolidasi` = character(), raw_original_sample_id = character(),
+    final_disposition_code = character(), replacement_approved = character(),
+    replacement_sample_id = character(), log_submission_time = character()
+  )
+}
+
+# Use the project operating timezone for daily status labels.
+ref_date <- as.Date(format(Sys.time(), tz = "Asia/Jakarta", format = "%Y-%m-%d"))
+refreshed_at <- format(Sys.time(), tz = "Asia/Jakarta", format = "%d %b %Y, %H:%M WIB")
+ongoing_results <- assigned_batches %>%
+  left_join(completed_main, by = "ID Konsolidasi") %>%
+  left_join(nonresponse_log, by = "ID Konsolidasi") %>%
+  mutate(
+    tracking_status = case_when(
+      main_survey_done %in% TRUE ~ "Completed",
+      !is.na(final_disposition_code) & replacement_approved == "yes" ~ "Non-response: replacement approved",
+      !is.na(final_disposition_code) ~ "Non-response: follow-up needed",
+      ref_date < pilot_date ~ "Before pilot",
+      ref_date >= pilot_date & ref_date < day1_date ~ "Pilot / before main fieldwork",
+      target_date < ref_date ~ "Overdue",
+      target_date == ref_date ~ "Scheduled today",
+      TRUE ~ "Upcoming"
+    )
+  )
+
+used_reserve_ids <- na.omit(ongoing_results$replacement_sample_id)
+reserve_suggestions <- ongoing_results %>%
+  filter(!is.na(final_disposition_code)) %>%
+  select(
+    orig_id = `ID Konsolidasi`, Kabupaten, soft_cluster,
+    `Desa (dari profil kelompok)`, Sex, age_bracket,
+    final_disposition_code, replacement_approved, replacement_sample_id
+  ) %>%
+  left_join(
+    reserve_df %>% filter(!(`ID Konsolidasi` %in% used_reserve_ids)),
+    by = c("Kabupaten", "Sex", "age_bracket"),
+    relationship = "many-to-many", suffix = c("_orig", "_res")
+  ) %>%
+  mutate(
+    same_cluster = if_else(!is.na(soft_cluster_orig) & soft_cluster_orig == soft_cluster_res, 1L, 0L),
+    same_desa = if_else(
+      !is.na(`Desa (dari profil kelompok)_orig`) &
+        `Desa (dari profil kelompok)_orig` == `Desa (dari profil kelompok)_res`,
+      1L, 0L
+    )
+  ) %>%
+  arrange(orig_id, desc(same_cluster), desc(same_desa), reserve_order) %>%
+  group_by(orig_id) %>% slice_head(n = 2) %>% ungroup()
+
+# Refresh the private working tracker. Respondent-level rows remain in Sheets;
+# only aggregate counts are displayed in this rendered page.
+sheet_write(assigned_batches, ss = tracker_sheet_id, sheet = "Enumerator_Assignments")
+sheet_write(ongoing_results, ss = tracker_sheet_id, sheet = "Ongoing_Results")
+sheet_write(reserve_suggestions, ss = tracker_sheet_id, sheet = "Reserve_Suggestions")
+
+tracker_url <- paste0("https://docs.google.com/spreadsheets/d/", tracker_sheet_id, "/edit")
+total_n <- nrow(ongoing_results)
+completed_n <- sum(ongoing_results$tracking_status == "Completed", na.rm = TRUE)
+overdue_n <- sum(ongoing_results$tracking_status == "Overdue", na.rm = TRUE)
+nonresponse_n <- sum(str_starts(ongoing_results$tracking_status, "Non-response"), na.rm = TRUE)
+remaining_n <- total_n - completed_n
+
+status_order <- c(
+  "Completed", "Scheduled today", "Overdue", "Upcoming",
+  "Non-response: follow-up needed", "Non-response: replacement approved",
+  "Pilot / before main fieldwork", "Before pilot"
+)
+status_counts <- ongoing_results %>%
+  count(tracking_status, name = "Respondents") %>%
+  mutate(tracking_status = factor(tracking_status, levels = status_order)) %>%
+  arrange(tracking_status) %>%
+  mutate(tracking_status = as.character(tracking_status))
+
+district_summary <- ongoing_results %>%
+  group_by(Kabupaten) %>%
+  summarise(
+    Assigned = n(),
+    Completed = sum(tracking_status == "Completed", na.rm = TRUE),
+    `Needs follow-up` = sum(tracking_status %in% c("Overdue", "Non-response: follow-up needed"), na.rm = TRUE),
+    `Not yet due` = sum(tracking_status %in% c("Upcoming", "Scheduled today", "Before pilot", "Pilot / before main fieldwork"), na.rm = TRUE),
+    .groups = "drop"
+  ) %>% mutate(`Completion (%)` = if_else(Assigned > 0, round(100 * Completed / Assigned, 1), 0)) %>%
+  arrange(Kabupaten)
+
+daily_summary <- ongoing_results %>%
+  group_by(target_date, Kabupaten) %>%
+  summarise(
+    `Planned interviews` = n(),
+    Completed = sum(tracking_status == "Completed", na.rm = TRUE),
+    `Needs follow-up` = sum(tracking_status %in% c("Overdue", "Non-response: follow-up needed"), na.rm = TRUE),
+    .groups = "drop"
+  ) %>% arrange(target_date, Kabupaten)
+
+enumerator_summary <- ongoing_results %>%
+  group_by(target_date, Kabupaten, enumerator_name) %>%
+  summarise(
+    Assigned = n(),
+    Completed = sum(tracking_status == "Completed", na.rm = TRUE),
+    `Needs follow-up` = sum(tracking_status %in% c("Overdue", "Non-response: follow-up needed"), na.rm = TRUE),
+    .groups = "drop"
+  ) %>% arrange(target_date, Kabupaten, enumerator_name)
+```
+
+## Current progress
+
+**Last refreshed:** `r refreshed_at`  
+**Working tracker:** [Open the Jenggala field tracker](`r tracker_url`)
+
+```{r}
+#| output: asis
+cat(sprintf(
+  "<div class='kpi-row'><div class='kpi'><strong>%s</strong><span>assigned in the main sample</span></div><div class='kpi'><strong>%s</strong><span>completed interviews</span></div><div class='kpi'><strong>%s</strong><span>still to complete</span></div><div class='kpi'><strong>%s</strong><span>overdue follow-ups</span></div><div class='kpi'><strong>%s</strong><span>non-response records</span></div></div>",
+  comma(total_n), comma(completed_n), comma(remaining_n), comma(overdue_n), comma(nonresponse_n)
+))
+```
+
+```{=html}
+<style>
+.kpi-row { display:grid; grid-template-columns:repeat(auto-fit,minmax(145px,1fr)); gap:12px; margin:1rem 0 1.5rem; }
+.kpi { padding:16px; border-radius:8px; background:#eef5f4; border-left:4px solid #176b78; }
+.kpi strong { display:block; font-size:1.7rem; color:#164f58; }
+.kpi span { display:block; font-size:.9rem; margin-top:4px; }
+</style>
+```
+
+The figures count assigned **main-sample respondents**. “Still to complete” includes any assignment not currently marked completed, including upcoming interviews and logged non-responses. Use the tables below to see where follow-up is needed.
+
+## Where interviews stand
+
+This chart groups assignments by their current status. “Overdue” means the planned date has passed and no completion or non-response was matched. A logged non-response is shown separately so supervisors can review its disposition.
+
+```{r}
+#| fig-width: 9
+#| fig-height: 4.5
+status_counts %>%
+  mutate(tracking_status = forcats::fct_reorder(tracking_status, Respondents)) %>%
+  ggplot(aes(Respondents, tracking_status, fill = tracking_status)) +
+  geom_col(show.legend = FALSE) +
+  geom_text(aes(label = Respondents), hjust = -0.2, size = 3.5) +
+  scale_x_continuous(labels = comma, expand = expansion(mult = c(0, .12))) +
+  scale_fill_manual(values = c(
+    "Completed" = "#238b75", "Scheduled today" = "#4c9fcb", "Overdue" = "#c94c4c",
+    "Upcoming" = "#8a9aa0", "Non-response: follow-up needed" = "#e28e3e",
+    "Non-response: replacement approved" = "#9a73b5",
+    "Pilot / before main fieldwork" = "#b7c2c5", "Before pilot" = "#d3dbdd"
+  )) +
+  labs(x = "Number of respondents", y = NULL, title = "Main sample by current status") +
+  theme_minimal(base_size = 12) +
+  theme(panel.grid.major.y = element_blank(), panel.grid.minor = element_blank())
+```
+
+## Progress by district
+
+Use this comparison to spot districts with a growing follow-up queue. Percent complete is completed interviews divided by assigned main-sample interviews.
+
+```{r}
+#| fig-width: 9
+#| fig-height: 4.5
+district_summary %>%
+  mutate(Kabupaten = forcats::fct_reorder(Kabupaten, `Completion (%)`)) %>%
+  ggplot(aes(`Completion (%)`, Kabupaten)) +
+  geom_col(fill = "#176b78", width = .68) +
+  geom_text(aes(label = paste0(`Completion (%)`, "% (", Completed, "/", Assigned, ")")),
+    hjust = -0.08, size = 3.4) +
+  scale_x_continuous(limits = c(0, 115), breaks = seq(0, 100, 20), labels = function(x) paste0(x, "%")) +
+  labs(x = "Completed interviews", y = NULL, title = "Interview completion by district",
+    subtitle = "Labels show completion percentage (completed / assigned)") +
+  theme_minimal(base_size = 12) +
+  theme(panel.grid.major.y = element_blank(), panel.grid.minor = element_blank())
+```
+
+```{r}
+#| tbl-cap: "District summary. Follow-up combines overdue assignments and non-responses awaiting follow-up."
+datatable(
+  district_summary,
+  rownames = FALSE,
+  options = list(dom = "t", pageLength = 10, ordering = FALSE),
+  caption = "District summary"
+) %>%
+  formatPercentage("Completion (%)", digits = 1)
+```
+
+## Daily plan and enumerator workload
+
+These summaries show assignment volumes without displaying respondent IDs, addresses, or interview records on the website. Open the private tracker for the actual respondent lists and follow-up details.
+
+```{r}
+#| tbl-cap: "Daily assignment counts by district."
+datatable(
+  daily_summary %>% mutate(Date = format(target_date, "%a, %d %b %Y")) %>%
+    select(Date, Kabupaten, `Planned interviews`, Completed, `Needs follow-up`),
+  rownames = FALSE,
+  filter = "top",
+  options = list(pageLength = 10, lengthMenu = c(10, 25, 50), ordering = FALSE, scrollX = TRUE)
+)
+```
+
+```{r}
+#| tbl-cap: "Enumerator workload by date. Counts only; respondent details are in the restricted tracker."
+datatable(
+  enumerator_summary %>% mutate(Date = format(target_date, "%a, %d %b %Y")) %>%
+    select(Date, Kabupaten, Enumerator = enumerator_name, Assigned, Completed, `Needs follow-up`),
+  rownames = FALSE,
+  filter = "top",
+  options = list(pageLength = 10, lengthMenu = c(10, 25, 50), ordering = FALSE, scrollX = TRUE)
+)
+```
+
+## What each tracker tab is for
+
+| Tracker tab | Use it to | Main fields |
+|---|---|---|
+| `Enumerator_Assignments` | Give each enumerator their approved daily list. | Date, enumerator, sample ID, village, subdistrict, and slot. |
+| `Ongoing_Results` | Monitor progress and identify overdue work or non-response. | Assignment details, matched Kobo submission, and plain-language status. |
+| `Reserve_Suggestions` | Review possible reserve candidates after a logged non-response. | Original sample, disposition, and up to two matching candidates. |
+
+The three tabs are rewritten on every successful render. Do not edit the generated tabs directly; update the approved sample or Kobo record, revise the roster or dates in this page's hidden setup chunk, and render again. Keep respondent-level tracker access restricted to the team members who need it.
+
+## How assignments and statuses are calculated
+
+The main sample is sorted within each district by subdistrict key, village, cluster, address, and sample ID. Each round contains eight records: four assigned to the male enumerator slot and four to the female slot. Each enumerator slot has four assignments per round. The first round starts on `day1_date`, and subsequent rounds use the next calendar day. The roster must include both gender slots for every district, using the exact district labels from the sample.
+
+The pipeline reads the main-survey sample ID from Kobo's `other_remarks` field, and the non-response sample ID from `original_sample_id`. The ID is expected to look like `KUPANG-CP-0004`. A matched completed interview is marked **Completed**. Otherwise, a matched non-response is shown for follow-up or as replacement approved. Other assignments are labeled before pilot, pilot/pre-main-fieldwork, overdue, scheduled today, or upcoming using the Jakarta date at render time.
+
+Unmatched main-survey IDs are not included in completion counts. Check the sample ID in Kobo and the private `Ongoing_Results` tab if the summary seems low. Duplicate submissions for one ID retain the first row returned by Kobo; investigate duplicates in Kobo before making a final field decision.
+
+## Checks before sharing the daily plan
+
+- Confirm the refresh time and that the latest Kobo submissions are included.
+- Check for assignments without an enumerator, which usually means district labels or roster entries do not match.
+- Review overdue assignments and non-responses with the field supervisor.
+- Confirm replacements against the approved sampling protocol before assigning a reserve.
+- Remember that batches use calendar days and do not account for travel time, holidays, or enumerator availability.
+- Keep respondent-level rows in the access-controlled tracker, not in screenshots or public copies of this page.

@@ -61,5 +61,103 @@
     "title": "Quantitative design and spatial analysis",
     "section": "Proposed stratified random sample of 530",
     "text": "Proposed stratified random sample of 530\nThe intended design is a stratified random sample with a target of 530 respondents. Kabupaten can serve as the primary stratum, with proportional allocation from the eligible frame ((n_h = 530 N_h/N)); within each stratum, respondents would be selected at random. Any additional balancing by sex or age should be specified before selection, and the selection process should retain a random seed and inclusion probabilities for reproducibility.\n\n\n\n\n\n\nCounts in the supplied sample workbook by Kabupaten:"
+  },
+  {
+    "objectID": "kobo-tracking.html",
+    "href": "kobo-tracking.html",
+    "title": "Enumerator Assignments & Survey Tracking",
+    "section": "",
+    "text": "This dashboard brings together the approved sample, Kobo interview submissions, and non-response records. The summary below is refreshed when this Quarto page is rendered. The linked Jenggala field tracker is the working source of truth for current respondent-level assignments and follow-up; access to it should be limited to the field team."
+  },
+  {
+    "objectID": "kobo-tracking.html#what-the-pipeline-does",
+    "href": "kobo-tracking.html#what-the-pipeline-does",
+    "title": "Daily enumerator assignments and survey tracking",
+    "section": "What the pipeline does",
+    "text": "What the pipeline does\nEach run reads the Main_Sample and Reserve_List sheets from the configured sample workbook. It orders main-sample records within each district, assigns them to daily rounds, and joins each district and gender slot to an enumerator in the script’s roster. The script then downloads main-survey submissions and the non-response log (when enabled), matches their sample IDs, calculates a tracking status, and writes three tabs to the Google Sheets tracker:\n\nEnumerator_Assignments — planned date, round, enumerator, respondent ID, and location fields.\nOngoing_Results — assignments joined to survey completion and non-response information, with a calculated status.\nReserve_Suggestions — up to two unused reserve candidates per logged non-response, ranked by matching cluster and village before reserve order.\n\nThe tracker is refreshed by each run. Treat it as generated output: make corrections in the source workbook, Kobo records, roster, or script settings, then rerun the pipeline."
+  },
+  {
+    "objectID": "kobo-tracking.html#prepare-before-fieldwork",
+    "href": "kobo-tracking.html#prepare-before-fieldwork",
+    "title": "Daily enumerator assignments and survey tracking",
+    "section": "Prepare before fieldwork",
+    "text": "Prepare before fieldwork\n\nConfirm that the approved sample workbook is available to the account running the script and includes Main_Sample and Reserve_List, with the column names used by the script. The main sheet needs ID Konsolidasi, Kabupaten, kec_key_std, Desa (dari profil kelompok), soft_cluster, Alamat (teks bebas), Sex, and age_bracket. The reserve sheet also needs reserve_order and the matching fields used for reserve ranking.\nSet pilot_date and day1_date to the agreed dates. The schedule currently advances by calendar days, including weekends; change the date logic if assignments should follow working days.\nReplace the example names in enumerator_roster with the active enumerator IDs and names. The district labels must match Kabupaten in the sample exactly (the current roster uses Kupang, Nagekeo, Takalar, TTS, and TTU). Check that every district has both a male and female roster entry.\nConfirm that the main survey records the respondent’s standardized ID Konsolidasi in other_remarks. Confirm that the non-response form fields and asset UID match those referenced by the script.\nVerify access to Google Drive, Google Sheets, and the Kobo project for the account running the script. The script uses interactive Google authentication and a Kobo API token configured in the R file; keep credentials private and use approved credentials for the project."
+  },
+  {
+    "objectID": "kobo-tracking.html#run-and-use-the-daily-tracker",
+    "href": "kobo-tracking.html#run-and-use-the-daily-tracker",
+    "title": "Daily enumerator assignments and survey tracking",
+    "section": "Run and use the daily tracker",
+    "text": "Run and use the daily tracker\nRun the script in RStudio or from the quantitative project with its required R packages installed. Complete the Google Drive and Sheets authentication prompts. Once the run finishes, open the configured tracker spreadsheet and review Enumerator_Assignments for the next field day. Share each enumerator only the assignments they need, using the approved process for respondent data.\nAfter interviews, submit the main survey and record non-responses through the designated Kobo forms. Rerun the pipeline to refresh Ongoing_Results. Check tracking_status for completed interviews, scheduled work, overdue assignments, and non-response cases. Resolve IDs that did not match before relying on completion totals.\nFor an approved replacement, review Reserve_Suggestions with the field lead, confirm the selected reserve against the approved replacement protocol, and update the source of truth accordingly. The suggestions are ranked candidates; they do not approve or assign replacements automatically."
+  },
+  {
+    "objectID": "kobo-tracking.html#how-daily-batches-are-formed",
+    "href": "kobo-tracking.html#how-daily-batches-are-formed",
+    "title": "Daily enumerator assignments and survey tracking",
+    "section": "How daily batches are formed",
+    "text": "How daily batches are formed\nWithin each district, the script sorts the main sample by subdistrict key, village, cluster, address, and respondent ID. It then creates rounds of eight records: four in the male enumerator slot and four in the female enumerator slot. Each slot receives four assignments per round, with slot_in_enum_day numbered 1 to 4. The first round is dated day1_date, the next is one calendar day later, and so on. These are mechanical batches; review travel time, availability, accessibility, and field constraints before releasing a daily plan."
+  },
+  {
+    "objectID": "kobo-tracking.html#tracking-rules-and-checks",
+    "href": "kobo-tracking.html#tracking-rules-and-checks",
+    "title": "Daily enumerator assignments and survey tracking",
+    "section": "Tracking rules and checks",
+    "text": "Tracking rules and checks\nThe pipeline extracts a sample ID matching the pattern LETTERS-CP-DIGITS from other_remarks for main surveys and from original_sample_id for non-response records. A completed main survey takes precedence in the status. Otherwise, a logged non-response is shown with its disposition (and whether a replacement was approved); remaining records are labeled pre-pilot, pilot/pre-Day 1, overdue, scheduled today, or upcoming based on the run date and target date.\nBefore using the refreshed tracker, check that:\n\nevery assignment has an enumerator ID and name (unmatched roster entries produce missing assignments);\nmain survey IDs use the expected format and match IDs in Main_Sample;\nnon-response records are current and replacement approvals follow the project protocol;\nthe tracker has been refreshed after the latest submissions; and\nthe run date and schedule settings reflect the field team’s actual operating calendar.\n\nThe script currently leaves non-response-log retrieval disabled while log_asset_uid equals its placeholder value. Replace that value with the confirmed Kobo asset UID to enable retrieval. Also confirm Kobo field names before enabling it. If IDs are duplicated in submissions, the script keeps the first matching main survey row; review duplicate submissions in Kobo when needed.\nThe pipeline currently matches survey completion against assigned main-sample IDs. A reserve respondent will need to be added to the appropriate assignment source before their interview can be reflected as a completed assignment. Agree and document that step with the sampling lead before replacement interviews begin."
+  },
+  {
+    "objectID": "kobo-tracking.html#refresh-the-tracker",
+    "href": "kobo-tracking.html#refresh-the-tracker",
+    "title": "Enumerator Assignments & Survey Tracking",
+    "section": "Refresh the tracker",
+    "text": "Refresh the tracker\nRun quarto render kobo-tracking.qmd from the project directory after Kobo submissions arrive, or after the approved sample, roster, or schedule changes. The render downloads the latest submissions, rebuilds the three tracker tabs, and creates the summary shown here. The page is a snapshot from the last successful render, not a live connection. Confirm the refresh time below before using its summary.\nThe run needs these environment variables: JENGGALA_SAMPLE_FILE_ID, JENGGALA_TRACKER_SHEET_ID, and KOBOTOOLBOX_TOKEN. Set KOBOTOOLBOX_MAIN_ASSET_UID to the main-survey Kobo asset UID. To include non-response records, also set KOBOTOOLBOX_NONRESPONSE_ASSET_UID to that form’s asset UID. For Google authentication, either set GARGLE_OAUTH_EMAIL to an account that already has a cached Google sign-in, or set GOOGLE_SERVICE_ACCOUNT_JSON to the path of an authorized service-account JSON file. The token and IDs are read at render time and are not printed in the page."
+  },
+  {
+    "objectID": "kobo-tracking.html#current-progress",
+    "href": "kobo-tracking.html#current-progress",
+    "title": "Enumerator Assignments & Survey Tracking",
+    "section": "Current progress",
+    "text": "Current progress\nLast refreshed: 12 Dec 2026, 17:23 WIB\nWorking tracker: Open the Jenggala field tracker\n\n\n530assigned in the main sample\n\n\n0completed interviews\n\n\n530still to complete\n\n\n0overdue follow-ups\n\n\n0non-response records\n\n\n\nThe figures count assigned main-sample respondents. “Still to complete” includes any assignment not currently marked completed, including upcoming interviews and logged non-responses. Use the tables below to see where follow-up is needed."
+  },
+  {
+    "objectID": "kobo-tracking.html#where-interviews-stand",
+    "href": "kobo-tracking.html#where-interviews-stand",
+    "title": "Enumerator Assignments & Survey Tracking",
+    "section": "Where interviews stand",
+    "text": "Where interviews stand\nThis chart groups assignments by their current status. “Overdue” means the planned date has passed and no completion or non-response was matched. A logged non-response is shown separately so supervisors can review its disposition."
+  },
+  {
+    "objectID": "kobo-tracking.html#progress-by-district",
+    "href": "kobo-tracking.html#progress-by-district",
+    "title": "Enumerator Assignments & Survey Tracking",
+    "section": "Progress by district",
+    "text": "Progress by district\nUse this comparison to spot districts with a growing follow-up queue. Percent complete is completed interviews divided by assigned main-sample interviews."
+  },
+  {
+    "objectID": "kobo-tracking.html#daily-plan-and-enumerator-workload",
+    "href": "kobo-tracking.html#daily-plan-and-enumerator-workload",
+    "title": "Enumerator Assignments & Survey Tracking",
+    "section": "Daily plan and enumerator workload",
+    "text": "Daily plan and enumerator workload\nThese summaries show assignment volumes without displaying respondent IDs, addresses, or interview records on the website. Open the private tracker for the actual respondent lists and follow-up details."
+  },
+  {
+    "objectID": "kobo-tracking.html#what-each-tracker-tab-is-for",
+    "href": "kobo-tracking.html#what-each-tracker-tab-is-for",
+    "title": "Enumerator Assignments & Survey Tracking",
+    "section": "What each tracker tab is for",
+    "text": "What each tracker tab is for\n\n\n\n\n\n\n\n\nTracker tab\nUse it to\nMain fields\n\n\n\n\nEnumerator_Assignments\nGive each enumerator their approved daily list.\nDate, enumerator, sample ID, village, subdistrict, and slot.\n\n\nOngoing_Results\nMonitor progress and identify overdue work or non-response.\nAssignment details, matched Kobo submission, and plain-language status.\n\n\nReserve_Suggestions\nReview possible reserve candidates after a logged non-response.\nOriginal sample, disposition, and up to two matching candidates.\n\n\n\nThe three tabs are rewritten on every successful render. Do not edit the generated tabs directly; update the approved sample or Kobo record, revise the roster or dates in this page’s hidden setup chunk, and render again. Keep respondent-level tracker access restricted to the team members who need it."
+  },
+  {
+    "objectID": "kobo-tracking.html#how-assignments-and-statuses-are-calculated",
+    "href": "kobo-tracking.html#how-assignments-and-statuses-are-calculated",
+    "title": "Enumerator Assignments & Survey Tracking",
+    "section": "How assignments and statuses are calculated",
+    "text": "How assignments and statuses are calculated\nThe main sample is sorted within each district by subdistrict key, village, cluster, address, and sample ID. Each round contains eight records: four assigned to the male enumerator slot and four to the female slot. Each enumerator slot has four assignments per round. The first round starts on day1_date, and subsequent rounds use the next calendar day. The roster must include both gender slots for every district, using the exact district labels from the sample.\nThe pipeline reads the main-survey sample ID from Kobo’s other_remarks field, and the non-response sample ID from original_sample_id. The ID is expected to look like KUPANG-CP-0004. A matched completed interview is marked Completed. Otherwise, a matched non-response is shown for follow-up or as replacement approved. Other assignments are labeled before pilot, pilot/pre-main-fieldwork, overdue, scheduled today, or upcoming using the Jakarta date at render time.\nUnmatched main-survey IDs are not included in completion counts. Check the sample ID in Kobo and the private Ongoing_Results tab if the summary seems low. Duplicate submissions for one ID retain the first row returned by Kobo; investigate duplicates in Kobo before making a final field decision."
+  },
+  {
+    "objectID": "kobo-tracking.html#checks-before-sharing-the-daily-plan",
+    "href": "kobo-tracking.html#checks-before-sharing-the-daily-plan",
+    "title": "Enumerator Assignments & Survey Tracking",
+    "section": "Checks before sharing the daily plan",
+    "text": "Checks before sharing the daily plan\n\nConfirm the refresh time and that the latest Kobo submissions are included.\nCheck for assignments without an enumerator, which usually means district labels or roster entries do not match.\nReview overdue assignments and non-responses with the field supervisor.\nConfirm replacements against the approved sampling protocol before assigning a reserve.\nRemember that batches use calendar days and do not account for travel time, holidays, or enumerator availability.\nKeep respondent-level rows in the access-controlled tracker, not in screenshots or public copies of this page."
   }
 ]
