@@ -27,9 +27,6 @@ library(robotoolbox)
 library(stringr)
 library(DT)
 library(scales)
-library(dotenv)
-
-dotenv::load_dot_env(".env")
 
 # Credentials and asset references are provided by the render environment.
 sample_file <- Sys.getenv("JENGGALA_SAMPLE_FILE_ID")

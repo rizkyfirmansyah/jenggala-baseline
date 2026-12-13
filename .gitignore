@@ -1,6 +1,7 @@
 .DSStore
 
 .env
+.Renviron
 
 data/raw
 data/processed

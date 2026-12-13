@@ -17,6 +17,8 @@ library(scales)
 library(mapdeck)
 library(dotenv)
 
+if (file.exists(".env")) dotenv::load_dot_env()
+
 district_order <- c("Timor Tengah Selatan", "Timor Tengah Utara", "Kabupaten Kupang", "Nagekeo", "Takalar")
 db <- dbConnect(SQLite(), "thematic.sqlite", readonly = TRUE)
 pop_raw <- dbGetQuery(db, "SELECT KDEPUM, WADMKC, WADMKD, WADMKK, district, jumlah_penduduk, jumlah_kk, kepadatan_penduduk FROM village_data")
