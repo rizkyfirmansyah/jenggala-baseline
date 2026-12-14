@@ -16,12 +16,11 @@ execute:
 The consolidated workbook contains a candidate-recipient table assembled from district files. The table below shows the fields needed to describe the frame while excluding names, telephone numbers, personal addresses, free-text team notes, and row-level source identifiers. Search and sort are available; each page shows 10 records.
 
 ```{r}
-library(readxl)
 library(dplyr)
 library(DT)
 
-candidate_path <- "../../data/processed/Jenggala_Konsolidasi_Calon_Penerima SN 301126.xlsx"
-candidate_raw <- read_excel(candidate_path, sheet = "Calon_Penerima", .name_repair = "minimal")
+candidate_path <- "data/processed/candidate_frame_sanitized.csv"
+candidate_raw <- read.csv(candidate_path, check.names = FALSE, stringsAsFactors = FALSE)
 candidate_fields <- c(
   "Kabupaten", "Provinsi", "Nama Kelompok (standar)",
   "Desa (dari profil kelompok)", "Kecamatan (dari profil kelompok)",
@@ -47,8 +46,8 @@ The workbook has `r nrow(candidate_raw)` candidate rows in this sheet. These are
 The intended design is a stratified random sample with a target of 530 respondents. Kabupaten can serve as the primary stratum, with proportional allocation from the eligible frame (\(n_h = 530 \times N_h/N\)); within each stratum, respondents would be selected at random. Any additional balancing by sex or age should be specified before selection, and the selection process should retain a random seed and inclusion probabilities for reproducibility.
 
 ```{r}
-sample_path <- "../../data/processed/sampled_respondents_jenggala_with_reserve.xlsx"
-sample_raw <- read_excel(sample_path, sheet = 1, .name_repair = "minimal")
+sample_path <- "data/processed/sample_main_sanitized.csv"
+sample_raw <- read.csv(sample_path, check.names = FALSE, stringsAsFactors = FALSE)
 sample_fields <- c(
   "Kabupaten", "Provinsi", "Nama Kelompok (standar)",
   "Desa (dari profil kelompok)", "Kecamatan (dari profil kelompok)",
