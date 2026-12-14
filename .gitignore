@@ -35,3 +35,13 @@ spatial_eval_files/
 scripts/
 
 quantitative-study-517509-247bf76490f1.json
+
+# Files required by the Quarto post-render hook.
+!scripts/
+scripts/*
+!scripts/copy_data_story_docs.R
+!supporting_docs/
+supporting_docs/*
+!supporting_docs/data_story_methodology.md
+!supporting_docs/data_story_source_catalogue.md
+!supporting_docs/data_story_qa_report.md
