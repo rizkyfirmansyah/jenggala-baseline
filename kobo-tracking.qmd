@@ -27,6 +27,11 @@ library(robotoolbox)
 library(stringr)
 library(DT)
 library(scales)
+library(dotenv)
+
+# Load local credentials before reading environment variables. GitHub Actions
+# provides the same values through the workflow's secrets and vars mappings.
+if (file.exists(".env")) dotenv::load_dot_env(".env")
 
 # Credentials and asset references are provided by the render environment.
 sample_file <- Sys.getenv("JENGGALA_SAMPLE_FILE_ID")
@@ -35,7 +40,12 @@ kobo_token <- Sys.getenv("KOBOTOOLBOX_TOKEN")
 main_asset_uid <- Sys.getenv("KOBOTOOLBOX_MAIN_ASSET_UID")
 log_asset_uid <- Sys.getenv("KOBOTOOLBOX_NONRESPONSE_ASSET_UID")
 if (any(!nzchar(c(sample_file, tracker_sheet_id, kobo_token, main_asset_uid)))) {
-  stop("Set JENGGALA_SAMPLE_FILE_ID, JENGGALA_TRACKER_SHEET_ID, KOBOTOOLBOX_TOKEN, and KOBOTOOLBOX_MAIN_ASSET_UID before rendering.")
+  stop(paste(
+    "Missing required Kobo/Google settings.",
+    "For local renders, set them in .env; for GitHub Actions, configure",
+    "JENGGALA_SAMPLE_FILE_ID, JENGGALA_TRACKER_SHEET_ID, and KOBOTOOLBOX_MAIN_ASSET_UID",
+    "as Actions variables, and KOBOTOOLBOX_TOKEN as an Actions secret."
+  ))
 }
 
 # Update these dates and the roster before fieldwork. The schedule advances by
