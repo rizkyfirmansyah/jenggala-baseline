@@ -23,7 +23,7 @@ jobs:
       KOBOTOOLBOX_MAIN_ASSET_UID: ${{ vars.KOBOTOOLBOX_MAIN_ASSET_UID }}
       KOBOTOOLBOX_NONRESPONSE_ASSET_UID: ${{ vars.KOBOTOOLBOX_NONRESPONSE_ASSET_UID }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Set service-account key path
         run: echo "GOOGLE_SERVICE_ACCOUNT_JSON=$RUNNER_TEMP/sa.json" >> "$GITHUB_ENV"
