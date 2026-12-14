@@ -43,7 +43,7 @@ jobs:
       - name: Install R packages
         run: >-
           install.packages(c(
-            "DBI", "DT", "dotenv", "dplyr", "ggplot2", "googledrive",
+            "DBI", "DT", "data.table", "dotenv", "dplyr", "ggplot2", "googledrive",
             "googlesheets4", "knitr", "mapdeck", "readxl", "robotoolbox",
             "RSQLite", "scales", "sf", "stringr", "tidyr", "tidyverse"
           ))

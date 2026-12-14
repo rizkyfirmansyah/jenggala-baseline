@@ -30,6 +30,10 @@ ag <- dbGetQuery(db, "SELECT district, district_key, category, source_file, sour
   mutate(district = recode(district, "Kupang" = "Kabupaten Kupang"))
 ag_kecamatan <- dbGetQuery(db, "SELECT district, kecamatan, source_sheet, source_title, source_level, metric, value_text, value_numeric FROM kecamatan_metrics") |>
   mutate(district = recode(district, "Kupang" = "Kabupaten Kupang"))
+village_shapes <- dbGetQuery(db, "SELECT district, WADMKC, WADMKD, geometry_wkt FROM village_data WHERE geometry_wkt IS NOT NULL") |>
+  st_as_sf(wkt = "geometry_wkt", crs = 4326) |>
+  mutate(canonical_district_label = recode(district, "Kupang" = "Kabupaten Kupang")) |>
+  st_make_valid()
 dbDisconnect(db)
 
 # -------------------------
@@ -52,8 +56,11 @@ wms_layers <- c(
   agricultural_land = Sys.getenv("JENGGALA_WMS_AGRICULTURAL_LAND", "geonode:pertanian_lahan_kering_2023_klhk")
 )
 
-districts <- st_read("data/processed/admin_boundaries.gpkg", layer = "districts_validated", quiet = TRUE)
-village_summary <- st_read("data/processed/admin_boundaries.gpkg", layer = "villages_validated", quiet = TRUE) |>
+districts <- village_shapes |>
+  select(canonical_district_label) |>
+  group_by(canonical_district_label) |>
+  summarise(.groups = "drop")
+village_summary <- village_shapes |>
   st_drop_geometry() |> count(canonical_district_label, name = "mapped_villages") |>
   rename(profile_district = canonical_district_label)
 # Detailed landscape layers are requested directly as WMS tiles and are not
