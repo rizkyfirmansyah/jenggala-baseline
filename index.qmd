@@ -74,12 +74,11 @@ village_summary <- village_shapes |>
 # Detailed landscape layers are requested directly as WMS tiles and are not
 # serialized as full GeoJSON in the static page.
 recipient_locations <- data.table::fread(
-  "../../data/processed/jenggala_calon_penerima_geocoded.csv",
-  select = c("Kabupaten", "WKT"), showProgress = FALSE
+  "data/processed/jenggala_calon_penerima_geocoded.csv",
+  select = c("Kabupaten", "WKT", "candidate_records"), showProgress = FALSE
 ) |>
   as_tibble() |>
   filter(!is.na(WKT), nzchar(trimws(WKT)), !is.na(Kabupaten)) |>
-  count(Kabupaten, WKT, name = "candidate_records") |>
   st_as_sf(wkt = "WKT", crs = 4326) |>
   st_transform(6933) |>
   st_point_on_surface() |>
