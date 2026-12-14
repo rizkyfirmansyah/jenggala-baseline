@@ -37,7 +37,14 @@ jobs:
         with:
           use-public-rspm: true
 
-      - uses: r-lib/actions/setup-renv@v2   # if you use renv
+      - name: Install R packages
+        run: >-
+          install.packages(c(
+            "DBI", "DT", "dotenv", "dplyr", "ggplot2", "googledrive",
+            "googlesheets4", "knitr", "mapdeck", "readxl", "robotoolbox",
+            "RSQLite", "scales", "sf", "stringr", "tidyr", "tidyverse"
+          ))
+        shell: Rscript {0}
 
       - uses: quarto-dev/quarto-actions/setup@v2
 
