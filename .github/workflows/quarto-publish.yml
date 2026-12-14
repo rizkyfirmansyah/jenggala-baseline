@@ -25,6 +25,9 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
+      - name: Install system dependencies
+        run: sudo apt-get update && sudo apt-get install --yes libudunits2-dev libgdal-dev libgeos-dev libproj-dev
+
       - name: Set service-account key path
         run: echo "GOOGLE_SERVICE_ACCOUNT_JSON=$RUNNER_TEMP/sa.json" >> "$GITHUB_ENV"
 
