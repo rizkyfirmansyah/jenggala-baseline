@@ -53,17 +53,18 @@ if (any(!nzchar(c(sample_file, tracker_sheet_id, kobo_token, main_asset_uid)))) 
 pilot_date <- as.Date("2026-12-17")
 day1_date <- as.Date("2027-01-04")
 enumerator_roster <- tribble(
-  ~Kabupaten, ~enumerator_gender_slot, ~enumerator_id, ~enumerator_name,
-  "Kupang",   "Male (1M)",            "ENUM_KPG_M1",  "Kupang Enumerator (M)",
-  "Kupang",   "Female (1F)",          "ENUM_KPG_F1",  "Kupang Enumerator (F)",
-  "Nagekeo",  "Male (1M)",            "ENUM_NGK_M1",  "Nagekeo Enumerator (M)",
-  "Nagekeo",  "Female (1F)",          "ENUM_NGK_F1",  "Nagekeo Enumerator (F)",
-  "Takalar",  "Male (1M)",            "ENUM_TKL_M1",  "Takalar Enumerator (M)",
-  "Takalar",  "Female (1F)",          "ENUM_TKL_F1",  "Takalar Enumerator (F)",
-  "TTS",      "Male (1M)",            "ENUM_TTS_M1",  "TTS Enumerator (M)",
-  "TTS",      "Female (1F)",          "ENUM_TTS_F1",  "TTS Enumerator (F)",
-  "TTU",      "Male (1M)",            "ENUM_TTU_M1",  "TTU Enumerator (M)",
-  "TTU",      "Female (1F)",          "ENUM_TTU_F1",  "TTU Enumerator (F)"
+  ~Kabupaten, ~roster_slot,       ~enumerator_id, ~enumerator_name,
+  "Kupang",   "Male (1M)",       "ENUM_KPG_M1",  "Charles",
+  "Kupang",   "Female (1F)",     "ENUM_KPG_F1",  "Yuni",
+  "Nagekeo",  "Male (1M)",       "ENUM_NGK_M1",  "Sandro",
+  "Nagekeo",  "Female (1F)",     "ENUM_NGK_F1",  "Meri",
+  "Takalar",  "Male (1M)",       "ENUM_TKL_M1",  "M. Kasim",
+  "Takalar",  "Female (1F-A)",   "ENUM_TKL_F1",  "Riska",
+  "Takalar",  "Female (1F-B)",   "ENUM_TKL_F2",  "Susi",
+  "TTS",      "Male (1M)",       "ENUM_TTS_M1",  "Ando",
+  "TTS",      "Female (1F)",     "ENUM_TTS_F1",  "Marlyn",
+  "TTU",      "Male (1M)",       "ENUM_TTU_M1",  "Deni",
+  "TTU",      "Female (1F)",     "ENUM_TTU_F1",  "Septilina"
 )
 
 # Quarto runs this document non-interactively. Use either an existing cached
@@ -126,13 +127,21 @@ reserve_df <- read_excel(sample_path, sheet = "Reserve_List", .name_repair = "mi
 unlink(sample_path)
 
 assigned_batches <- main_df %>%
-  left_join(enumerator_roster, by = c("Kabupaten", "enumerator_gender_slot")) %>%
+  mutate(
+    roster_slot = case_when(
+      Kabupaten == "Takalar" & enumerator_gender_slot == "Female (1F)" & slot_in_enum_day %% 2 == 1 ~ "Female (1F-A)",
+      Kabupaten == "Takalar" & enumerator_gender_slot == "Female (1F)" ~ "Female (1F-B)",
+      TRUE ~ enumerator_gender_slot
+    )
+  ) %>%
+  left_join(enumerator_roster, by = c("Kabupaten", "roster_slot")) %>%
   mutate(target_date = day1_date + (day_round - 1)) %>%
   select(
     target_date, day_round, slot_in_enum_day, Kabupaten,
     enumerator_id, enumerator_name, enumerator_gender_slot,
     `ID Konsolidasi`, `Desa (dari profil kelompok)`,
     `Kecamatan (dari profil kelompok)`, `Alamat (teks bebas)`,
+    `Nama Kelompok (asli)`, `Nama Lengkap`, Telepon,
     soft_cluster, Sex, age_bracket
   )
 
