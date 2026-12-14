@@ -15,7 +15,6 @@ jobs:
       # Secrets
       ACCESS_TOKEN: ${{ secrets.ACCESS_TOKEN }}
       GARGLE_OAUTH_EMAIL: ${{ secrets.GARGLE_OAUTH_EMAIL }}
-      GOOGLE_SERVICE_ACCOUNT_JSON: ${{ runner.temp }}/sa.json
       KOBOTOOLBOX_TOKEN: ${{ secrets.KOBOTOOLBOX_TOKEN }}
       MAPBOX_TOKEN: ${{ secrets.MAPBOX_TOKEN }}
       # Variables
@@ -25,6 +24,9 @@ jobs:
       KOBOTOOLBOX_NONRESPONSE_ASSET_UID: ${{ vars.KOBOTOOLBOX_NONRESPONSE_ASSET_UID }}
     steps:
       - uses: actions/checkout@v4
+
+      - name: Set service-account key path
+        run: echo "GOOGLE_SERVICE_ACCOUNT_JSON=$RUNNER_TEMP/sa.json" >> "$GITHUB_ENV"
 
       - name: Write service-account key
         env:
