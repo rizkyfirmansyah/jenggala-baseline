@@ -38,10 +38,17 @@ dbDisconnect(db)
 # -------------------------
 # Remote tile configuration
 # -------------------------
-geoserver_wms <- Sys.getenv(
+geoserver_wms_base <- Sys.getenv(
   "JENGGALA_WMS_URL",
-  "https://stable.demo.geonode.org/geoserver/wms?access_token=cSg5aPy4GUsRvlkJRZujaGcriv6lNX"
+  "https://stable.demo.geonode.org/geoserver/wms"
 )
+geoserver_access_token <- Sys.getenv("ACCESS_TOKEN")
+geoserver_wms <- if (nzchar(geoserver_access_token)) {
+  separator <- if (grepl("\\?", geoserver_wms_base)) "&" else "?"
+  paste0(geoserver_wms_base, separator, "access_token=", utils::URLencode(geoserver_access_token, reserved = TRUE))
+} else {
+  geoserver_wms_base
+}
 mapbox_token <- Sys.getenv("MAPBOX_TOKEN", "pk.eyJ1IjoicmZjdW5ndXQiLCJhIjoiY214ZndnNHg4MDAyNzJ4czgyMWg1OXBqYiJ9.Dz8qqPYJPazsjOdPnIEnRw")
 if (nzchar(mapbox_token)) mapdeck::set_token(mapbox_token)
 wms_layers <- c(
