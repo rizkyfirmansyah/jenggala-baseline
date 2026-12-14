@@ -97,21 +97,41 @@ sample_path <- tempfile(fileext = ".xlsx")
 drive_download(as_id(sample_file), path = sample_path, overwrite = TRUE)
 main_df <- read_excel(sample_path, sheet = "Main_Sample", .name_repair = "minimal") %>%
   mutate(sample_pool = "Main") %>%
+  mutate(
+    respondent_gender_slot = case_when(
+      str_to_upper(str_trim(as.character(Sex))) %in% c("L", "M", "MALE", "LAKI-LAKI", "LAKI LAKI") ~ "Male (1M)",
+      str_to_upper(str_trim(as.character(Sex))) %in% c("P", "F", "FEMALE", "PEREMPUAN") ~ "Female (1F)",
+      TRUE ~ NA_character_
+    )
+  ) %>%
+  {
+    unmapped_sex <- filter(., is.na(respondent_gender_slot)) %>% distinct(Sex) %>% pull(Sex)
+    if (length(unmapped_sex) > 0) {
+      stop("Unrecognized respondent Sex value(s): ", paste(unmapped_sex, collapse = ", "))
+    }
+    .
+  } %>%
   arrange(
     Kabupaten,
-    coalesce(kec_key_std, ""),
+    respondent_gender_slot,
+    coalesce(kec_key_std, `Kecamatan (dari profil kelompok)`, ""),
     coalesce(`Desa (dari profil kelompok)`, ""),
     coalesce(soft_cluster, ""),
     coalesce(`Alamat (teks bebas)`, ""),
     `ID Konsolidasi`
   ) %>%
-  group_by(Kabupaten) %>%
+  group_by(Kabupaten, respondent_gender_slot) %>%
   mutate(
-    district_seq = row_number(),
-    day_round = ceiling(district_seq / 8),
-    pos_in_round = ((district_seq - 1) %% 8) + 1,
-    enumerator_gender_slot = if_else(pos_in_round <= 4, "Male (1M)", "Female (1F)"),
-    slot_in_enum_day = ((pos_in_round - 1) %% 4) + 1
+    gender_seq = row_number(),
+    day_capacity = if_else(Kabupaten == "Takalar" & respondent_gender_slot == "Female (1F)", 8L, 4L),
+    day_round = ceiling(gender_seq / day_capacity),
+    slot_in_enum_day = ((gender_seq - 1) %% 4) + 1,
+    enumerator_gender_slot = respondent_gender_slot,
+    roster_slot = case_when(
+      Kabupaten == "Takalar" & respondent_gender_slot == "Female (1F)" & floor((gender_seq - 1) / 4) %% 2 == 0 ~ "Female (1F-A)",
+      Kabupaten == "Takalar" & respondent_gender_slot == "Female (1F)" ~ "Female (1F-B)",
+      TRUE ~ respondent_gender_slot
+    )
   ) %>%
   ungroup()
 
@@ -127,14 +147,14 @@ reserve_df <- read_excel(sample_path, sheet = "Reserve_List", .name_repair = "mi
 unlink(sample_path)
 
 assigned_batches <- main_df %>%
-  mutate(
-    roster_slot = case_when(
-      Kabupaten == "Takalar" & enumerator_gender_slot == "Female (1F)" & slot_in_enum_day %% 2 == 1 ~ "Female (1F-A)",
-      Kabupaten == "Takalar" & enumerator_gender_slot == "Female (1F)" ~ "Female (1F-B)",
-      TRUE ~ enumerator_gender_slot
-    )
-  ) %>%
   left_join(enumerator_roster, by = c("Kabupaten", "roster_slot")) %>%
+  {
+    missing_enumerator <- filter(., is.na(enumerator_id)) %>% distinct(Kabupaten, roster_slot)
+    if (nrow(missing_enumerator) > 0) {
+      stop("No enumerator in roster for: ", paste(missing_enumerator$Kabupaten, missing_enumerator$roster_slot, collapse = "; "))
+    }
+    .
+  } %>%
   mutate(target_date = day1_date + (day_round - 1)) %>%
   select(
     target_date, day_round, slot_in_enum_day, Kabupaten,
