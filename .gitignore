@@ -6,6 +6,9 @@
 data/raw
 data/processed
 
+# Allow specific files
+!data/procesed/jenggala_calon_penerima_geocoded.csv
+
 
 /.quarto/
 **/*.quarto_ipynb
