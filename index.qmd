@@ -32,8 +32,7 @@ ag_kecamatan <- dbGetQuery(db, "SELECT district, kecamatan, source_sheet, source
   mutate(district = recode(district, "Kupang" = "Kabupaten Kupang"))
 village_shapes <- dbGetQuery(db, "SELECT district, WADMKC, WADMKD, geometry_wkt FROM village_data WHERE geometry_wkt IS NOT NULL") |>
   st_as_sf(wkt = "geometry_wkt", crs = 4326) |>
-  mutate(canonical_district_label = recode(district, "Kupang" = "Kabupaten Kupang")) |>
-  st_make_valid()
+  mutate(canonical_district_label = recode(district, "Kupang" = "Kabupaten Kupang"))
 dbDisconnect(db)
 
 # -------------------------
@@ -57,6 +56,8 @@ wms_layers <- c(
 )
 
 districts <- village_shapes |>
+  st_transform(6933) |>
+  st_make_valid() |>
   select(canonical_district_label) |>
   group_by(canonical_district_label) |>
   summarise(.groups = "drop")
@@ -81,7 +82,7 @@ recipient_locations <- data.table::fread(
 districts <- districts |> mutate(profile_district = recode(canonical_district_label,
   "Timor Tengah Selatan" = "Timor Tengah Selatan", "Timor Tengah Utara" = "Timor Tengah Utara",
   "Kabupaten Kupang" = "Kabupaten Kupang", "Nagekeo" = "Nagekeo", "Takalar" = "Takalar"))
-districts_m <- st_transform(districts, 6933)
+districts_m <- districts
 areas <- districts_m |> st_drop_geometry() |> mutate(area_km2 = as.numeric(st_area(districts_m)) / 1e6) |>
   select(profile_district, area_km2)
 pop_summary <- pop |> group_by(district) |> summarise(village_records = n(), population_records = sum(!is.na(jumlah_penduduk)),
