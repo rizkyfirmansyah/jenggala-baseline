@@ -159,5 +159,68 @@
     "title": "Enumerator Assignments & Survey Tracking",
     "section": "Checks before sharing the daily plan",
     "text": "Checks before sharing the daily plan\n\nConfirm the refresh time and that the latest Kobo submissions are included.\nCheck for assignments without an enumerator, which usually means district labels or roster entries do not match.\nReview overdue assignments and non-responses with the field supervisor.\nConfirm replacements against the approved sampling protocol before assigning a reserve.\nRemember that batches use calendar days and do not account for travel time, holidays, or enumerator availability.\nKeep respondent-level rows in the access-controlled tracker, not in screenshots or public copies of this page."
+  },
+  {
+    "objectID": "descriptive.html",
+    "href": "descriptive.html",
+    "title": "Descriptive population and geographical analysis",
+    "section": "",
+    "text": "Dataset\nPath and format\nUnits\nKey fields\nReference\nKnown limitations\n\n\n\n\nBPS census compilation\nthematic.sqlite (SQLite)\ndistrict and kecamatan metrics\ndistrict, kecamatan, source and metric fields\nAgricultural Census 2023\nSome metrics are stored as text; definitions vary by source table\n\n\nVillage administrative and population table\nthematic.sqlite, village_data\n871 village rows\nKDEPUM, WADMKC, WADMKD, district, jumlah_penduduk, jumlah_kk, kepadatan_penduduk\nPopulation context: Dukcapil 2026\nu15–u30 definitions undocumented; geometry CRS not recorded\n\n\n\nAgricultural holders are people responsible for agricultural holdings; they are not all young people working in agriculture. Census “millennial farmers” use ages 19–39. Holder age tables use bands such as 15–24 and 25–34, without sex. These definitions cannot be recast as ages 18–30."
+  },
+  {
+    "objectID": "descriptive.html#status",
+    "href": "descriptive.html#status",
+    "title": "Descriptive population and geographical analysis",
+    "section": "",
+    "text": "Provisional. This page reports census-only descriptive results from the compiled thematic.sqlite database. The candidate list and all list-based analyses are unavailable on this page. No list records or list-derived aggregates are included.\nThe village population age fields u15, u20, u25, and u30 are excluded because their definitions and reference year are undocumented. Census holder age bands are reported as published and are not converted into an 18–30 measure. Takalar is benchmarked for 7 of 12 kecamatan in the compiled village census layer; the remaining five have no benchmark here. Pemekaran village allocation remains unverified."
+  },
+  {
+    "objectID": "descriptive.html#data-and-definitions",
+    "href": "descriptive.html#data-and-definitions",
+    "title": "Descriptive population and geographical analysis",
+    "section": "",
+    "text": "Dataset\nPath and format\nUnits\nKey fields\nReference\nKnown limitations\n\n\n\n\nBPS census compilation\nthematic.sqlite (SQLite)\ndistrict and kecamatan metrics\ndistrict, kecamatan, source and metric fields\nAgricultural Census 2023\nSome metrics are stored as text; definitions vary by source table\n\n\nVillage administrative and population table\nthematic.sqlite, village_data\n871 village rows\nKDEPUM, WADMKC, WADMKD, district, jumlah_penduduk, jumlah_kk, kepadatan_penduduk\nPopulation context: Dukcapil 2026\nu15–u30 definitions undocumented; geometry CRS not recorded\n\n\n\nAgricultural holders are people responsible for agricultural holdings; they are not all young people working in agriculture. Census “millennial farmers” use ages 19–39. Holder age tables use bands such as 15–24 and 25–34, without sex. These definitions cannot be recast as ages 18–30."
+  },
+  {
+    "objectID": "descriptive.html#census-overview",
+    "href": "descriptive.html#census-overview",
+    "title": "Descriptive population and geographical analysis",
+    "section": "Census overview",
+    "text": "Census overview\nThe database supports descriptive counts where a metric is present at a geographic level. Values absent or undecodable in the database are reported as unavailable rather than inferred. Village population, household, and density fields are Dukcapil 2026 context, not Agricultural Census 2023 measures. Population may be used as a denominator only when the village value is present. The u15–u30 fields remain excluded because their definitions are undocumented.\n\n\n\n\n\n\nThis table is an inventory of available metrics, not a harmonized population estimate. Exact age-sex and subsector measures should be interpreted only with their source table definitions."
+  },
+  {
+    "objectID": "descriptive.html#the-candidate-list",
+    "href": "descriptive.html#the-candidate-list",
+    "title": "Descriptive population and geographical analysis",
+    "section": "The candidate list",
+    "text": "The candidate list\nThe candidate workbook is read from the project data directory at render time. The page selects only district, sex, age, group label, village, and kecamatan fields in memory. Names, phone numbers, free-text addresses, team notes, source IDs, and row-level records are not rendered. Cells with fewer than five records are shown as “Suppressed”; the threshold is the single constant MIN_CELL below.\n\n\n\n\n\n\nThis file does not contain the task’s Dihitung? field, so the example-row exclusion cannot be verified from this workbook. The counts above are provisional raw records, with this limitation stated explicitly. Group concentration, precise location coverage, and quota feasibility remain unavailable pending validated group/location processing; no group names or detailed locations are exposed here."
+  },
+  {
+    "objectID": "descriptive.html#list-versus-census",
+    "href": "descriptive.html#list-versus-census",
+    "title": "Descriptive population and geographical analysis",
+    "section": "List versus census",
+    "text": "List versus census\nNot available. No list-to-census ratios, comparisons, maps, or coverage classes are calculated. These analyses require the candidate list and validated geographic matches."
+  },
+  {
+    "objectID": "descriptive.html#quota-feasibility",
+    "href": "descriptive.html#quota-feasibility",
+    "title": "Descriptive population and geographical analysis",
+    "section": "Quota feasibility",
+    "text": "Quota feasibility\nNot available. No candidate-list sex-by-age counts are reported, so feasibility of a 53-person quota by sex cannot be assessed here."
+  },
+  {
+    "objectID": "descriptive.html#what-this-page-cannot-tell-you",
+    "href": "descriptive.html#what-this-page-cannot-tell-you",
+    "title": "Descriptive population and geographical analysis",
+    "section": "What this page cannot tell you",
+    "text": "What this page cannot tell you\nThis census compilation is a proxy for agricultural holdings, not a count of all rural youth in agriculture or programme-eligible recipients. This page makes no representativeness claim. Census age definitions differ from the brief’s 18–30 range. The village-level location of a group or holding must not be interpreted as a respondent’s residence. No ecological comparison or spatial inference is made."
+  },
+  {
+    "objectID": "descriptive.html#sources-and-reproducibility",
+    "href": "descriptive.html#sources-and-reproducibility",
+    "title": "Descriptive population and geographical analysis",
+    "section": "Sources and reproducibility",
+    "text": "Sources and reproducibility\nSource: BPS Agricultural Census 2023, as compiled in thematic.sqlite. The database records source workbook and sheet metadata in source_manifest, table_metadata, and metric tables. Re-render with quarto render descriptive.qmd from the project root using the site’s R environment. The database is queried read-only."
   }
 ]
