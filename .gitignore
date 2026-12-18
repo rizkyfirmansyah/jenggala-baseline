@@ -3,14 +3,6 @@
 .env
 .Renviron
 
-data/raw
-data/processed
-
-# Allow specific files
-!data/processed/jenggala_calon_penerima_geocoded.csv
-!data/processed/jenggala_calon_penerima.xlsx
-
-
 /.quarto/
 **/*.quarto_ipynb
 
@@ -21,7 +13,7 @@ data/processed
 /outputs/
 renv/library/
 renv/staging/
-data/
+data/raw/
 
 
 eda.R
@@ -46,3 +38,7 @@ supporting_docs/*
 !supporting_docs/data_story_methodology.md
 !supporting_docs/data_story_source_catalogue.md
 !supporting_docs/data_story_qa_report.md
+
+# Allow specific files
+!data/processed/jenggala_calon_penerima_geocoded.csv
+!data/processed/jenggala_calon_penerima.xlsx

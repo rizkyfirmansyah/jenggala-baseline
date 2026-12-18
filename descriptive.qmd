@@ -53,8 +53,7 @@ library(dplyr)
 library(tidyr)
 library(DT)
 MIN_CELL <- 5L
-candidate_path <- "../data/processed/jenggala_calon_penerima.xlsx"
-if (!file.exists(candidate_path)) candidate_path <- "/Users/rizkyfirmansyah/Documents/Research Projects/YPII-Jenggala/data/processed/jenggala_calon_penerima.xlsx"
+candidate_path <- "data/processed/jenggala_calon_penerima.xlsx"
 candidate <- read_excel(candidate_path, sheet = "Sheet1", .name_repair = "minimal") |>
   select(any_of(c("Kabupaten", "Jenis Kelamin", "Usia", "Kelompok Usia (target 18–29)",
                   "Desa (dari profil kelompok)", "Kecamatan (dari profil kelompok)")))
