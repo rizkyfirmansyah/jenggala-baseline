@@ -51,7 +51,7 @@ jobs:
         run: >-
           install.packages(c(
             "DBI", "DT", "data.table", "dotenv", "dplyr", "ggplot2", "googledrive",
-            "googlesheets4", "knitr", "mapdeck", "readxl", "robotoolbox",
+            "googlesheets4", "knitr", "mapdeck", "readxl", "robotoolbox", "plotly",
             "RSQLite", "scales", "sf", "sfarrow", "stringr", "tidyr", "tidyverse"
           ))
         shell: Rscript {0}
