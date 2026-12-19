@@ -17,6 +17,13 @@ jobs:
       GARGLE_OAUTH_EMAIL: ${{ secrets.GARGLE_OAUTH_EMAIL }}
       KOBOTOOLBOX_TOKEN: ${{ secrets.KOBOTOOLBOX_TOKEN }}
       MAPBOX_TOKEN: ${{ secrets.MAPBOX_TOKEN }}
+      JENGGALA_AGRICULTURAL_LAND_PARQUET_URL: ${{ secrets.JENGGALA_AGRICULTURAL_LAND_PARQUET_URL }}
+      JENGGALA_BUILDINGS_PARQUET_URL: ${{ secrets.JENGGALA_BUILDINGS_PARQUET_URL }}
+      JENGGALA_RICE_PARQUET_URL: ${{ secrets.JENGGALA_RICE_PARQUET_URL }}
+      JENGGALA_RIVERS_PARQUET_URL: ${{ secrets.JENGGALA_RIVERS_PARQUET_URL }}
+      JENGGALA_ROADS_PARQUET_URL: ${{ secrets.JENGGALA_ROADS_PARQUET_URL }}
+      JENGGALA_SUBDISTRICT_PARQUET_URL: ${{ secrets.JENGGALA_SUBDISTRICT_PARQUET_URL }}
+      JENGGALA_TOWN_PARQUET_URL: ${{ secrets.JENGGALA_TOWN_PARQUET_URL }}
       # Variables
       JENGGALA_SAMPLE_FILE_ID: ${{ vars.JENGGALA_SAMPLE_FILE_ID }}
       JENGGALA_TRACKER_SHEET_ID: ${{ vars.JENGGALA_TRACKER_SHEET_ID }}
@@ -45,7 +52,7 @@ jobs:
           install.packages(c(
             "DBI", "DT", "data.table", "dotenv", "dplyr", "ggplot2", "googledrive",
             "googlesheets4", "knitr", "mapdeck", "readxl", "robotoolbox",
-            "RSQLite", "scales", "sf", "stringr", "tidyr", "tidyverse"
+            "RSQLite", "scales", "sf", "sfarrow", "stringr", "tidyr", "tidyverse"
           ))
         shell: Rscript {0}
 

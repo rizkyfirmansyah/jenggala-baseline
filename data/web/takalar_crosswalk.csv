@@ -1,0 +1,16 @@
+district_key,name_norm,census_name,layer_name,n_villages_in_layer,match_status
+takalar,,,,,layer_only
+takalar,galesong,Galesong,Galesong,17,exact
+takalar,galesongselatan,Galesong Selatan,Galesong Selatan,13,exact
+takalar,galesongutara,Galesong Utara,Galesong Utara,14,exact
+takalar,kepulauantanakeke,Kepulauan Tanakeke,Kepulauan Tanakeke,6,exact
+takalar,laikang,,Laikang,6,layer_only
+takalar,mangarabombang,Mangara Bombang,Mangarabombang,6,exact
+takalar,mappakasunggu,Mappakasunggu,Mappakasunggu,4,exact
+takalar,pattallassang,Pattallassang,Pattallassang,9,exact
+takalar,polombangkengselatan,Polombangkeng Selatan,,,census_only
+takalar,polombangkengutara,Polombangkeng Utara,,,census_only
+takalar,polongbangkengselatan,,Polongbangkeng Selatan,11,layer_only
+takalar,polongbangkengtimur,,Polongbangkeng Timur,8,layer_only
+takalar,polongbangkengutara,,Polongbangkeng Utara,10,layer_only
+takalar,sanrobone,Sanrobone,Sanrobone,6,exact

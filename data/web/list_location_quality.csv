@@ -1,0 +1,21 @@
+district_key,district,location,shown,share
+kupang,Kupang,Village only,,
+kupang,Kupang,Kecamatan only,,
+kupang,Kupang,Neither,199,0.4671361502347418
+kupang,Kupang,Both,210,0.49295774647887325
+nagekeo,Nagekeo,Both,,
+nagekeo,Nagekeo,Kecamatan only,,
+nagekeo,Nagekeo,Village only,,
+nagekeo,Nagekeo,Neither,,
+takalar,Takalar,Both,,
+takalar,Takalar,Kecamatan only,,
+takalar,Takalar,Village only,,
+takalar,Takalar,Neither,244,0.6524064171122995
+tts,TTS,Kecamatan only,,
+tts,TTS,Village only,,
+tts,TTS,Neither,127,0.2866817155756208
+tts,TTS,Both,227,0.5124153498871332
+ttu,TTU,Kecamatan only,,
+ttu,TTU,Neither,,
+ttu,TTU,Village only,,
+ttu,TTU,Both,,
