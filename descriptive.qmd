@@ -48,7 +48,8 @@ split_note <- paste0("The 2023 census still counts ", paste(split_off$name, "und
 <p class="note" id="a-town"></p></div></div>
 <p id="a-time" style="margin-top:24px"></p>
 <div class="scroll" tabindex="0" role="region" aria-label="Access to the selected villages"><table id="a-table"></table></div>
-<p class="note" style="margin-top:10px">Rated roads are measured inside the village boundary. Foot and bicycle paths are left out. Landslide index: inaRISK, BNPB. Roads and towns: OpenStreetMap contributors.</p>
+<p class="note" style="margin-top:10px; margin-bottom:0px;">Rated roads are measured inside the village boundary.</p>
+<p class="note" style="margin-top:0px">Landslide index: inaRISK, BNPB. Roads and towns: OpenStreetMap contributors.</p>
 </div></section>
 </div>
 ```

@@ -17,15 +17,33 @@ N <- q("SELECT (SELECT COUNT(*) FROM district) AS districts, (SELECT COUNT(*) FR
   COUNT(*) AS drawn, SUM(interviews) AS interviews, SUM(women) AS women, SUM(men) AS men, MIN(interviews) AS low, MAX(interviews) AS high FROM sample")
 s <- lapply(get_settings()[c("villages_per_district", "interviews_per_district", "most_per_village")], as.numeric)
 per <- list(v = s[[1]], i = s[[2]], max = s[[3]])
+S <- get_settings()
+G <- q("SELECT source, COUNT(*) AS villages, SUM(interviews) AS interviews FROM sample GROUP BY source")
+ag <- list(v = sum(G$villages[G$source == "agency"]), i = sum(G$interviews[G$source == "agency"]), own = pct(as.numeric(S$agency_share)))
+ls <- list(v = N$drawn - ag$v, i = N$interviews - ag$i)
+use_agency <- ag$i > 0
+# listed people against the census farmers in the villages the other group stands for
+listed <- q("SELECT SUM(women + men) AS n FROM agency_village JOIN v_village USING(village_id) WHERE NOT is_left_out AND population IS NOT NULL")$n
+young <- q("SELECT SUM(size) AS n FROM v_village v WHERE NOT is_left_out AND village_id NOT IN (SELECT village_id FROM agency_village WHERE women + men > 0)")$n
+wider <- round(100 * (sqrt(N$interviews / ls$i) - 1), -1)
+risk <- q("SELECT d.name AS district, v.subdistrict, v.name, v.is_left_out, a.high_km / (a.low_km + a.medium_km + a.high_km) AS share, a.low_km + a.medium_km + a.high_km AS km
+  FROM left_out l JOIN v_village v USING(village_id) JOIN village_access a USING(village_id) JOIN district d ON d.district_id = v.district_id
+  WHERE l.line >= 10000 ORDER BY d.sort_order, v.subdistrict, v.name")
+risk_rows <- if (nrow(risk)) paste0("<tr><th scope=\"row\">", risk$name, "</th><td>", risk$subdistrict, "</td><td>", risk$district, "</td><td class=\"n\">", num(risk$km, 1),
+  "</td><td class=\"n\">", pct(risk$share), "</td></tr>", collapse = "") else ""
+# offer the workbook only if it was made for the sample shown here
+book <- "assets/download/jenggala_sample_villages.xlsx"
+book_ok <- file.exists(book) && identical(S$workbook_signature, S$sample_signature)
+if (!book_ok) warning("The Excel download is older than the sample, so the page leaves it out. Run: python scripts/make_workbook.py")
 least <- ceiling(per$i / per$max)
 w <- q("SELECT 1.0 * women_19_39 / farmers_19_39 AS share FROM v_district")$share
 women_range <- paste0(num(100 * min(w)), "&ndash;", pct(max(w)))
 most <- q("SELECT d.name, COUNT(*) AS n FROM village v JOIN district d USING(district_id) WHERE population IS NULL GROUP BY 1 ORDER BY n DESC LIMIT 1")
-# worked example: the first drawn village without agency names
+# worked example: the first drawn village with a fresh listing
 ex <- q("SELECT v.name, v.subdistrict, d.name AS district, v.farmers_19_39 AS farmers, v.population AS pop, v.area_population AS area_pop, s.size,
   s.group_draws AS draws, s.group_size AS total, s.selection_chance AS p, s.women
   FROM sample s JOIN v_village v USING(village_id) JOIN district d ON d.district_id = v.district_id
-  WHERE NOT v.on_agency_list AND s.selection_chance < 1 ORDER BY d.sort_order, s.no LIMIT 1")
+  WHERE s.source = 'listing' AND s.selection_chance < 1 ORDER BY d.sort_order, s.no LIMIT 1")
 ```
 
 ```{=html}
@@ -33,37 +51,40 @@ ex <- q("SELECT v.name, v.subdistrict, d.name AS district, v.farmers_19_39 AS fa
 <section class="band"><div class="in">
 <div class="flag"><p><strong>Proposed design, not yet approved.</strong> The tracking page still uses the earlier sample, which was drawn from the agency list. Agree on one design before assigning enumerators.</p></div>
 <h1>From `r num(N$villages)` villages to `r N$interviews` interviews</h1>
-<p class="lead">Villages are drawn at random, with larger farming areas more likely to be picked. In each drawn village, the team lists the eligible young people and draws from that list.</p>
+<p class="lead">`r if (use_agency) paste0(ag$own, " of the interviews go to young people on the agency list. The rest come from fresh listings in villages without agency names. Villages are drawn at random in both groups.") else "Villages are drawn at random, with larger farming areas more likely to be picked. In each drawn village, the team lists the eligible young people and draws from that list."`</p>
 <ol class="chain">
 <li><b>`r N$districts`</b><span>districts</span><small>Each gets `r per$i` interviews, so each can have its own score.</small></li>
 <li><b>`r num(N$villages)`</b><span>villages</span><small>`r num(N$with_pop)` have a population figure. `r if (N$with_pop > N$can) paste0(num(N$with_pop - N$can), " of those are left out, so ", num(N$can), " can be drawn.") else "These can be drawn."`</small></li>
-<li><b>`r N$drawn`</b><span>villages drawn</span><small>`r per$v` in each district.</small></li>
+<li><b>`r N$drawn`</b><span>villages drawn</span><small>`r if (use_agency) paste0(ag$v, " with agency names, ", ls$v, " with a fresh listing.") else paste0(per$v, " in each district.")`</small></li>
 <li><b>`r N$low`–`r N$high`</b><span>interviews per village</span><small>Never more than `r per$max`.</small></li>
-<li><b>`r N$interviews`</b><span>completed interviews</span><small>`r N$women` women and `r N$men` men.</small></li>
+<li><b>`r N$interviews`</b><span>completed interviews</span><small>`r if (use_agency) paste0(ag$i, " from the agency list, ", ls$i, " from listings.")` `r N$women` women and `r N$men` men.</small></li>
 </ol></div></section>
 <section class="band sea"><div class="in">
 <h2>Where the team goes</h2>
 <div class="ctl"><label for="s-d">District<select id="s-d"></select></label></div>
 <p class="wait note">Loading the map…</p>
 <div id="s-map" style="max-width:860px"></div>
-<ul class="key"><li><i class="dot" style="background:var(--route)"></i>Village to visit, numbered as in the table</li><li><i style="background:var(--paddy)"></i>Paddy fields</li><li><i style="background:var(--dry)"></i>Dryland farming</li><li><i style="background:var(--mixed)"></i>Mixed dryland farming</li><li id="s-outkey" hidden><i style="background:var(--out)"></i>Left out of the survey</li></ul>
+<ul class="key"><li><i class="dot" style="background:var(--route)"></i>Village with agency names</li><li><i class="dot" style="background:var(--ink)"></i>Village with a fresh listing</li><li><i style="background:var(--paddy)"></i>Paddy fields</li><li><i style="background:var(--dry)"></i>Dryland farming</li><li><i style="background:var(--mixed)"></i>Mixed dryland farming</li><li id="s-outkey" hidden><i style="background:var(--out)"></i>Left out of the survey</li></ul>
 </div></section>
 <section class="band" id="s-left" hidden><div class="in">
 <h2>Areas left out</h2>
-<p>These areas are not visited, so nobody there can be selected. The scores for their districts describe the rest of the district only.</p>
+<p>These areas are not visited, so nobody there can be selected. The scores for their districts describe the rest of the district only.`r if (nrow(risk)) " The landslide rule looks only at roads that have a rating. A village without one stays in, which does not mean its roads are safe."`</p>
 <div class="scroll"><table id="s-leftt"></table></div>
 <p class="note" style="margin-top:10px">Farmers are census figures, shared out by village population when only part of a subdistrict is left out. Leaving out an area changes the draw in its own district only.</p>
+`r if (nrow(risk)) paste0("<details><summary>Show the ", nrow(risk), " villages left out for landslide risk</summary><div class=\"scroll tall\" style=\"margin-top:10px\"><table><thead><tr><th scope=\"col\">Village</th><th scope=\"col\">Subdistrict</th><th scope=\"col\">District</th><th scope=\"col\" class=\"n\">Rated road (km)</th><th scope=\"col\" class=\"n\">High risk</th></tr></thead><tbody>", risk_rows, "</tbody></table></div></details>")`
 </div></section>
 <section class="band" style="background:#fff"><div class="in">
 <h2>Village list</h2>
-<div class="ctl"><button class="btn" id="s-copy" type="button">Copy this list</button><span id="s-copied" role="status" class="note"></span></div>
+<div class="ctl">`r if (book_ok) paste0("<a class=\"btn\" href=\"", book, "\" download>Download as Excel</a>")`<button class="btn" id="s-copy" type="button">Copy this list</button><span id="s-copied" role="status" class="note"></span></div>
 <div class="scroll"><table id="s-table"></table></div>
-<p class="note" style="margin-top:10px">† Some eligible young people here are on the agency list. Use those names to start the village listing, not to replace it. Use a backup village only if the first cannot be reached or has nobody eligible, and record the reason.</p>
+<p class="note" style="margin-top:10px">The Excel file covers all five districts. Names and phone numbers are never on this website; the field team has them in its own copy. Use a backup village only if the first cannot be reached or has nobody eligible, and record the reason.</p>
 </div></section>
 <section class="band"><div class="in"><div class="two">
-<div><h2>What to do in each village</h2>
-<ol class="do"><li>List every resident aged 18–30 with the village office and community leaders.</li><li>Screen each person. They need crop or livestock experience, on the farm or in related work such as processing, trade or transport. Fishing and seaweed alone do not count.</li><li>Write down how many women and how many men are eligible. The weights depend on these two numbers.</li><li>Draw the required number of women and men at random. Keep the others, in random order, as replacements.</li><li>If there are too few eligible people, add the missing interviews to the next village on the list, up to `r per$max` in one village.</li></ol></div>
-<div><h2>Time needed</h2><p>The tracking page plans four interviews per enumerator per day and at least two enumerators per district. That covers one village's `r N$low`–`r N$high` interviews in a day, or about `r per$v` interview days per district.</p><p>Listing and travel come on top. Test how long a listing takes in one village before fixing the schedule.</p></div>
+<div>`r if (use_agency) "<h2>In villages with agency names</h2><ol class=\"do\"><li>Contact the people marked for interview in the team's workbook.</li><li>Ask the screening questions first. The list does not say who has farm experience.</li><li>Replace anyone who is not eligible or cannot be reached with the next person of the same sex in the same village.</li></ol>"`
+<h2>In villages with a fresh listing</h2>
+<ol class="do"><li>List every resident aged 18–30 with the village office and community leaders.</li><li>Screen each person. They need crop or livestock experience, on the farm or in related work such as processing, trade or transport. Fishing and seaweed alone do not count.</li><li>Write down how many women and how many men are eligible. The weights depend on these two numbers.</li><li>Draw the required number of women and men at random. Keep the others, in random order, as replacements.</li></ol>
+<p>If a village runs short, add the missing interviews to another village in the same group, up to `r per$max` in one village.</p></div>
+<div><h2>Time needed</h2><p>The tracking page plans four interviews per enumerator per day and at least two enumerators per district. That is about eight interviews a day, or `r ceiling(per$i / 8)` interview days per district.</p><p>Listing and travel come on top. Test how long a listing takes in one village before fixing the schedule.</p></div>
 </div></div></section>
 <section class="band" style="background:#fff"><div class="in"><div class="two">
 <div><h2>Why villages, and why `r per$v`</h2>
@@ -71,11 +92,13 @@ ex <- q("SELECT v.name, v.subdistrict, d.name AS district, v.farmers_19_39 AS fa
 <p>`r Words(least)` villages per district would meet the limit of `r per$max`, but leave room for only `r words(least * per$max - per$i)` extra interviews when a village falls short.</p></div>
 <div class="scroll"><table><thead><tr><th scope="col" class="n">Villages per district</th><th scope="col" class="n">In total</th><th scope="col" class="n">Interviews per village</th><th scope="col" class="n">Spare room</th><th scope="col" class="n">Clustering penalty</th></tr></thead><tbody id="s-opt"></tbody></table><p class="note" style="margin-top:10px">Spare room is the number of extra interviews the villages could absorb under the limit of `r per$max`. The penalty is relative to `r per$max` per village (100%) and holds whatever the similarity within villages turns out to be.</p></div>
 </div></div></section>
+`r if (use_agency) paste0("<section class=\"band sea\"><div class=\"in\"><h2>What ", ag$own, " from the agency list means for the score</h2><p>The list has ", num(listed), " usable people. The villages in the other group have about ", num(young), " farmers aged 19&ndash;39. In a score for all young people in a district, the ", ag$i, " interviews from the list therefore count for very little, and the result rests mainly on the ", ls$i, " listing interviews. Expect margins of error about ", wider, "% wider than if all ", N$interviews, " came from listings.</p><p>Always use the weights. Without them, the results describe people the agency already knows. Young people who live in a village with agency names but are not on the list are not covered.</p></div></section>")`
 <section class="band"><div class="in"><div class="two">
 <div><h2>How a village's chance is set</h2>
-<p>Three published figures decide it: farmers aged 19–39 in the subdistrict (2023 census), village residents and subdistrict residents (Dukcapil 2026).</p>
-<p>Before drawing, villages are sorted by the subdistrict's share of smallholder households, then by farmland per resident. The draw takes evenly spaced steps through that order, so areas of small plots and areas of larger farms are both included. Villages with names on the agency list form their own group and get their fair share of the draws.</p>
-</div>
+`r if (use_agency) paste0("<p><strong>Villages with agency names:</strong> the chance grows with the number of usable names, counted up to ", per$max, ".</p>")`
+<p><strong>Villages with a fresh listing:</strong> three published figures decide it: farmers aged 19–39 in the subdistrict (2023 census), village residents and subdistrict residents (Dukcapil 2026).</p>
+<p>Before drawing, villages are sorted by the subdistrict's share of smallholder households, then by farmland per resident. The draw takes evenly spaced steps through that order, so areas of small plots and areas of larger farms are both included. </p>
+<p>Smallholder share describes land, not income. The questionnaire has to ask about each person's economic situation directly.</p></div>
 <div class="calc"><h3>Worked example: `r ex$name`, `r ex$subdistrict`, `r ex$district`</h3>
 <p>Size of the village<br><code>`r num(ex$farmers)` farmers × `r num(ex$pop)` ÷ `r num(ex$area_pop)` residents = `r num(ex$size, 1)`</code></p>
 <p>Chance of being drawn<br><code>`r ex$draws` draws × `r num(ex$size, 1)` ÷ `r num(ex$total, 1)` total size = `r pct(ex$p)`</code></p>
@@ -85,7 +108,8 @@ ex <- q("SELECT v.name, v.subdistrict, d.name AS district, v.farmers_19_39 AS fa
 <section class="band sea"><div class="in">
 <h2>Decisions still open</h2>
 <div class="scroll"><table><thead><tr><th scope="col">Decision</th><th scope="col">Why it matters</th><th scope="col">Working assumption</th></tr></thead><tbody>
-<tr><th scope="row">Which sample to use</th><td>The earlier list-based sample covers people the agency already knows. This design covers young people in the district.</td><td>This design</td></tr>
+<tr><th scope="row">Which sample to use</th><td>The tracking page uses a sample drawn only from the agency list. This design adds villages the agency does not know.</td><td>This design</td></tr>
+`r if (use_agency) paste0("<tr><th scope=\"row\">", ag$own, " of interviews from the agency list</th><td>Easier to arrange, but the score for all young people becomes much less precise.</td><td>", ag$own, "</td></tr>")`
 <tr><th scope="row">Equal numbers of women and men</th><td>Allows women and men to be compared, but makes the single district score less precise, because women are `r women_range` of census farmers aged 19–39.</td><td>Equal numbers</td></tr>
 <tr><th scope="row">`r N$villages - N$with_pop` villages with no population figure</th><td>They cannot be drawn. `r Words(most$n)` are in `r most$name`.</td><td>Left out and reported</td></tr>
 <tr><th scope="row">What counts as recent experience</th><td>A shorter period excludes more seasonal workers.</td><td>Last 24 months</td></tr>
