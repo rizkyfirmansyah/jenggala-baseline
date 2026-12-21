@@ -83,6 +83,49 @@ function start(D, G, T) {
     t.push(`<path d="M${x1 - km * g.km},${y1}H${x1}" stroke="var(--ink)" stroke-width="${2 * u}"/><text class="sc" x="${x1}" y="${y1 - 6 * u}" text-anchor="end" style="font-size:${13 * u}px;stroke-width:${3 * u};stroke:none">${km} km</text>`);
     return `<svg class="map" viewBox="${vb.map(q => +q.toFixed(1)).join(' ')}" role="img" aria-label="${esc(o.alt || 'Map')}">${t.join('')}</svg>`;
   };
+  /* ---------- maps that zoom (Leaflet) ---------- */
+  const lines = t => t.split(' ').map(r => { const o = []; let i = 0, a = [0, 0], k = 0;
+    while (i < r.length) { let v = 0, s = 0, b; do { b = r.charCodeAt(i++) - 63; v |= (b & 31) << s; s += 5; } while (b >= 32); a[k] += v & 1 ? ~(v >> 1) : v >> 1; if (k) o.push([a[0] / 1e5, a[1] / 1e5]); k ^= 1; }
+    return o; });
+  const css = v => getComputedStyle(document.querySelector('.jg')).getPropertyValue(v).trim();
+  const zoomMap = (el, street) => {
+    const m = L.map(el, {scrollWheelZoom: false, zoomSnap: .25, zoomDelta: .5, wheelPxPerZoomLevel: 110, minZoom: 7, maxZoom: 18});
+    m.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>').addAttribution('Boundaries: Kemendagri. Landslide index: inaRISK, BNPB');
+    m.on('click focus', () => m.scrollWheelZoom.enable()).on('blur', () => m.scrollWheelZoom.disable());
+    el.addEventListener('mouseleave', () => m.scrollWheelZoom.disable());
+    [['land', 250], ['road', 420], ['route', 430], ['edge', 440], ['name', 640]].forEach(([n, z]) => { m.createPane(n).style.zIndex = z; });
+    ['edge', 'name'].forEach(n => m.getPane(n).style.pointerEvents = 'none');
+    const plain = L.layerGroup(), tiles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom: 19, attribution: 'Street map: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'});
+    const ctl = L.control.layers({'Street map': tiles, 'Plain background': plain}, {}, {collapsed: true}).addTo(m), land = L.layerGroup();
+    L.control.scale({imperial: false, position: 'bottomright'}).addTo(m);
+    // if the street map cannot load, go on with the plain background and say so
+    let bad = 0, good = 0; tiles.on('tileload', () => good++).on('tileerror', () => { if (++bad > 3 && !good && m.hasLayer(tiles)) { m.removeLayer(tiles); m.addLayer(plain); let n = el.nextElementSibling; if (!n?.classList.contains('mapnote')) { n = document.createElement('p'); n.className = 'mapnote'; n.setAttribute('role', 'status'); el.after(n); } n.textContent = 'The street map could not load, so the map has a plain background.'; } });
+    m.on('baselayerchange layeradd layerremove', () => { const on = m.hasLayer(plain); if (on !== m.hasLayer(land)) on ? m.addLayer(land) : m.removeLayer(land); });
+    m.setView([-9.5, 124], 8);
+    let home = null;
+    const back = L.control({position: 'topleft'}); back.onAdd = () => { const d = L.DomUtil.create('div', 'leaflet-bar'); d.innerHTML = '<a href="#" role="button" class="full">Whole district</a>'; L.DomEvent.disableClickPropagation(d); d.firstChild.onclick = e => { e.preventDefault(); m.fitBounds(home, {padding: [12, 12]}); }; return d; }; back.addTo(m);
+    const over = {}, set = (name, layers, on = true) => { const g = over[name] ||= (() => { const x = L.layerGroup(); ctl.addOverlay(x, name); if (on) x.addTo(m); return x; })(); g.clearLayers(); layers.forEach(l => g.addLayer(l)); return g; };
+    /* names: as many as fit without touching, larger areas first, more after zooming in */
+    let names = [], taken = () => []; const holder = L.layerGroup();
+    const place = () => { holder.clearLayers(); if (!m.hasLayer(holder)) return; const used = taken().map(([q, r]) => { const c = m.latLngToContainerPoint(q); return [c.x - r, c.y - r, c.x + r, c.y + r]; }), view = m.getBounds().pad(.05);
+      names.forEach(n => { if (!view.contains(n.at)) return; const c = m.latLngToContainerPoint(n.at), w = n.t.length * (n.big ? 4.1 : 3.4) + 4, h = n.big ? 10 : 8;
+        for (const dy of n.shift ? [n.shift, -n.shift] : [0]) { const b = [c.x - w, c.y + dy - h, c.x + w, c.y + dy + h]; if (used.some(u => b[0] < u[2] && b[2] > u[0] && b[1] < u[3] && b[3] > u[1])) continue;
+          used.push(b); holder.addLayer(L.marker(n.at, {pane: 'name', interactive: false, keyboard: false, icon: L.divIcon({className: 'nm' + (n.big ? ' big' : ''), iconSize: [0, 0], html: `<span style="top:${dy}px">${esc(n.t)}</span>`})})); break; } }); };
+    m.on('zoomend moveend resize', place);
+    // a map that starts out hidden gets its view when it is first shown
+    let seen = el.clientWidth > 0; new ResizeObserver(() => { m.invalidateSize({pan: false}); if (!seen && el.clientWidth && home) { seen = true; m.fitBounds(home, {padding: [12, 12], animate: false}); } }).observe(el);
+    return {m, set, land, setNames: (list, busy, label) => { names = list; if (busy) taken = busy; if (!holder._in) { holder._in = 1; ctl.addOverlay(holder, label); holder.on('add', () => setTimeout(place)); holder.addTo(m); } place(); },
+      fit: b => { const first = !home; home = b; m.fitBounds(b, {padding: [12, 12], animate: false}); if (first) (street ? tiles : plain).addTo(m); }};
+  };
+  const B = {}; (D.boundaries || []).forEach(b => (B[b.l] ||= {})[b.i] = {d: b.d, get r() { const v = lines(b.p); Object.defineProperty(this, 'r', {value: v}); return v; }});
+  const edges = (level, d, o) => Object.entries(B[level]).filter(([, b]) => b.d === d).map(([i, b]) => [i, L.polygon(b.r, {interactive: false, fill: false, pane: 'edge', color: css('--ink'), ...o})]);
+  const middle = i => { const r = [...(B.village[i] || B.subdistrict[i]).r].sort((a, b) => L.polygon(b).getBounds().getNorthEast().distanceTo(L.polygon(b).getBounds().getSouthWest()) - L.polygon(a).getBounds().getNorthEast().distanceTo(L.polygon(a).getBounds().getSouthWest()))[0];
+    /* a point inside: the middle of the widest stretch at the area's half height */
+    let best = [0, r[0]]; const ys = r.map(p => p[0]), lo = Math.min(...ys), hi = Math.max(...ys);
+    for (const f of [.5, .4, .6, .3, .7]) { const y = lo + (hi - lo) * f, x = []; r.forEach((p, k) => { const n = r[(k + 1) % r.length]; if (p[0] > y !== n[0] > y) x.push(p[1] + (y - p[0]) / (n[0] - p[0]) * (n[1] - p[1])); }); x.sort((a, b) => a - b); for (let k = 0; k + 1 < x.length; k += 2) if ((x[k + 1] - x[k]) * (f === .5 ? 1.2 : 1) > best[0]) best = [(x[k + 1] - x[k]) * (f === .5 ? 1.2 : 1), [y, (x[k] + x[k + 1]) / 2]]; }
+    return best[1]; };
+  const mids = {}, mid = i => mids[i] ||= middle(i);
+  const nameList = (list, o = {}) => [...list].sort((a, b) => b.ha - a.ha).map(a => ({t: a.n, at: o.at?.(a) || mid(a.id), ...o.more?.(a)}));
   const sized = (el, f) => { let w = 0; const go = () => { const c = Math.round(el.clientWidth / 40) * 40; if (c && c !== w) { w = c; el.innerHTML = f(el.clientWidth); } }; go(); new ResizeObserver(go).observe(el); return () => { w = 0; go(); }; };
   const gone = i => `<b>${esc(V.get(i).n)}</b>, ${esc(K.get(V.get(i).k).n)}<br>Left out of the survey`;
   const each = f => D.districts.map(f).join('');
@@ -123,8 +166,18 @@ function start(D, G, T) {
         (a.note ? `<p class="note" style="margin-top:10px">${esc(a.note)}</p>` : '') + (a.nopop && st.l === 'k' ? `<p class="note" style="margin-top:10px">* ${a.nopop} village${a.nopop > 1 ? 's have' : ' has'} no population record, so this total is too low.</p>` : '') +
         (st.l === 'v' ? '<p class="note" style="margin-top:10px">The census publishes nothing below subdistrict. Switch to subdistricts for farming figures.</p>' : '');
     };
-    const redraw = sized($('x-map'), w => { const m = mm(), b = breaks(m), fr = DI.get(st.d).frame;
-      return map(fr, {ks: [st.d], zoom: 1, level: st.l, px: w, on: st.on, alt: m[1] + ' in ' + DI.get(st.d).n, fill: i => { const c = cls(m[2](area(i)), b); return c < 0 ? 'var(--none)' : COLS[c]; }}); });
+    let Z = null, poly = {}, drawn = '';
+    const redraw = () => { const m = mm(), b = breaks(m), lev = st.l === 'k' ? 'subdistrict' : 'village', key = st.d + st.l;
+      Z ||= zoomMap($('x-map'), false);
+      if (drawn !== key) { poly = {};
+        edges(lev, st.d, {interactive: true, fill: true, pane: 'overlayPane', weight: st.l === 'k' ? 1 : .7, color: '#51656a'}).forEach(([i, p]) => { poly[i] = p.on('click', () => pick(i, 1)).bindTooltip(() => { const a = area(i), m = mm(); return `<b>${esc(a.n)}</b><br>${m[1]}: ${a.c === null && m[4] ? 'counted elsewhere' : m[3](m[2](a))}`; }, {sticky: true}); });
+        Z.set('Areas, coloured by the measure', Object.values(poly));
+        if (st.l === 'v') Z.set('Subdistrict boundaries', edges('subdistrict', st.d, {weight: 1.6}).map(e => e[1])); else Z.set('Subdistrict boundaries', []);
+        const edge = edges('district', st.d, {weight: 2.2}).map(e => e[1]); Z.set('District boundary', edge);
+        Z.setNames(nameList(all().filter(a => a.d === st.d), {more: () => ({big: st.l === 'k'})}), () => [], 'Names');
+        if (!drawn.startsWith(st.d)) Z.fit(edge[0].getBounds());
+        drawn = key; }
+      Object.entries(poly).forEach(([i, p]) => { const c = cls(m[2](area(i)), b), on = i === st.on; p.setStyle({fillColor: c < 0 ? css('--none') : css('--c' + (c + 1)), fillOpacity: .8, color: on ? css('--route') : '#51656a', weight: on ? 3.5 : st.l === 'k' ? 1 : .7}); if (on) p.bringToFront(); }); };
     /* table: 15 rows a page. Each column: key, heading, sort value, cell, number? */
     const PER = 15, road = a => T?.ready ? T.v[a.id] : null, hm = x => { x = Math.round(x); return x < 60 ? x + ' min' : Math.floor(x / 60) + ' h ' + x % 60 + ' min'; };
     const cols = () => { const m = mm(), v = st.l === 'v';
@@ -160,12 +213,10 @@ function start(D, G, T) {
     $('x-l').onchange = e => { st.l = e.target.value; st.on = null; st.s = 'n'; st.up = true; st.p = 0; opts(); show(); };
     $('x-m').onchange = e => { st.m = e.target.value; st.s = 'm'; st.up = false; st.p = 0; show(); };
     $('x-q').oninput = e => { st.q = e.target.value; st.p = 0; table(); };
-    const pick = (i, find) => { if (!i) return; st.on = i; const a = area(i); if (a.d !== st.d) { st.d = a.d; $('x-d').value = a.d; } redraw(); table(find); $('x-prof').innerHTML = profile(a); };
-    $('x-map').addEventListener('click', e => pick(e.target.closest('[data-i]')?.dataset.i, 1));
+    const pick = (i, find) => { if (!i) return; st.on = i; const a = area(i); if (a.d !== st.d) { st.d = a.d; $('x-d').value = a.d; } redraw(); table(find); $('x-prof').innerHTML = profile(a); if (!find && poly[i] && !Z.m.getBounds().contains(poly[i].getBounds())) Z.m.panInsideBounds(poly[i].getBounds()); };
     $('x-table').addEventListener('click', e => { const s = e.target.closest('[data-s]')?.dataset.s, a = e.target.closest('[data-a]')?.dataset.a;
       if (s) { st.up = st.s === s ? !st.up : ['n', 'd', 'tw', 't', 'km'].includes(s) || (s === 'k' && st.l === 'v'); st.s = s; st.p = 0; table(); $('x-table').querySelector(`[data-s="${s}"]`)?.focus(); }
       if (a) { pick(a); $('x-table').querySelector(`[data-a="${a}"]`)?.focus({preventScroll: true}); if (innerWidth < 860) $('x-prof').scrollIntoView({block: 'center'}); } });
-    hover($('x-map'), i => { const a = area(i), m = mm(); return a && `<b>${esc(a.n)}</b><br>${m[1]}: ${a.c === null && m[4] ? 'counted elsewhere' : m[3](m[2](a))}`; });
     opts(); show();
   }
 
@@ -179,8 +230,22 @@ function start(D, G, T) {
     const med = a => { a = [...a].sort((x, y) => x - y); const n = a.length; return n % 2 ? a[(n - 1) / 2] : (a[n / 2 - 1] + a[n / 2]) / 2; };
     $('a-d').innerHTML = each(q => `<option value="${q.id}"${q.id === d ? ' selected' : ''}>${esc(q.n)}</option>`);
     const list = () => D.sample.filter(s => V.get(s.id).d === d).sort((a, b) => a.o - b.o);
-    const redraw = sized($('a-map'), w => { const fr = DI.get(d).frame;
-      return map(fr, {ks: [d], zoom: 1, roads: 1, dots: 1, px: w, towns: D.towns.filter(t => t.f === fr && t.d === d), alt: 'Roads by landslide risk, towns and selected villages in ' + DI.get(d).n}); });
+    let Z = null; const RISK = {Low: ['--ls1', 'Low landslide risk'], Medium: ['--ls2', 'Medium landslide risk'], High: ['--ls3', 'High landslide risk']}, canvas = {};
+    const redraw = () => { if (!Z) { Z = zoomMap($('a-map'), true); ['road', 'route'].forEach(p => canvas[p] = L.canvas({pane: p, padding: .3})); }
+      const S = list(), T0 = D.towns.filter(t => t.d === d), edge = edges('district', d, {weight: 2.4}).map(e => e[1]);
+      Z.land.clearLayers(); edges('district', d, {fill: true, stroke: false, pane: 'land', fillColor: css('--land'), fillOpacity: 1}).forEach(e => Z.land.addLayer(e[1]));
+      const R = (D.routes || []).filter(r => V.get(r.i).d === d); $('a-rkey').hidden = !(D.routes || []).length;
+      if ((D.routes || []).length) Z.set('Fastest routes to selected villages', R.map(r => L.polyline(lines(r.p), {renderer: canvas.route, interactive: false, color: css('--rt'), weight: 5, opacity: .55})));
+      Object.entries(RISK).forEach(([r, [c, t]]) => Z.set(t, (D.roads || []).filter(q => q.d === d && q.r === r).map(q => L.polyline(lines(q.p), {renderer: canvas.road, interactive: false, color: css(c), weight: 2.6}))));
+      Z.set('Village boundaries', edges('village', d, {weight: .8, color: '#3c5158'}).map(e => e[1]));
+      Z.set('Subdistrict boundaries', edges('subdistrict', d, {weight: 1.4, color: '#3c5158'}).map(e => e[1])); Z.set('District boundary', edge);
+      Z.set('Towns', T0.map(t => L.marker([t.lat, t.lon], {icon: L.divIcon({className: 'tw', iconSize: [14, 14]}), title: t.n, alt: t.n + ', town', keyboard: false, zIndexOffset: -500})));
+      Z.set('Selected villages', S.map(s => { const v = V.get(s.id), r = ls(s.id), q = T?.v[s.id], P = mid(s.id);
+        return L.marker(P, {icon: L.divIcon({className: 'no', iconSize: [26, 26], html: s.o}), alt: v.n, title: v.n}).bindPopup(`<h3>${esc(v.n)}</h3><p>${esc(K.get(v.k).n)}. ${s.t} interviews.</p><p>${num(r.km, 1)} km from ${esc(r.town)} in a straight line.</p>` + (q?.t != null ? `<p><b>${mins(q.t)}</b> by road from ${esc(q.town)}, ${num(q.km, 1)} km.</p>` : '') + `<p>${r.t ? num(r.t, 1) + ' km of rated road in the village, ' + pct(r.hi / r.t) + ' high risk.' : 'No rated road in the village.'}</p>`); }));
+      const pickd = new Set(S.map(s => s.id));
+      Z.setNames([...T0.map(t => ({t: t.n, at: [t.lat, t.lon], big: 1, shift: 20})), ...S.map(s => ({t: V.get(s.id).n, at: mid(s.id), big: 1, shift: 26})), ...nameList(D.villages.filter(v => v.d === d && !pickd.has(v.id)))],
+        () => [...S.map(s => [mid(s.id), 13]), ...T0.map(t => [[t.lat, t.lon], 7])], 'Town and village names');
+      Z.fit(edge[0].getBounds()); };
     const show = () => { redraw(); const L = list().map(s => ({s, v: V.get(s.id), r: ls(s.id), q: T?.ready ? T.v[s.id] : null})), on = T?.ready;
       const far = L.reduce((a, b) => b.r.km > a.r.km ? b : a), none = L.filter(x => !x.r.t).length;
       $('a-sum').innerHTML = `Half of the ${L.length} selected villages are within <strong>${num(med(L.map(x => x.r.km)), 1)} km</strong> of the nearest town in a straight line. The farthest is ${esc(far.v.n)}, ${num(far.r.km, 1)} km from ${esc(far.r.town)}.`;
@@ -192,7 +257,6 @@ function start(D, G, T) {
       $('a-table').innerHTML = `<thead><tr>${h('No.', 1)}${h('Village')}${h('Subdistrict')}${h('Nearest town')}${h('Straight line (km)', 1)}${on ? h('Travel time', 1) + h('By road from') + h('Road distance (km)', 1) + h('High risk on the way (km)', 1) + h('Unrated on the way (km)', 1) + h('Road to village centre (km)', 1) : ''}${h('Rated roads in village (km)', 1)}${h('Low, medium, high')}${h('High risk', 1)}</tr></thead><tbody>` +
         L.map(({s, v, r, q}) => `<tr><td class="n">${s.o}</td><th scope="row">${esc(v.n)}</th><td>${esc(K.get(v.k).n)}</td><td>${esc(r.town)}</td><td class="n">${num(r.km, 1)}</td>${on ? (q?.t != null ? `<td class="n"><b>${mins(q.t)}</b></td><td>${esc(q.town)}</td><td class="n">${num(q.km, 1)}</td><td class="n">${num(q.hi, 1)}</td><td class="n">${num(q.un, 1)}</td><td class="n">${num(q.off / 1000, 1)}</td>` : '<td colspan="6">No road link to a town found</td>') : ''}<td class="n">${r.t ? num(r.t, 1) : '0'}</td><td style="min-width:130px">${bar(r)}</td><td class="n">${r.t ? pct(r.hi / r.t) : '–'}</td></tr>`).join('') + '</tbody>'; };
     $('a-d').onchange = e => { d = e.target.value; show(); };
-    hover($('a-map'), i => { if (V.get(i).x) return gone(i); const v = V.get(i), r = ls(i), q = T?.ready && T.v[i]; return `<b>${esc(v.n)}</b>, ${esc(K.get(v.k).n)}<br>${num(r.km, 1)} km from ${esc(r.town)} in a straight line${q?.t != null ? '<br>' + mins(q.t) + ' by road from ' + esc(q.town) : ''}`; });
     show();
   }
 
@@ -230,8 +294,8 @@ if (el) {
   D.districts.forEach(d => d.top = (D.products || []).filter(p => p.d === d.id).map(p => [p.n, p.v]));
   ['villages', 'sample', 'left_out', 'towns'].forEach(k => D[k] ||= []);
   D.settings ||= {};
-  D.frames.forEach(f => G[f.f] = {...f, v: {}, k: {}, d: {}, c: {}, dc: {}});
-  D.shapes.forEach(s => { const g = G[s.f]; g[by[s.l]][s.i] = s.p; if (s.l === 'village') g.c[s.i] = [s.x, s.y]; if (s.l === 'district') g.dc[s.i] = [s.x, s.y]; });
+  (D.frames || []).forEach(f => G[f.f] = {...f, v: {}, k: {}, d: {}, c: {}, dc: {}});
+  (D.shapes || []).forEach(s => { const g = G[s.f]; g[by[s.l]][s.i] = s.p; if (s.l === 'village') g.c[s.i] = [s.x, s.y]; if (s.l === 'district') g.dc[s.i] = [s.x, s.y]; });
   const timed = D.villages.some(v => v.t != null);
   const T = timed ? {ready: true, date: D.settings.travel_date, speed_factor: +(D.settings.travel_speed_factor ?? 1), v: Object.fromEntries(D.villages.map(v => [v.id, v]))} : null;
   document.querySelectorAll('.jg .wait').forEach(e => e.remove());

@@ -24,7 +24,7 @@ split_note <- paste0("The 2023 census still counts ", paste(split_off$name, "und
 <p class="lead">Choose a district and a measure. Select an area on the map or in the table to see its profile.</p>
 <div class="ctl"><label for="x-d">District<select id="x-d"></select></label><label for="x-l">Show<select id="x-l"><option value="k">Subdistricts</option><option value="v">Villages</option></select></label><label for="x-m">Measure<select id="x-m"></select></label></div>
 <p class="wait note">Loading the figures…</p>
-<div class="exp"><div><div id="x-map"></div><ul class="key" id="x-key"></ul><p class="note" style="margin-top:8px">Colours use the same classes in every district: five equal-sized groups across all areas at this level.</p></div><div class="panel" id="x-prof" aria-live="polite"></div></div>
+<div class="exp"><div><div class="zoom" id="x-map"></div><ul class="key" id="x-key"></ul><p class="note" style="margin-top:8px">Zoom with + and −, or click the map and scroll. The layers button switches the street map, boundaries and names on and off; more names appear as you zoom in. Colours use the same classes in every district: five equal-sized groups across all areas at this level.</p></div><div class="panel" id="x-prof" aria-live="polite"></div></div>
 </div></section>
 <section class="band" style="background:#fff"><div class="in">
 <h2 id="x-h">All areas in this district</h2>
@@ -38,12 +38,13 @@ split_note <- paste0("The 2023 census still counts ", paste(split_off$name, "und
 <p class="lead">How far each selected village is from the nearest town, and which roads run through land with a landslide rating.</p>
 <div class="ctl"><label for="a-d">District<select id="a-d"></select></label></div>
 <p id="a-sum"></p>
-<div class="exp"><div><div id="a-map"></div>
-<ul class="key"><li><i style="background:var(--ls1)"></i>Low landslide risk</li><li><i style="background:var(--ls2)"></i>Medium</li><li><i style="background:var(--ls3)"></i>High</li><li><i class="dot" style="background:var(--route)"></i>Selected village</li><li><i style="background:var(--ink)"></i>Town</li></ul></div>
+<div class="exp"><div><div class="zoom" id="a-map"></div>
+<ul class="key"><li><i style="background:var(--ls1)"></i>Low landslide risk</li><li><i style="background:var(--ls2)"></i>Medium</li><li><i style="background:var(--ls3)"></i>High</li><li><i class="dot" style="background:var(--route)"></i>Selected village</li><li><i style="background:var(--ink)"></i>Town</li><li id="a-rkey" hidden><i class="ln" style="background:var(--rt)"></i>Fastest route from the nearest town</li></ul></div>
 <div class="panel"><h3>Reading the map</h3>
+<p>Zoom with + and −, or click the map and scroll. Click a village for its distance and roads. The layers button switches roads, boundaries, names and the street map on and off.</p>
 <p id="a-rated"></p>
 <p><strong>No colour does not mean safe.</strong> The layer holds only road pieces that have a landslide rating, so gaps are roads without one.</p>
-<p>Road lines are drawn wider than the roads so that they can be seen. Before each trip, check road conditions with the village office.</p>
+<p>The street map shows every road in OpenStreetMap, rated or not. Before each trip, check road conditions with the village office.</p>
 <p class="note" id="a-town"></p></div></div>
 <p id="a-time" style="margin-top:24px"></p>
 <div class="scroll" tabindex="0" role="region" aria-label="Access to the selected villages"><table id="a-table"></table></div>
@@ -55,9 +56,12 @@ split_note <- paste0("The 2023 census still counts ", paste(split_off$name, "und
 ```{r}
 #| results: asis
 page_data(districts = get_districts(), subdistricts = get_subdistricts(), villages = get_villages(), sample = get_sample(),
-          towns = get_towns(), frames = get_frames(), shapes = get_shapes(), settings = get_settings())
+          towns = get_towns(), settings = get_settings(),
+          boundaries = get_boundaries(), roads = get_roads(), routes = get_routes())
 ```
 
 ```{=html}
+<link rel="stylesheet" href="assets/leaflet/leaflet.css">
+<script src="assets/leaflet/leaflet.js"></script>
 <script src="assets/jenggala.js"></script>
 ```

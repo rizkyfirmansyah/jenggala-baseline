@@ -42,7 +42,7 @@ get_villages <- function() q(paste("SELECT v.village_id id, v.district_id d, sub
   FROM v_village v JOIN village_access a USING(village_id) LEFT JOIN travel_time t USING(village_id)
   JOIN district d ON d.district_id = v.district_id ORDER BY d.sort_order, v.village_id"))
 
-get_sample <- function() q("SELECT s.village_id id, no o, interviews t, women w, men m, selection_chance p, on_agency_list a, backup_village_id b
+get_sample <- function() q("SELECT s.village_id id, no o, interviews t, women w, men m, selection_chance p, on_agency_list a, backup_village_id b, longitude lon, latitude lat
   FROM sample s JOIN village USING(village_id) JOIN district d USING(district_id) ORDER BY d.sort_order, no")
 
 get_left_out <- function() q("SELECT l.district_id d, l.subdistrict k, l.village v, reason why, COUNT(*) nv, COUNT(v.population) nd,
@@ -50,9 +50,13 @@ get_left_out <- function() q("SELECT l.district_id d, l.subdistrict k, l.village
   FROM left_out l JOIN v_village v USING(village_id) JOIN v_district d ON d.district_id = l.district_id GROUP BY line ORDER BY line")
 
 get_products <- function() q("SELECT district_id d, name n, farms v FROM product WHERE rank <= 5 ORDER BY district_id, rank")
-get_towns <- function() q("SELECT name n, district_id d, map_frame f, x, y FROM town")
+get_towns <- function() q("SELECT name n, district_id d, map_frame f, x, y, longitude lon, latitude lat FROM town")
 get_frames <- function() q("SELECT map_frame f, width w, height h, units_per_km km FROM map_frame")
 get_shapes <- function(levels = c("village", "subdistrict", "district"))
   q(sprintf("SELECT map_frame f, level l, area_id i, path p, label_x x, label_y y FROM map_shape WHERE level IN (%s)",
             paste0("'", levels, "'", collapse = ",")))
+# lines for the maps that zoom (encoded polylines, decoded in assets/jenggala.js)
+get_boundaries <- function() q("SELECT level l, area_id i, district_id d, line p FROM boundary")
+get_roads <- function() q("SELECT district_id d, risk r, group_concat(line, ' ') p FROM road GROUP BY 1, 2")
+get_routes <- function() q("SELECT r.village_id i, r.town n, r.line p FROM travel_route r JOIN sample USING(village_id)")
 get_settings <- function() { s <- q("SELECT name, value FROM setting"); as.list(setNames(s$value, s$name)) }

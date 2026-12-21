@@ -30,7 +30,6 @@ scripts/
 quantitative-study-517509-247bf76490f1.json
 
 # Files required by the Quarto post-render hook.
-!scripts/
 scripts/*
 !scripts/copy_data_story_docs.R
 !supporting_docs/
@@ -42,3 +41,5 @@ supporting_docs/*
 # Allow specific files
 !data/processed/jenggala_calon_penerima_geocoded.csv
 !data/processed/jenggala_calon_penerima.xlsx
+!scripts/draw_sample.py
+!scripts/load_travel_time.py
