@@ -1,0 +1,53 @@
+---
+title: "Sources and checks"
+format:
+  html:
+    page-layout: custom
+    toc: false
+    css: assets/jenggala.css
+    html-table-processing: none
+---
+
+```{r}
+#| include: false
+# Every figure on this page is queried from data/jenggala.sqlite
+source("R/site_data.R")
+N <- q("SELECT COUNT(*) AS villages, SUM(population IS NULL) AS no_pop, (SELECT COUNT(*) FROM town) AS towns, (SELECT COUNT(*) FROM census) AS areas FROM village")
+tak <- q("SELECT subdistricts, census_areas, paddy_ha, paddy_declared_ha FROM v_district WHERE district_id = 'takalar'")
+fix <- q("SELECT in_source, published FROM census_correction WHERE census_area = 'nangaroro'")
+isl <- q("SELECT farmers_19_39, crop_livestock_households FROM census WHERE census_area = 'kepulauantanakeke'")
+```
+
+```{=html}
+<div class="jg">
+<section class="band"><div class="in">
+<h1>Where the figures come from</h1>
+<div class="scroll"><table><thead><tr><th scope="col">Source</th><th scope="col">Year</th><th scope="col">Lowest level</th><th scope="col">Used for</th><th scope="col">Keep in mind</th></tr></thead><tbody>
+<tr><th scope="row">BPS Agricultural Census, first results</th><td>2023</td><td>Subdistrict</td><td>Farm households, farmers aged 19–39, smallholders, products</td><td>Counts mainly the person who runs the farm. Published tables contain no village figures.</td></tr>
+<tr><th scope="row">Dukcapil population records</th><td>2026</td><td>Village</td><td>Residents and households</td><td>`r N$no_pop` of `r num(N$villages)` villages have no record. The age bands in the file have no official definition, so they are not used.</td></tr>
+<tr><th scope="row">Paddy fields (Lahan Baku Sawah)</th><td>2024</td><td>Mapped fields</td><td>Paddy area</td><td>Shows where fields are, not whether they were planted or harvested.</td></tr>
+<tr><th scope="row">Dryland farming, Ministry of Forestry land cover (KLHK)</th><td>2023</td><td>Mapped areas</td><td>Dryland and mixed dryland farming</td><td>Broad land-cover mapping, less detailed than the paddy layer. Mixed areas include trees and shrubs.</td></tr>
+<tr><th scope="row">Village boundaries</th><td>Codes matched to Kemendagri 2025</td><td>Village</td><td>Maps and areas</td><td>Simplified for display. Areas were measured on the full outlines.</td></tr>
+<tr><th scope="row">Landslide index, inaRISK (BNPB)</th><td>Not stated</td><td>Road pieces of up to 100 m</td><td>Landslide risk along roads</td><td>Only rated pieces are in the layer. Takalar has almost none. A gap is not a sign of safety.</td></tr>
+<tr><th scope="row">Roads and towns, OpenStreetMap</th><td>Not stated</td><td>Road</td><td>Road map, distance to town</td><td>`r Words(N$towns)` towns. Kota Kupang and Makassar are not included.</td></tr>
+<tr><th scope="row">Agency list of candidates</th><td>Not stated</td><td>Person</td><td>Marking villages where some names are known</td><td>No personal details are used on the pages built from these figures.</td></tr>
+</tbody></table></div></div></section>
+<section class="band" style="background:#fff"><div class="in"><div class="two">
+<div><h2>Terms</h2>
+<p><strong>Farmland</strong> is land mapped as paddy, dryland farming or mixed dryland farming. Land in more than one layer is counted once.</p>
+<p><strong>Smallholder (gurem)</strong> means a land-using farm household with less than half a hectare of agricultural land.</p>
+<p><strong>Farmers aged 19–39</strong> adds census farmers in that age range who use digital or modern technology and those who do not. The published “millennial farmers” total is not used, because it also counts technology users over 39.</p>
+<p><strong>Nearest town</strong> is the closest of the `r words(N$towns)` towns in the project layer, in a straight line.</p></div>
+<div><h2>Checks made</h2>
+<p><strong>Subdistricts match.</strong> All `r N$areas` census subdistricts were matched to the map after spelling differences were resolved (for example Kie and Ki'e, Polombangkeng and Polongbangkeng). Takalar has `r tak$subdistricts` on the map and `r tak$census_areas` in the census, because two were split off later.</p>
+<p><strong>Totals agree.</strong> For the farm-household and activity tables used here, subdistrict figures add up to the published district totals.</p>
+<p><strong>One census cell was corrected.</strong> Farm managers aged 15–24 in Nangaroro, Nagekeo: `r fix$published` in the BPS publication, `r fix$in_source` in the census database.</p>
+<p><strong>Paddy area agrees with its source.</strong> The measured total for Takalar is `r num(tak$paddy_ha)` ha; the layer's own figures give `r num(tak$paddy_declared_ha)` ha.</p></div>
+</div></div></section>
+<section class="band sea"><div class="in">
+<h2>What these figures cannot tell you</h2>
+<ul style="max-width:72ch"><li>Income, wealth or poverty. Smallholder share is about land only.</li><li>Change over time. Most figures are for a single year.</li><li>Farming in a particular village, beyond its mapped farmland.</li><li>The number of young people aged 18–30 with farm experience. That is what the village listing will establish.</li></ul>
+<p class="note">The random numbers were drawn once, with seed 20261225. The same numbers are used again whenever the list of areas left out changes.</p>
+</div></section>
+</div>
+```

@@ -1,3 +1,0 @@
-title,publisher,url,reference_year,notes
-"Sensus Pertanian 2023 (ST2023), Hasil Pencacahan Lengkap Tahap I",Badan Pusat Statistik (BPS),https://sensus.bps.go.id/publikasi/index/st2023,2023,"Compiled from the per-district workbooks under 'kab <district>/'. Tables are at kecamatan level or district level, never village level. Per-file SHA-256 is in src_file."
-"Dukcapil village population and age-band fields, 2026","Direktorat Jenderal Kependudukan dan Pencatatan Sipil, Kementerian Dalam Negeri",https://gis.dukcapil.kemendagri.go.id/peta/,2026,"Copied from table village_data of thematic.sqlite (columns jumlah_penduduk, jumlah_kk, kepadatan_penduduk, u15, u20, u25, u30). Village key is KDEPUM. These are the only genuinely village-level numbers in thematic.sqlite."

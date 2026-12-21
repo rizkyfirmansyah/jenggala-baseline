@@ -1,2 +1,0 @@
-district_key,check_type,detail
-ttu,header,No header row: columns are col_1..col_n. Add labels with --overrides.

@@ -5,8 +5,14 @@ project:
     - index.qmd
     - analysis.qmd
     - descriptive.qmd
+    - sources.qmd
     - kobo-tracking.qmd
-  post-render: Rscript scripts/copy_data_story_docs.R
+  resources:
+    - assets/**
+    - data/web/metric_dictionary.csv
+  pre-render:
+    - scripts/draw_sample.py
+    - scripts/load_travel_time.py
   preview:
     port: 4321
     browser: true
@@ -16,13 +22,15 @@ website:
   navbar:
     left:
       - href: index.qmd
-        text: "Data Story"
-      - href: analysis.qmd
-        text: "Sampling Decisions"
+        text: "The five districts"
       - href: descriptive.qmd
-        text: "Descriptive Analysis"
-      - href: kobo-tracking.qmd
-        text: "Enumerator Assignments & Tracking"
+        text: "Area explorer"
+      - href: analysis.qmd
+        text: "How the sample is drawn"
+      - href: sources.qmd
+        text: "Sources and checks"
+      # - href: kobo-tracking.qmd
+      #   text: "Field tracking"
 
 format:
   html:

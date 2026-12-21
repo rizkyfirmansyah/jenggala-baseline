@@ -1,75 +1,105 @@
 ---
-title: "Quantitative design and spatial analysis"
-subtitle: "Candidate frame, proposed sampling design, and respondent tables"
+title: "How the sample is drawn"
 format:
   html:
-    toc: true
-    code-fold: true
-    embed-resources: false
-execute:
-  echo: false
-  warning: false
+    page-layout: custom
+    toc: false
+    css: assets/jenggala.css
+    html-table-processing: none
 ---
 
-## Candidate recipient frame
-
-The consolidated workbook contains a candidate-recipient table assembled from district files. The table below shows the fields needed to describe the frame while excluding names, telephone numbers, personal addresses, free-text team notes, and row-level source identifiers. Search and sort are available; each page shows 10 records.
-
 ```{r}
-library(dplyr)
-library(DT)
-
-candidate_path <- "data/processed/candidate_frame_sanitized.csv"
-candidate_raw <- read.csv(candidate_path, check.names = FALSE, stringsAsFactors = FALSE)
-candidate_fields <- c(
-  "Kabupaten", "Provinsi", "Nama Kelompok (standar)",
-  "Desa (dari profil kelompok)", "Kecamatan (dari profil kelompok)",
-  "Jenis Kelamin", "Usia", "Kelompok Usia (target 18–29)",
-  "Dihitung?", "Flag Kualitas Data"
-)
-candidate_table <- candidate_raw |>
-  select(any_of(candidate_fields))
-
-datatable(
-  candidate_table,
-  rownames = FALSE,
-  filter = "top",
-  options = list(pageLength = 10, lengthMenu = c(10, 25, 50), scrollX = TRUE)
-) |>
-  formatStyle(columns = names(candidate_table), `white-space` = "nowrap")
+#| include: false
+# Every figure on this page is queried from data/jenggala.sqlite
+source("R/site_data.R")
+N <- q("SELECT (SELECT COUNT(*) FROM district) AS districts, (SELECT COUNT(*) FROM village) AS villages, (SELECT COUNT(population) FROM village) AS with_pop,
+  (SELECT COUNT(*) FROM v_village WHERE population IS NOT NULL AND NOT is_left_out) AS can,
+  COUNT(*) AS drawn, SUM(interviews) AS interviews, SUM(women) AS women, SUM(men) AS men, MIN(interviews) AS low, MAX(interviews) AS high FROM sample")
+s <- lapply(get_settings()[c("villages_per_district", "interviews_per_district", "most_per_village")], as.numeric)
+per <- list(v = s[[1]], i = s[[2]], max = s[[3]])
+least <- ceiling(per$i / per$max)
+w <- q("SELECT 1.0 * women_19_39 / farmers_19_39 AS share FROM v_district")$share
+women_range <- paste0(num(100 * min(w)), "&ndash;", pct(max(w)))
+most <- q("SELECT d.name, COUNT(*) AS n FROM village v JOIN district d USING(district_id) WHERE population IS NULL GROUP BY 1 ORDER BY n DESC LIMIT 1")
+# worked example: the first drawn village without agency names
+ex <- q("SELECT v.name, v.subdistrict, d.name AS district, v.farmers_19_39 AS farmers, v.population AS pop, v.area_population AS area_pop, s.size,
+  s.group_draws AS draws, s.group_size AS total, s.selection_chance AS p, s.women
+  FROM sample s JOIN v_village v USING(village_id) JOIN district d ON d.district_id = v.district_id
+  WHERE NOT v.on_agency_list AND s.selection_chance < 1 ORDER BY d.sort_order, s.no LIMIT 1")
 ```
 
-The workbook has `r nrow(candidate_raw)` candidate rows in this sheet. These are candidate records, not a verified eligible population; the quality flags and missing frame fields should be reviewed before drawing a probability sample.
-
-## Proposed stratified random sample of 530
-
-The intended design is a stratified random sample with a target of 530 respondents. Kabupaten can serve as the primary stratum, with proportional allocation from the eligible frame (\(n_h = 530 \times N_h/N\)); within each stratum, respondents would be selected at random. Any additional balancing by sex or age should be specified before selection, and the selection process should retain a random seed and inclusion probabilities for reproducibility.
-
-```{r}
-sample_path <- "data/processed/sample_main_sanitized.csv"
-sample_raw <- read.csv(sample_path, check.names = FALSE, stringsAsFactors = FALSE)
-sample_fields <- c(
-  "Kabupaten", "Provinsi", "Nama Kelompok (standar)",
-  "Desa (dari profil kelompok)", "Kecamatan (dari profil kelompok)",
-  "Sex", "Age", "Age_cohort", "is_disability", "priority_disability"
-)
-sample_table <- sample_raw |>
-  select(any_of(sample_fields))
-
-datatable(
-  sample_table,
-  rownames = FALSE,
-  filter = "top",
-  options = list(pageLength = 10, lengthMenu = c(10, 25, 50), scrollX = TRUE)
-) |>
-  formatStyle(columns = names(sample_table), `white-space` = "nowrap")
+```{=html}
+<div class="jg">
+<section class="band"><div class="in">
+<div class="flag"><p><strong>Proposed design, not yet approved.</strong> The tracking page still uses the earlier sample, which was drawn from the agency list. Agree on one design before assigning enumerators.</p></div>
+<h1>From `r num(N$villages)` villages to `r N$interviews` interviews</h1>
+<p class="lead">Villages are drawn at random, with larger farming areas more likely to be picked. In each drawn village, the team lists the eligible young people and draws from that list.</p>
+<ol class="chain">
+<li><b>`r N$districts`</b><span>districts</span><small>Each gets `r per$i` interviews, so each can have its own score.</small></li>
+<li><b>`r num(N$villages)`</b><span>villages</span><small>`r num(N$with_pop)` have a population figure. `r if (N$with_pop > N$can) paste0(num(N$with_pop - N$can), " of those are left out, so ", num(N$can), " can be drawn.") else "These can be drawn."`</small></li>
+<li><b>`r N$drawn`</b><span>villages drawn</span><small>`r per$v` in each district.</small></li>
+<li><b>`r N$low`–`r N$high`</b><span>interviews per village</span><small>Never more than `r per$max`.</small></li>
+<li><b>`r N$interviews`</b><span>completed interviews</span><small>`r N$women` women and `r N$men` men.</small></li>
+</ol></div></section>
+<section class="band sea"><div class="in">
+<h2>Where the team goes</h2>
+<div class="ctl"><label for="s-d">District<select id="s-d"></select></label></div>
+<p class="wait note">Loading the map…</p>
+<div id="s-map" style="max-width:860px"></div>
+<ul class="key"><li><i class="dot" style="background:var(--route)"></i>Village to visit, numbered as in the table</li><li><i style="background:var(--paddy)"></i>Paddy fields</li><li><i style="background:var(--dry)"></i>Dryland farming</li><li><i style="background:var(--mixed)"></i>Mixed dryland farming</li><li id="s-outkey" hidden><i style="background:var(--out)"></i>Left out of the survey</li></ul>
+</div></section>
+<section class="band" id="s-left" hidden><div class="in">
+<h2>Areas left out</h2>
+<p>These areas are not visited, so nobody there can be selected. The scores for their districts describe the rest of the district only.</p>
+<div class="scroll"><table id="s-leftt"></table></div>
+<p class="note" style="margin-top:10px">Farmers are census figures, shared out by village population when only part of a subdistrict is left out. Leaving out an area changes the draw in its own district only.</p>
+</div></section>
+<section class="band" style="background:#fff"><div class="in">
+<h2>Village list</h2>
+<div class="ctl"><button class="btn" id="s-copy" type="button">Copy this list</button><span id="s-copied" role="status" class="note"></span></div>
+<div class="scroll"><table id="s-table"></table></div>
+<p class="note" style="margin-top:10px">† Some eligible young people here are on the agency list. Use those names to start the village listing, not to replace it. Use a backup village only if the first cannot be reached or has nobody eligible, and record the reason.</p>
+</div></section>
+<section class="band"><div class="in"><div class="two">
+<div><h2>What to do in each village</h2>
+<ol class="do"><li>List every resident aged 18–30 with the village office and community leaders.</li><li>Screen each person. They need crop or livestock experience, on the farm or in related work such as processing, trade or transport. Fishing and seaweed alone do not count.</li><li>Write down how many women and how many men are eligible. The weights depend on these two numbers.</li><li>Draw the required number of women and men at random. Keep the others, in random order, as replacements.</li><li>If there are too few eligible people, add the missing interviews to the next village on the list, up to `r per$max` in one village.</li></ol></div>
+<div><h2>Time needed</h2><p>The tracking page plans four interviews per enumerator per day and at least two enumerators per district. That covers one village's `r N$low`–`r N$high` interviews in a day, or about `r per$v` interview days per district.</p><p>Listing and travel come on top. Test how long a listing takes in one village before fixing the schedule.</p></div>
+</div></div></section>
+<section class="band" style="background:#fff"><div class="in"><div class="two">
+<div><h2>Why villages, and why `r per$v`</h2>
+<p>People in the same village tend to answer alike, so many interviews in few villages tell you less. The subdistrict spreads the draw and supplies the census figures; the village is what gets drawn.</p>
+<p>`r Words(least)` villages per district would meet the limit of `r per$max`, but leave room for only `r words(least * per$max - per$i)` extra interviews when a village falls short.</p></div>
+<div class="scroll"><table><thead><tr><th scope="col" class="n">Villages per district</th><th scope="col" class="n">In total</th><th scope="col" class="n">Interviews per village</th><th scope="col" class="n">Spare room</th><th scope="col" class="n">Clustering penalty</th></tr></thead><tbody id="s-opt"></tbody></table><p class="note" style="margin-top:10px">Spare room is the number of extra interviews the villages could absorb under the limit of `r per$max`. The penalty is relative to `r per$max` per village (100%) and holds whatever the similarity within villages turns out to be.</p></div>
+</div></div></section>
+<section class="band"><div class="in"><div class="two">
+<div><h2>How a village's chance is set</h2>
+<p>Three published figures decide it: farmers aged 19–39 in the subdistrict (2023 census), village residents and subdistrict residents (Dukcapil 2026).</p>
+<p>Before drawing, villages are sorted by the subdistrict's share of smallholder households, then by farmland per resident. The draw takes evenly spaced steps through that order, so areas of small plots and areas of larger farms are both included. Villages with names on the agency list form their own group and get their fair share of the draws.</p>
+</div>
+<div class="calc"><h3>Worked example: `r ex$name`, `r ex$subdistrict`, `r ex$district`</h3>
+<p>Size of the village<br><code>`r num(ex$farmers)` farmers × `r num(ex$pop)` ÷ `r num(ex$area_pop)` residents = `r num(ex$size, 1)`</code></p>
+<p>Chance of being drawn<br><code>`r ex$draws` draws × `r num(ex$size, 1)` ÷ `r num(ex$total, 1)` total size = `r pct(ex$p)`</code></p>
+<p>Weight of one interview, if 20 women are eligible and `r ex$women` are interviewed (made-up numbers)<br><code>1 ÷ (`r num(ex$p, 3)` × `r ex$women` ÷ 20) = `r num(20 / (ex$p * ex$women))`</code></p>
+<p class="note" style="margin:0">The district score is the weighted average of the personal scores. Use the village as the cluster when calculating margins of error.</p></div>
+</div></div></section>
+<section class="band sea"><div class="in">
+<h2>Decisions still open</h2>
+<div class="scroll"><table><thead><tr><th scope="col">Decision</th><th scope="col">Why it matters</th><th scope="col">Working assumption</th></tr></thead><tbody>
+<tr><th scope="row">Which sample to use</th><td>The earlier list-based sample covers people the agency already knows. This design covers young people in the district.</td><td>This design</td></tr>
+<tr><th scope="row">Equal numbers of women and men</th><td>Allows women and men to be compared, but makes the single district score less precise, because women are `r women_range` of census farmers aged 19–39.</td><td>Equal numbers</td></tr>
+<tr><th scope="row">`r N$villages - N$with_pop` villages with no population figure</th><td>They cannot be drawn. `r Words(most$n)` are in `r most$name`.</td><td>Left out and reported</td></tr>
+<tr><th scope="row">What counts as recent experience</th><td>A shorter period excludes more seasonal workers.</td><td>Last 24 months</td></tr>
+<tr><th scope="row">Indicators in the composite score</th><td>The score cannot be calculated or tested until they are fixed.</td><td>Not decided</td></tr>
+</tbody></table></div></div></section>
+</div>
 ```
 
-Counts in the supplied sample workbook by Kabupaten:
-
 ```{r}
-sample_raw |>
-  count(Kabupaten, name = "Jumlah baris") |>
-  arrange(desc(`Jumlah baris`)) |>
-  datatable(rownames = FALSE, options = list(pageLength = 10, dom = "t"))
+#| results: asis
+page_data(districts = get_districts(), subdistricts = get_subdistricts(), villages = get_villages(), sample = get_sample(),
+          left_out = get_left_out(), frames = get_frames(), shapes = get_shapes(), settings = get_settings())
+```
+
+```{=html}
+<script src="assets/jenggala.js"></script>
 ```

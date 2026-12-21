@@ -1,3 +1,0 @@
-section,status,reason
-Population by sex,not available,"The approved SQLite database has no village sex fields. The separate 973-feature Dukcapil layer has no KDEPUM values matching the 871-village database, so it cannot be safely joined."
-Marital-status shares,not available,Marital-status fields exist only in the unmatched Dukcapil layer; no validated district aggregate is available.

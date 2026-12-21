@@ -1,0 +1,71 @@
+district,no,subdistrict,village,village_id,interviews,women,men,selection_chance,on_agency_list,latitude,longitude,backup_village,backup_subdistrict,backup_id
+Takalar,1,Polongbangkeng Selatan,Canrego,73.05.03.1004,8,4,4,0.184733,No,-5.46243,119.45774,Pattene,Polongbangkeng Selatan,73.05.03.1002
+Takalar,2,Mangarabombang,Topejawa,73.05.02.2003,8,4,4,0.273402,No,-5.49986,119.43239,Banggae,Mangarabombang,73.05.02.2007
+Takalar,3,Mangarabombang,Lengkese,73.05.02.2001,7,4,3,0.267499,No,-5.48993,119.46668,Punaga,Laikang,73.05.12.2005
+Takalar,4,Mangarabombang,Bontomanai,73.05.02.2008,7,3,4,0.217607,Yes,-5.51506,119.46758,Panyangkalang,Laikang,73.05.12.2001
+Takalar,5,Galesong Utara,Tamalate,73.05.06.2005,8,4,4,0.218202,No,-5.25674,119.38181,Aeng Batu Batu,Galesong Utara,73.05.06.2003
+Takalar,6,Galesong Utara,Bontokaddopepe,73.05.06.2011,8,4,4,0.062829,No,-5.25833,119.42404,Tamasaju,Galesong Utara,73.05.06.2006
+Takalar,7,Polongbangkeng Timur,Barugaya,73.05.11.2003,7,4,3,0.217123,No,-5.3539,119.57042,Parang Luara,Polongbangkeng Utara,73.05.04.1006
+Takalar,8,Polongbangkeng Timur,Parang Baddo,73.05.11.2004,8,4,4,0.085045,No,-5.34409,119.515,Kampung Beru,Polongbangkeng Timur,73.05.11.2008
+Takalar,9,Polongbangkeng Utara,Malewang,73.05.04.1003,8,4,4,0.219323,No,-5.36295,119.4548,Kale Ko'mara,Polongbangkeng Timur,73.05.11.2002
+Takalar,10,Galesong Selatan,Sawakong,73.05.05.2013,7,3,4,0.164295,No,-5.37267,119.39807,Barangmamase,Galesong Selatan,73.05.05.2012
+Takalar,11,Galesong Selatan,Bontokassi,73.05.05.2009,8,4,4,0.083652,Yes,-5.37546,119.38375,Kalukubodo,Galesong Selatan,73.05.05.2017
+Takalar,12,Sanrobone,Laguruda,73.05.08.2001,8,4,4,0.094800,No,-5.42881,119.37796,Tonasa,Sanrobone,73.05.08.2006
+Takalar,13,Galesong,Kalukuang,73.05.09.2012,7,3,4,0.160545,No,-5.30945,119.37724,Kalenna Bontongape,Galesong,73.05.09.2011
+Takalar,14,Galesong,Pa'lalakkang,73.05.09.2009,7,4,3,0.136264,No,-5.31299,119.36713,Galesong Kota,Galesong,73.05.09.2002
+Nagekeo,1,Wolowae,Natatoto,53.16.05.2005,7,4,3,0.193657,No,-8.65447,121.36724,Totomala,Wolowae,53.16.05.2002
+Nagekeo,2,Nangaroro,Woedoa,53.16.02.2013,7,4,3,0.074711,No,-8.75867,121.35117,Utetoto,Nangaroro,53.16.02.2011
+Nagekeo,3,Nangaroro,Ulupulu I,53.16.02.2015,7,3,4,0.112627,No,-8.73448,121.29231,Degalea,Nangaroro,53.16.02.2008
+Nagekeo,4,Aesesa Selatan,Renduwawo,53.16.07.2005,8,4,4,0.088497,Yes,-8.67546,121.25366,Tengatiba,Aesesa Selatan,53.16.07.2002
+Nagekeo,5,Aesesa,Waekokak,53.16.01.2014,8,4,4,0.186566,No,-8.48964,121.25878,Mbay II,Aesesa,53.16.01.1007
+Nagekeo,6,Aesesa,Danga,53.16.01.1009,8,4,4,0.912211,No,-8.56954,121.2663,Olaia,Aesesa,53.16.01.2008
+Nagekeo,7,Aesesa,Aerama,53.16.01.2010,8,4,4,0.560190,Yes,-8.57704,121.34215,Tadakisa,Aesesa,53.16.01.2016
+Nagekeo,8,Aesesa,Labolewa,53.16.01.2002,8,4,4,0.214901,No,-8.67412,121.30838,Mbay I,Aesesa,53.16.01.1003
+Nagekeo,9,Aesesa,Lape,53.16.01.1011,8,4,4,0.412943,No,-8.56916,121.2921,Dhawe,Aesesa,53.16.01.1001
+Nagekeo,10,Boawae,Rowa,53.16.03.2002,8,4,4,0.124571,No,-8.76053,121.11881,Raja,Boawae,53.16.03.2016
+Nagekeo,11,Boawae,Raja Timur,53.16.03.2026,7,3,4,0.092474,No,-8.74152,121.27475,Rigi,Boawae,53.16.03.2020
+Nagekeo,12,Boawae,Wolopogo,53.16.03.1007,7,3,4,0.117687,No,-8.79206,121.19671,Wolowea,Boawae,53.16.03.2017
+Nagekeo,13,Keo Tengah,Wajo,53.16.06.2003,8,4,4,0.084779,No,-8.8498,121.28246,Pautola,Keo Tengah,53.16.06.2009
+Nagekeo,14,Mauponggo,Lajawajo,53.16.04.2018,7,4,3,0.082363,No,-8.83751,121.1743,Mauponggo,Mauponggo,53.16.04.1001
+Kabupaten Kupang,1,Kupang Tengah,Tanah Merah,53.01.08.2012,8,4,4,0.136477,No,-10.11296,123.73087,Mata Air,Kupang Tengah,53.01.08.2013
+Kabupaten Kupang,2,Kupang Tengah,Noelbaki,53.01.08.2008,8,4,4,0.342111,No,-10.12674,123.71211,Tarus,Kupang Tengah,53.01.08.1007
+Kabupaten Kupang,3,Kupang Timur,Oesao,53.01.06.2015,8,4,4,0.258197,No,-10.14148,123.81699,Manusak,Kupang Timur,53.01.06.2016
+Kabupaten Kupang,4,Kupang Timur,Pukdale,53.01.06.2011,7,3,4,0.097368,No,-10.12127,123.83656,Merdeka,Kupang Timur,53.01.06.1005
+Kabupaten Kupang,5,Amabi Oefeto Timur,Oemofa,53.01.20.2002,8,4,4,0.154175,No,-10.08222,124.11419,Nunmafo,Amabi Oefeto Timur,53.01.20.2003
+Kabupaten Kupang,6,Amarasi,Tesbatan II,53.01.09.2009,8,4,4,0.039827,No,-10.21238,123.90064,Kotabes,Amarasi,53.01.09.2004
+Kabupaten Kupang,7,Takari,Benu,53.01.11.2002,8,4,4,0.103556,No,-9.94211,124.01617,Oelnaineno,Takari,53.01.11.2004
+Kabupaten Kupang,8,Fatuleu,Naunnu,53.01.10.2008,8,4,4,0.106302,No,-10.08473,123.92018,Tolnaku,Fatuleu,53.01.10.2013
+Kabupaten Kupang,9,Fatuleu,Camplong II,53.01.10.2007,7,4,3,0.099062,Yes,-10.00914,123.91775,Kuimasi,Fatuleu,53.01.10.2012
+Kabupaten Kupang,10,Amfoang Tengah,Bonmuti,53.01.30.2004,7,3,4,0.050937,No,-9.55936,124.07646,Bitobe,Amfoang Tengah,53.01.30.2003
+Kabupaten Kupang,11,Amabi Oefeto,Kuanheum,53.01.25.2004,8,4,4,0.066606,No,-10.17423,123.86766,Fatukanutu,Amabi Oefeto,53.01.25.2001
+Kabupaten Kupang,12,Amfoang Timur,Nunuanah,53.01.26.2001,7,3,4,0.075703,No,-9.47898,123.98116,Kifu,Amfoang Timur,53.01.26.2002
+Kabupaten Kupang,13,Amfoang Utara,Naikliu,53.01.13.1002,7,4,3,0.056514,No,-9.51791,123.85446,Fatunaus,Amfoang Utara,53.01.13.2003
+Kabupaten Kupang,14,Taebenu,Baumata Timur,53.01.24.2007,7,4,3,0.089462,No,-10.20611,123.70407,Bokong,Taebenu,53.01.24.2005
+Timor Tengah Utara,1,Mutis,Tasinifu,53.03.13.2001,8,4,4,0.258875,Yes,-9.47181,124.25503,Naekake A,Mutis,53.03.13.2002
+Timor Tengah Utara,2,Biboki Anleu,Ponu,53.03.07.2007,8,4,4,0.350077,No,-9.15237,124.70622,Oemanu,Biboki Anleu,53.03.07.2008
+Timor Tengah Utara,3,Biboki Utara,Hauteas Barat,53.03.06.2014,8,4,4,0.051300,No,-9.28968,124.82063,Hautaes,Biboki Utara,53.03.06.2002
+Timor Tengah Utara,4,Biboki Tan Pah,Teba,53.03.22.2001,7,3,4,0.089953,No,-9.37703,124.7426,Oekopa,Biboki Tan Pah,53.03.22.2003
+Timor Tengah Utara,5,Miomaffo Barat,Lemon,53.03.02.2004,7,4,3,0.021251,No,-9.57206,124.31618,Suanae,Miomaffo Barat,53.03.02.2003
+Timor Tengah Utara,6,Insana,Oenbit,53.03.08.2017,8,4,4,0.116181,No,-9.42889,124.76368,Botof,Insana,53.03.08.2027
+Timor Tengah Utara,7,Insana Barat,Letneo,53.03.20.2004,7,3,4,0.083903,No,-9.46522,124.60257,Atmen,Insana Barat,53.03.20.2007
+Timor Tengah Utara,8,Noemuti Timur,Haekto,53.03.10.2002,8,4,4,0.078317,No,-9.59242,124.61442,Naob,Noemuti Timur,53.03.10.2001
+Timor Tengah Utara,9,Musi,Oelneke,53.03.12.2001,8,4,4,0.049690,No,-9.48442,124.4047,Oeolo,Musi,53.03.12.2003
+Timor Tengah Utara,10,Insana Tengah,Letmafo,53.03.21.2002,7,4,3,0.139898,No,-9.43119,124.60953,Maubesi,Insana Tengah,53.03.21.2004
+Timor Tengah Utara,11,Insana Utara,Humusu Wini,53.03.09.2010,8,4,4,0.332246,No,-9.2227,124.52765,Humusu Oekolo,Insana Utara,53.03.09.2009
+Timor Tengah Utara,12,Miomaffo Timur,Bitefa,53.03.01.2006,7,3,4,0.073091,No,-9.36789,124.45953,Jak,Miomaffo Timur,53.03.01.2021
+Timor Tengah Utara,13,Insana Fafinesu,Fafinesu,53.03.19.2006,8,4,4,0.043616,No,-9.38165,124.57423,Fafinesu C,Insana Fafinesu,53.03.19.2003
+Timor Tengah Utara,14,Kota Kefamenanu,Maubeli,53.03.05.1008,7,4,3,0.191840,No,-9.48693,124.48727,Benpasi,Kota Kefamenanu,53.03.05.1005
+Timor Tengah Selatan,1,Amanuban Selatan,Mio,53.02.06.2014,8,4,4,0.065177,No,-9.98569,124.21087,Bena,Amanuban Selatan,53.02.06.2018
+Timor Tengah Selatan,2,Kualin,Oemaman,53.02.21.2008,7,3,4,0.044001,No,-10.05459,124.46502,Oni,Kualin,53.02.21.2002
+Timor Tengah Selatan,3,Nunkolo,Haineno,53.02.17.2004,8,4,4,0.074536,No,-9.87275,124.69471,OP,Nunkolo,53.02.17.2001
+Timor Tengah Selatan,4,Batu Putih,Hane,53.02.14.2003,8,4,4,0.081449,No,-9.92244,124.22556,Tuakole,Batu Putih,53.02.14.2006
+Timor Tengah Selatan,5,Kuanfatu,Basmuti,53.02.11.2005,7,4,3,0.114076,No,-10.00992,124.41505,Kuanfatu,Kuanfatu,53.02.11.2007
+Timor Tengah Selatan,6,Kolbano,Babuin,53.02.19.2005,7,3,4,0.068506,No,-9.94337,124.5154,Oetuke,Kolbano,53.02.19.2004
+Timor Tengah Selatan,7,Kot Olin,Binenok,53.02.20.2006,7,3,4,0.036596,No,-9.93453,124.61152,O'obibi,Kot Olin,53.02.20.2008
+Timor Tengah Selatan,8,Kuatnana,Supul,53.02.27.2003,8,4,4,0.048947,No,-9.85848,124.44122,Tubmonas,Kuatnana,53.02.27.2007
+Timor Tengah Selatan,9,Oenino,Abi,53.02.18.2007,8,4,4,0.042643,No,-9.68572,124.51717,Neke,Oenino,53.02.18.2001
+Timor Tengah Selatan,10,Mollo Selatan,Oinlasi,53.02.02.2008,8,4,4,0.094301,Yes,-9.84795,124.30573,Kesetnana,Mollo Selatan,53.02.02.2003
+Timor Tengah Selatan,11,Mollo Utara,Eonbesi,53.02.03.2002,7,4,3,0.051031,No,-9.74427,124.28126,O'besi,Mollo Utara,53.02.03.2001
+Timor Tengah Selatan,12,Tobu,Bonleu,53.02.31.2004,8,4,4,0.060678,No,-9.5745,124.27131,Tutem,Tobu,53.02.31.2002
+Timor Tengah Selatan,13,Toianas,Lobus,53.02.16.2007,8,4,4,0.034034,No,-9.70034,124.79123,Bokong,Toianas,53.02.16.2005
+Timor Tengah Selatan,14,Amanatun Selatan,Netutnana,53.02.08.2013,7,4,3,0.044780,No,-9.83726,124.61328,Fenun,Amanatun Selatan,53.02.08.2004

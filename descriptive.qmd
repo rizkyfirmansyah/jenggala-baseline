@@ -1,320 +1,63 @@
 ---
-title: "Descriptive population and agricultural context"
-subtitle: "Five-district baseline: BPS Agricultural Census 2023 and Dukcapil 2026"
+title: "Area explorer"
 format:
   html:
-    toc: true
-    code-fold: true
-    css: descriptive.css
-execute:
-  echo: false
-  warning: false
+    page-layout: custom
+    toc: false
+    css: assets/jenggala.css
+    html-table-processing: none
 ---
 
 ```{r}
-#| label: setup
 #| include: false
-library(readr); library(dplyr); library(tidyr); library(knitr)
-library(plotly); library(jsonlite); library(scales)
-MIN_CELL <- 5L
-DUKCAPIL_BANDS_CONFIRMED <- FALSE
-web <- "data/web"
-read_web <- function(x) read_csv(file.path(web,x),show_col_types=FALSE)
-safe_table <- function(x,caption) knitr::kable(x,row.names=FALSE,caption=caption,na="not available")
-plotly_config <- list(displayModeBar=FALSE,responsive=TRUE)
-add_alt <- function(widget,label) htmltools::tags$div(role="img",`aria-label`=label,class="plotly-figure",widget)
-district_order <- c("Kupang","Nagekeo","TTS","TTU","Takalar")
-district_names <- c(kupang="Kupang",nagekeo="Nagekeo",tts="TTS",ttu="TTU",takalar="Takalar")
-overview <- read_web("district_overview.csv")
-pop_dist <- read_web("dukcapil_district.csv")
-pop_village <- read_web("dukcapil_village.csv")
-youth_dist <- read_web("census_youth_district.csv")
-youth_kec <- read_web("census_youth_kecamatan.csv")
-list_age <- read_web("list_age_district.csv"); list_sex <- read_web("list_sex_district.csv")
-list_quota <- read_web("list_quota.csv"); list_sensitivity <- read_web("list_duplicate_sensitivity.csv")
-list_locations <- read_web("list_location_quality.csv"); list_groups <- read_web("list_group_concentration.csv")
-list_villages <- read_web("list_village_counts.csv")
-qa <- read_web("qa_status.csv"); qa_fail <- read_web("qa_failures.csv")
-dict_status <- read_web("metric_dictionary_status.csv"); sources <- read_web("source_metadata.csv")
-map_classes <- read_web("village_map_classes.csv"); checks <- read_web("checks.csv")
-geo <- if(file.exists(file.path(web,"village_boundaries.geojson"))) fromJSON(file.path(web,"village_boundaries.geojson"),simplifyVector=FALSE) else NULL
-props <- if(!is.null(geo)) bind_rows(lapply(geo$features,function(f) {
-  p <- f$properties
-  tibble(KDEPUM=as.character(p$KDEPUM),WADMKC=as.character(p$WADMKC),
-    district_key=as.character(p$district_key),pop_class=as.integer(p$pop_class),
-    hh_class=as.integer(p$hh_class))
-})) else tibble()
-map_all <- props |>
-  left_join(pop_village |> select(village_id,population,households,village_name),by=c("KDEPUM"="village_id")) |>
-  left_join(list_villages |> select(village_id,displayed),by=c("KDEPUM"="village_id")) |>
-  mutate(district=unname(district_names[district_key]))
-list_breaks <- unique(as.numeric(quantile(map_all$displayed,probs=seq(0,1,length.out=6),na.rm=TRUE,names=FALSE)))
-map_all$list_class <- if(length(list_breaks)>1) as.integer(cut(map_all$displayed,breaks=list_breaks,include.lowest=TRUE,labels=FALSE)) else NA_integer_
-map_all$list_class[is.na(map_all$displayed)] <- 0L
+# Every figure on this page is queried from data/jenggala.sqlite
+source("R/site_data.R")
+split_off <- q("SELECT s.name, p.name AS parent FROM subdistrict s JOIN subdistrict p USING(district_id, census_area)
+  WHERE s.counted_elsewhere AND NOT p.counted_elsewhere ORDER BY s.name")
+split_note <- paste0("The 2023 census still counts ", paste(split_off$name, "under", split_off$parent, collapse = " and "), ".")
 ```
 
-## 3.0 Reading guide
-
-> **Age definitions**
->
-> - **Agency list 18–29:** the main list definition, from `Kelompok Usia (target 18–29)`.
-> - **Brief 18–30:** sensitivity only; 91 list rows are exactly age 30.
-> - **BPS census 19–39:** a separate census measure. These definitions are not interchangeable.
-
-[Data-Supported] Census values are at kecamatan level; repeated census values on village rows are not village statistics. Dukcapil population and households are village level. Reference years differ (BPS 2023; Dukcapil 2026). List locations come from group profiles and are incomplete.
-
-[Data-Supported] Dukcapil age-band fields are present but undocumented, so age structure is not shown.
-
-[Data-Supported] This page reads aggregate files prepared by `analysis/stage2_prep.R`. See the [BPS metric dictionary](data/web/metric_dictionary.csv). No candidate names, phone numbers, free-text addresses, notes, or respondent coordinates are emitted.
-
-## 3.1 District overview
-
-[Data-Supported] District totals combine BPS Agricultural Census 2023, Dukcapil 2026 village records, and agency-list rows. Missing census values remain unavailable, never zero.
-
-```{r}
-ov <- overview |> mutate(district=factor(district,levels=district_order)) |> arrange(district) |>
-  transmute(District=as.character(district),`Verified census kecamatan count`=kecamatan_count,
-    `Villages, 2026`=villages,`Population, 2026`=population,`Households, 2026`=households,
-    `Agricultural households, 2023`=agricultural_households,`Agricultural holders, 2023`=individual_holders,
-    `Women share of holders`=percent(women_share_holders,.1),`Pure 19–39 farmers, 2023`=pure_total,
-    `Millennial-farmer total, 2023`=bps_total,`Agency-list rows`=list_rows)
-safe_table(ov,"[Data-Supported] District context. Source and grain: BPS 2023, district level; Dukcapil 2026, village records aggregated to district; agency list, district rows.")
-```
-
-[Data-Supported] Verified census kecamatan counts are Kupang 24, Nagekeo 7, Takalar 7, TTS 29, and TTU 23. The current database has extra distinct source labels in several districts, so no corrected crosswalk is guessed. Dukcapil 2026 covers all 12 Takalar kecamatan.
-
-## 3.2 Population
-
-[Data-Supported] Dukcapil has 871 village records. Population is missing for 10 Takalar, 2 TTS, and 2 TTU villages; these remain missing rather than zero.
-
-```{r}
-pvtab <- pop_dist |> mutate(district=factor(district,levels=district_order)) |> arrange(district) |>
-  transmute(District=as.character(district),`Village records`=villages,`With population`=villages_with_population,
-    `No Dukcapil record`=missing_population,`Population, available records`=population,`Households, available records`=households)
-safe_table(pvtab,"[Data-Supported] Dukcapil coverage and totals. Source and grain: Dukcapil 2026, village level; district aggregates.")
-```
-
-[Data-Supported] Population by sex and marital-status shares are unavailable: the approved database has no such fields, and the separate 973-feature Dukcapil layer has no `KDEPUM` values matching the 871-village database. Density is omitted because its unit is unverified.
-
-```{r}
-#| label: fig-village-distribution
-#| fig-alt: "Box plot of village population by district on a logarithmic scale."
-pv <- pop_village |> mutate(district=factor(unname(district_names[district_key]),levels=district_order)) |> filter(!is.na(population),population>0)
-add_alt(plot_ly(pv,x=~district,y=~population,type="box",boxpoints="outliers",color=~district,
-  hovertemplate="%{x}<br>Village population: %{y:,}<extra></extra>") |>
-  layout(showlegend=FALSE,xaxis=list(title="District"),yaxis=list(title="Village population (log scale)",type="log")) |> config(plotly_config),
-  "Box plot of village population by district on a logarithmic scale.")
-```
-
-[Data-Supported] Source and grain: Dukcapil 2026, village level. Villages without population records are excluded from the box plot.
-
-```{r}
-#| label: fig-village-choropleths
-#| fig-alt: "Interactive village polygon map. The dropdown switches between Dukcapil population, Dukcapil households, and agency-list group-profile counts; Dukcapil missing values and suppressed list cells are grey."
-map_button <- function(label,z) list(label=label,method="restyle",args=list(list(z=list(as.list(z))),list(0)))
-if(!is.null(geo)) add_alt(plot_ly(map_all,type="choropleth",geojson=geo,locations=~KDEPUM,z=~pop_class,
-  featureidkey="properties.KDEPUM",text=~paste(WADMKC,district,sep=" — "),
-  colorscale=list(c(0,"#bdbdbd"),c(.001,"#f7fcf0"),c(.2,"#ccebc5"),c(.4,"#7bccc4"),c(.6,"#4eb3d3"),c(.8,"#2b8cbe"),c(1,"#08589e")),
-  zmin=0,zmax=5,colorbar=list(title="Class",tickvals=0:5,ticktext=c("Missing / suppressed","Q1","Q2","Q3","Q4","Q5")),
-  hovertemplate="%{text}<br>Class: %{z}<extra></extra>") |>
-  layout(geo=list(fitbounds="locations",projection=list(type="mercator"),showland=TRUE,landcolor="#f4f4f4",showcoastlines=TRUE),
-    updatemenus=list(list(type="dropdown",x=.02,y=.98,buttons=list(
-      map_button("Dukcapil population",map_all$pop_class),
-      map_button("Dukcapil households",map_all$hh_class),
-      map_button("Agency-list village counts",map_all$list_class)))),
-    margin=list(l=0,r=0,t=30,b=0)) |> config(plotly_config),
-  "Interactive village polygon map with dropdowns for Dukcapil population, Dukcapil households, and agency-list village counts. Missing or suppressed values are grey.")
-```
-
-[Data-Supported] The dropdown shows three measures on the same village polygons. Dukcapil population and household classes use district-specific quintile breaks; the agency-list layer is point-free and uses only matched village aggregates. Grey values mean missing or suppressed.
-
-[Data-Supported] Source and grain: Dukcapil 2026, village level for population and households; agency list rows, village-name aggregate matched to Dukcapil polygons for list counts.
-
-[Data-Supported] Population breaks and N by class:
-
-```{r}
-br <- map_classes |> filter(measure=="population") |> mutate(District=unname(district_names[district_key]),
-  Interval=if_else(class==0,"Missing",paste0("Q",class," [",comma(lower),", ",comma(upper),"]"))) |> select(District,Interval,N=n)
-safe_table(br,"[Data-Supported] Population map breaks. Source and grain: Dukcapil 2026, village level.")
-```
-
-[Data-Supported] Household breaks and N by class:
-
-```{r}
-br <- map_classes |> filter(measure=="households") |> mutate(District=unname(district_names[district_key]),
-  Interval=if_else(class==0,"Missing",paste0("Q",class," [",comma(lower),", ",comma(upper),"]"))) |> select(District,Interval,N=n)
-safe_table(br,"[Data-Supported] Household map breaks. Source and grain: Dukcapil 2026, village level.")
+```{=html}
+<div class="jg">
+<section class="band"><div class="in">
+<h1>Look up an area</h1>
+<p class="lead">Choose a district and a measure. Select an area on the map or in the table to see its profile.</p>
+<div class="ctl"><label for="x-d">District<select id="x-d"></select></label><label for="x-l">Show<select id="x-l"><option value="k">Subdistricts</option><option value="v">Villages</option></select></label><label for="x-m">Measure<select id="x-m"></select></label></div>
+<p class="wait note">Loading the figures…</p>
+<div class="exp"><div><div id="x-map"></div><ul class="key" id="x-key"></ul><p class="note" style="margin-top:8px">Colours use the same classes in every district: five equal-sized groups across all areas at this level.</p></div><div class="panel" id="x-prof" aria-live="polite"></div></div>
+</div></section>
+<section class="band" style="background:#fff"><div class="in">
+<h2 id="x-h">All areas in this district</h2>
+<div class="ctl"><label for="x-all">Areas listed<select id="x-all"><option value="0">This district</option><option value="1">All five districts</option></select></label><label for="x-q">Find by name<input type="search" id="x-q" autocomplete="off"></label></div>
+<div class="scroll" tabindex="0" role="region" aria-label="Areas in this district"><table id="x-table"></table></div>
+<nav class="pager" aria-label="Table pages"><button class="btn" id="x-prev" type="button">Previous</button><label for="x-page">Page<select id="x-page"></select></label><button class="btn" id="x-next" type="button">Next</button><span id="x-pos" role="status"></span></nav>
+<p class="note" style="margin-top:10px">15 areas are shown at a time. Select a column heading to sort all of them. Travel times appear for villages once they have been calculated. * marks totals that miss one or more villages with no population record. `r split_note`</p>
+</div></section>
+<section class="band" id="accessibility"><div class="in">
+<h2>Accessibility: reaching the selected villages</h2>
+<p class="lead">How far each selected village is from the nearest town, and which roads run through land with a landslide rating.</p>
+<div class="ctl"><label for="a-d">District<select id="a-d"></select></label></div>
+<p id="a-sum"></p>
+<div class="exp"><div><div id="a-map"></div>
+<ul class="key"><li><i style="background:var(--ls1)"></i>Low landslide risk</li><li><i style="background:var(--ls2)"></i>Medium</li><li><i style="background:var(--ls3)"></i>High</li><li><i class="dot" style="background:var(--route)"></i>Selected village</li><li><i style="background:var(--ink)"></i>Town</li></ul></div>
+<div class="panel"><h3>Reading the map</h3>
+<p id="a-rated"></p>
+<p><strong>No colour does not mean safe.</strong> The layer holds only road pieces that have a landslide rating, so gaps are roads without one.</p>
+<p>Road lines are drawn wider than the roads so that they can be seen. Before each trip, check road conditions with the village office.</p>
+<p class="note" id="a-town"></p></div></div>
+<p id="a-time" style="margin-top:24px"></p>
+<div class="scroll" tabindex="0" role="region" aria-label="Access to the selected villages"><table id="a-table"></table></div>
+<p class="note" style="margin-top:10px">Rated roads are measured inside the village boundary. Foot and bicycle paths are left out. Landslide index: inaRISK, BNPB. Roads and towns: OpenStreetMap contributors.</p>
+</div></section>
+</div>
 ```
 
 ```{r}
-extremes <- pop_village |> filter(!is.na(population)) |> group_by(district_key) |> filter(population==min(population)|population==max(population)) |>
-  mutate(extreme=if_else(population==max(population),"Largest","Smallest"),district=unname(district_names[district_key])) |> ungroup() |>
-  transmute(District=district,Extreme=extreme,Kecamatan=kecamatan_name,Village=village_name,Population=population)
-safe_table(extremes,"[Data-Supported] Largest and smallest recorded villages. Source and grain: Dukcapil 2026, village level.")
-```
-
-## 3.3 Agriculture context
-
-[Data-Supported] District agricultural-household and holder measures appear in the overview when present in the metric database. Gurem block labels are unconfirmed because the metric-overrides CSV is absent.
-
-[Data-Supported] TTS agricultural-household total is unavailable because the database does not expose an unambiguous district-total field for that measure; the similarly named source column is not relabelled as 2023.
-
-[Data-Supported] Kecamatan agriculture maps and ranked charts are withheld: the database has more distinct source labels than verified kecamatan counts, so joining values to polygons would require guessing. Takalar's five no-benchmark kecamatan remain unavailable, never zero.
-
-## 3.4 Youth farmers in the census
-
-[Data-Supported] **Pure 19–39** is the sum of technology-using and non-technology-using farmers aged 19–39, by sex. The BPS “millennial farmer” total is a separate measure: its title includes ages 19–39 **and/or** digital technology use.
-
-```{r}
-yv <- youth_dist |> mutate(District=factor(district,levels=district_order)) |> arrange(District) |>
-  transmute(District=as.character(District),`Pure 19–39 farmers`=pure_total,
-    `Women share, pure 19–39`=percent(women_share_pure,.1),
-    `BPS millennial-farmer total`=if_else(is.na(bps_total),"not available: no reported total",comma(bps_total)),
-    `Women share, BPS total`=if_else(is.na(women_share_bps),"not available",percent(women_share_bps,.1)),
-    `Pure as % of BPS total`=if_else(is.na(pure_pct_bps),"not available",percent(pure_pct_bps/100,.1)))
-safe_table(yv,"[Data-Supported] District youth-farmer measures. Source and grain: BPS Agricultural Census 2023, district level.")
-```
-
-[Data-Supported] Takalar's table title is “Umur 19-39 tahun dan/atau menggunakan teknologi digital.” Columns 2+4 are male pure 19–39; columns 6+8 are female pure 19–39; columns 10 and 12 are combined-sex technology and non-technology 19–39. The layout does not report a separate millennial-farmer total.
-
-[Data-Supported] The current district totals do not reproduce all supplied reference percentages. The database values are preserved; the TTS and TTU differences should be reconciled against the source workbook.
-
-```{r}
-yk_table <- youth_kec |> mutate(District=factor(district,levels=district_order)) |> arrange(District,unit_name) |>
-  transmute(District=as.character(District),Kecamatan=unit_name,
-    `Pure 19–39 men`=pure_male,`Pure 19–39 women`=pure_female,`Pure total`=pure_total,
-    `Women's share`=percent(women_share,.1),`BPS millennial total`=bps_total,
-    `Pure as % of BPS total`=percent(pure_pct_bps/100,.1),
-    `Unstable (<50)`=unstable,Status=if_else(not_benchmarked,"not benchmarked","available"))
-safe_table(yk_table,"[Data-Supported] Pure 19–39 counts by sex and source kecamatan label. Source and grain: BPS Agricultural Census 2023, kecamatan level.")
-```
-
-[Data-Supported] Some source kecamatan labels are not reconciled to the verified unit counts, as described in section 3.3. The table preserves source rows; it does not merge alternate spellings.
-
-```{r}
-#| label: fig-youth-share
-#| fig-alt: "Dot plot of women's share among pure 19–39 census farmers by recorded kecamatan, with exact 95 percent intervals; Takalar no-benchmark units are omitted."
-yk <- youth_kec |> filter(!not_benchmarked,!is.na(women_share)) |> mutate(district=factor(district,levels=district_order),
-  label=paste(unit_name,district,sep=" — ")) |> arrange(district,women_share) |> mutate(label=factor(label,levels=label))
-add_alt(plot_ly(yk,x=~women_share,y=~label,type="scatter",mode="markers",
-  error_x=list(type="data",symmetric=FALSE,array=~(women_high-women_share),arrayminus=~(women_share-women_low),color="#555"),
-  marker=list(color="#2463a6",size=8),text=~paste0(unit_name," — ",district,"<br>Pure farmers: ",comma(pure_total),
-    "<br>Women's share: ",percent(women_share,.1),"<br>Exact 95% interval: ",percent(women_low,.1),"–",percent(women_high,.1),
-    ifelse(unstable,"<br>Unstable: fewer than 50 farmers","")),hovertemplate="%{text}<extra></extra>") |>
-  layout(xaxis=list(title="Women's share of pure 19–39 farmers",tickformat=".0%"),yaxis=list(title="Recorded kecamatan",automargin=TRUE),margin=list(l=190)) |> config(plotly_config),
-  "Dot plot of women's share among pure 19–39 census farmers by recorded kecamatan with exact 95 percent intervals. Takalar no-benchmark units are omitted.")
-```
-
-[Data-Supported] Source and grain: BPS Agricultural Census 2023, kecamatan level. Intervals are exact Clopper–Pearson summaries of administrative counts, not sampling-error intervals. Units below 50 pure farmers are flagged unstable. Takalar's five no-benchmark kecamatan are excluded.
-
-```{r}
-share_compare <- list_quota |> select(district,women_share_known) |>
-  left_join(youth_dist |> select(district,women_share_pure),by="district") |>
-  transmute(District=district,`List women share, age 18–29`=percent(women_share_known,.1),
-    `Census women share, age 19–39`=percent(women_share_pure,.1))
-safe_table(share_compare,"[Data-Supported] Women's-share comparison with distinct age definitions. Source and grain: agency list, district rows; BPS Agricultural Census 2023, district level.")
-```
-
-## 3.5 Candidate list
-
-[Data-Supported] The workbook has no `Dihitung?` field. The tables describe workbook rows, not a verified counted subset. No names, phone numbers, free-text addresses, notes, group names, or respondent coordinates are output.
-
-```{r}
-av <- list_age |> mutate(District=factor(district,levels=district_order)) |> arrange(District) |> transmute(District=as.character(District),Age=age_label,Rows=n)
-safe_table(av,"[Data-Supported] List rows by district and age. Source and grain: agency list, district-level rows.")
-sv <- list_sex |> mutate(District=factor(district,levels=district_order)) |> arrange(District) |> transmute(District=as.character(District),Sex=sex_label,Rows=n)
-safe_table(sv,"[Data-Supported] List rows by district and recorded sex. Source and grain: agency list, district-level rows.")
-a30 <- read_web("list_age_18_30_sensitivity.csv") |> transmute(District=district,`Rows aged 18–30`=rows_18_30,Women=women_18_30,Men=men_18_30,`Sex missing`=sex_missing_18_30)
-safe_table(a30,"[Data-Supported] 18–30 sensitivity only. Source and grain: agency list, district-level rows.")
-```
-
-[Data-Supported] The age-by-sex cross-tab is suppressed within each district because one or more cells fall below `MIN_CELL = 5`; district-wide complementary suppression prevents recovery from the age and sex margins.
-
-```{r}
-#| label: fig-list-location
-#| fig-alt: "Stacked horizontal bars showing shares with both location fields, village only, kecamatan only, or neither; suppressed cells are blank."
-lp <- list_locations |> mutate(district=factor(district,levels=rev(district_order)),location=factor(location,levels=c("Neither","Kecamatan only","Village only","Both")))
-add_alt(plot_ly(lp,x=~share,y=~district,type="bar",orientation="h",color=~location,text=~ifelse(is.na(share),"Suppressed",percent(share,.1)),
-  hovertemplate="%{y}<br>%{fullData.name}: %{text}<extra></extra>") |> layout(barmode="stack",xaxis=list(title="Share of rows",tickformat=".0%",range=c(0,1)),yaxis=list(title="District")) |> config(plotly_config),
-  "Stacked horizontal bars showing shares with both location fields, village only, kecamatan only, or neither; suppressed cells are blank.")
-```
-
-[Data-Supported] Source and grain: agency list, district-level rows. Location values come from group profiles, not verified residences. Small cells receive complementary suppression.
-
-```{r}
-gv <- list_groups |> mutate(District=factor(district,levels=district_order)) |> arrange(District) |> transmute(District=as.character(District),
-  `Groups with a label`=groups,`Rows with group label`=assigned,`Top 1 group share`=percent(top1_share,.1),`Top 3 groups share`=percent(top3_share,.1),`Top 5 groups share`=percent(top5_share,.1))
-safe_table(gv,"[Data-Supported] Group concentration with group names omitted. Source and grain: agency list, district-level groups.")
-```
-
-[Data-Supported] Placeholder-group counts are unavailable because the workbook has no documented placeholder indicator and a reproducible rule matching the supplied reference counts was not found.
-
-```{r}
-dv <- list_sensitivity |> mutate(District=factor(district,levels=district_order)) |> arrange(District) |> transmute(District=as.character(District),
-  `Workbook rows`=all_rows,`After flagged duplicates excluded`=after_duplicate_flags,`Flagged duplicates`=possible_duplicates)
-safe_table(dv,"[Data-Supported] Duplicate-flag sensitivity. Source and grain: agency list, district-level rows; small cells suppressed.")
-```
-
-## 3.6 List versus census
-
-[Data-Supported] Coverage ratios are unavailable because the workbook has no counted-row flag and most list kecamatan fields are blank. A future ratio must be labelled a coverage ratio, not a participation rate; list ages 18–29 and census ages 19–39 differ in definition and year.
-
-[Data-Supported] Takalar census values are not available for Laikang, Mangarabombang, Polongbangkeng Selatan, Polongbangkeng Timur, and Polongbangkeng Utara. They are **not benchmarked**, never zero. Dukcapil 2026 has all 12 Takalar kecamatan.
-
-```{r}
-safe_table(tibble(Kecamatan=c("Laikang","Mangarabombang","Polongbangkeng Selatan","Polongbangkeng Timur","Polongbangkeng Utara"),Status="not benchmarked"),
-  "[Data-Supported] Takalar census availability. Source and grain: BPS Agricultural Census 2023, kecamatan level.")
-```
-
-## 3.7 Quota feasibility
-
-```{r}
-#| label: fig-quota
-#| fig-alt: "Grouped bars comparing women aged 18–29 in the list with the planned women quota of 53 in each district."
-qp <- list_quota |> mutate(district=factor(district,levels=district_order))
-add_alt(plot_ly(qp,x=~district) |> add_bars(y=~women_18_29,name="Women, age 18–29",marker=list(color="#377eb8")) |>
-  add_bars(y=rep(53,nrow(qp)),name="Planned quota",marker=list(color="#e41a1c")) |>
-  layout(barmode="group",xaxis=list(title="District"),yaxis=list(title="People")) |> config(plotly_config),
-  "Grouped bars comparing women aged 18–29 in the list with the planned women quota of 53 in each district.")
-```
-
-```{r}
-quota_view <- list_quota |> transmute(District=district,`Women 18–29 in list`=women_18_29,
-  `Women quota`=53,`List sex missing`=percent(sex_missing_share,.1),`List age missing`=percent(age_missing_share,.1))
-safe_table(quota_view,"[Data-Supported] Quota counts and list missingness. Source and grain: agency list, district-level rows.")
-```
-
-[Data-Supported] Source and grain: agency list, district-level rows. The plan is 106 per district (53 women, 53 men; 530 total), an allocation rather than evidence of equal populations. The list is purposive and provides no inclusion probabilities. Missing age and sex limit the available pool.
-
-::: {.callout-warning}
-[Data-Supported] `analysis.qmd` proposes proportional allocation (`n_h = 530 N_h/N`), which conflicts with 106 per district. `analysis.qmd` was not changed.
-:::
-
-## 3.8 Data quality and metadata
-
-```{r}
-safe_table(qa,"[Data-Supported] BPS QA status counts. Source and grain: BPS 2023, source-table checks.")
-safe_table(qa_fail,"[Data-Supported] Failing QA rows. Source and grain: BPS 2023, source-table checks.")
-safe_table(dict_status,"[Data-Supported] Metric dictionary statuses. Source and grain: BPS metric dictionary, metric level.")
-safe_table(sources |> select(title,publisher,reference_year,url),"[Data-Supported] Source metadata. Source and grain: BPS 2023, district/kecamatan; Dukcapil 2026, village.")
-```
-
-[Data-Supported] The database has one failing QA check: TTU sheet 39 has no header row and uses generated column labels. It also has 125 warnings and 31 passes. A known Nagekeo inconsistency is Nangaroro age bands 3,710 versus total 3,713.
-
-## 3.9 What this page cannot tell you
-
-[Data-Supported] No village-level BPS census data exists here. Census 2023 and Dukcapil 2026 are different years; ratios mix years and definitions. The composition of the BPS “millennial farmer” total is undocumented; Dukcapil age-band fields are undocumented. The separate Dukcapil sex and marital layer cannot be joined safely with the available village key.
-
-[Data-Supported] The agency list is purposive and supports no population estimates or inference. It has no `Dihitung?` field, so counted status cannot be separated from workbook rows. Many list location fields are blank or come from group profiles, giving only partial geography.
-
-[Data-Supported] No spatial clustering test is run on list counts: these describe where the agency collected group-profile information, not where youth live. Census kecamatan maps are withheld until source labels and crosswalks reconcile. Later spatial statistics should use only validated rates for districts with at least 20 units (Kupang 24, TTS 29, TTU 23).
-
-```{r}
-#| label: checks
-#| code-fold: true
-#| code-summary: "Checks"
 #| results: asis
-cat("<details><summary>Checks</summary>\n\n")
-cat(knitr::kable(checks,format="html",row.names=FALSE,caption="Regression checks. Source and grain: supplied list district references and BPS Agricultural Census 2023 district totals."))
-cat("\n</details>\n")
+page_data(districts = get_districts(), subdistricts = get_subdistricts(), villages = get_villages(), sample = get_sample(),
+          towns = get_towns(), frames = get_frames(), shapes = get_shapes(), settings = get_settings())
+```
+
+```{=html}
+<script src="assets/jenggala.js"></script>
 ```

@@ -1,355 +1,79 @@
 ---
-title: "Jenggala Baseline Study"
-subtitle: "Five-district evidence snapshot for youth, gender, and agriculture"
+title: "The five districts"
+format:
+  html:
+    page-layout: custom
+    toc: false
+    css: assets/jenggala.css
+    html-table-processing: none
 ---
 
 ```{r}
 #| include: false
-library(sf)
-library(DBI)
-library(RSQLite)
-library(dplyr)
-library(tidyr)
-library(ggplot2)
-library(knitr)
-library(DT)
-library(scales)
-library(mapdeck)
-library(dotenv)
-
-if (file.exists(".env")) dotenv::load_dot_env()
-
-district_order <- c("Timor Tengah Selatan", "Timor Tengah Utara", "Kabupaten Kupang", "Nagekeo", "Takalar")
-db <- dbConnect(SQLite(), "thematic.sqlite", readonly = TRUE)
-pop_raw <- dbGetQuery(db, "SELECT KDEPUM, WADMKC, WADMKD, WADMKK, district, jumlah_penduduk, jumlah_kk, kepadatan_penduduk FROM village_data")
-pop <- pop_raw |>
-  mutate(district = recode(district, "Kupang" = "Kabupaten Kupang"), district = recode(district,
-    "Timor Tengah Selatan" = "Timor Tengah Selatan", "Timor Tengah Utara" = "Timor Tengah Utara")) |>
-  filter(district %in% c("Timor Tengah Selatan", "Timor Tengah Utara", "Kabupaten Kupang", "Nagekeo", "Takalar"))
-ag <- dbGetQuery(db, "SELECT district, district_key, category, source_file, source_sheet, source_title, source_level, metric, value_text, value_numeric FROM district_context_metrics") |>
-  mutate(district = recode(district, "Kupang" = "Kabupaten Kupang"))
-ag_kecamatan <- dbGetQuery(db, "SELECT district, kecamatan, source_sheet, source_title, source_level, metric, value_text, value_numeric FROM kecamatan_metrics") |>
-  mutate(district = recode(district, "Kupang" = "Kabupaten Kupang"))
-village_shapes <- dbGetQuery(db, "SELECT district, WADMKC, WADMKD, geometry_wkt FROM village_data WHERE geometry_wkt IS NOT NULL") |>
-  st_as_sf(wkt = "geometry_wkt", crs = 4326) |>
-  mutate(canonical_district_label = recode(district, "Kupang" = "Kabupaten Kupang"))
-dbDisconnect(db)
-
-# -------------------------
-# Remote tile configuration
-# -------------------------
-geoserver_wms_base <- Sys.getenv(
-  "JENGGALA_WMS_URL",
-  "https://stable.demo.geonode.org/geoserver/wms"
-)
-geoserver_access_token <- Sys.getenv("ACCESS_TOKEN")
-geoserver_wms <- if (nzchar(geoserver_access_token)) {
-  separator <- if (grepl("\\?", geoserver_wms_base)) "&" else "?"
-  paste0(geoserver_wms_base, separator, "access_token=", utils::URLencode(geoserver_access_token, reserved = TRUE))
-} else {
-  geoserver_wms_base
-}
-mapbox_token <- Sys.getenv("MAPBOX_TOKEN", "pk.eyJ1IjoicmZjdW5ndXQiLCJhIjoiY214ZndnNHg4MDAyNzJ4czgyMWg1OXBqYiJ9.Dz8qqPYJPazsjOdPnIEnRw")
-if (nzchar(mapbox_token)) mapdeck::set_token(mapbox_token)
-wms_layers <- c(
-  villages = Sys.getenv("JENGGALA_WMS_VILLAGES", "geonode:villages_e3bdb1dd138bc8e642658f568b2ce0ab"),
-  # GeoServer rejected geonode:subdistrict; configure the exact published
-  # layer name after checking WMS GetCapabilities.
-  subdistricts = Sys.getenv("JENGGALA_WMS_DISTRICTS", "geonode:subdistrict"),
-  roads = Sys.getenv("JENGGALA_WMS_ROADS", "geonode:osm_roads_71f53caf8e63f50def89e62ef4e495a5"),
-  rivers = Sys.getenv("JENGGALA_WMS_RIVERS", "geonode:osm_rivers"),
-  rice = Sys.getenv("JENGGALA_WMS_RICE", "geonode:lahan_baku_sawah"),
-  agricultural_land = Sys.getenv("JENGGALA_WMS_AGRICULTURAL_LAND", "geonode:pertanian_lahan_kering_2023_klhk")
-)
-
-districts <- village_shapes |>
-  st_transform(6933) |>
-  st_make_valid() |>
-  select(canonical_district_label) |>
-  group_by(canonical_district_label) |>
-  summarise(.groups = "drop")
-village_summary <- village_shapes |>
-  st_drop_geometry() |> count(canonical_district_label, name = "mapped_villages") |>
-  rename(profile_district = canonical_district_label)
-districts <- districts |> mutate(profile_district = recode(canonical_district_label,
-  "Timor Tengah Selatan" = "Timor Tengah Selatan", "Timor Tengah Utara" = "Timor Tengah Utara",
-  "Kabupaten Kupang" = "Kabupaten Kupang", "Nagekeo" = "Nagekeo", "Takalar" = "Takalar"))
-districts_m <- districts
-areas <- districts_m |> st_drop_geometry() |> mutate(area_km2 = as.numeric(st_area(districts_m)) / 1e6) |>
-  select(profile_district, area_km2)
-pop_summary <- pop |> group_by(district) |> summarise(village_records = n(), population_records = sum(!is.na(jumlah_penduduk)),
-  households_records = sum(!is.na(jumlah_kk)), population = sum(jumlah_penduduk, na.rm = TRUE),
-  households = sum(jumlah_kk, na.rm = TRUE), .groups = "drop") |>
-  left_join(areas, by = c("district" = "profile_district")) |>
-  mutate(population = if_else(population_records == 0, NA_real_, population),
-    households = if_else(households_records == 0, NA_real_, households),
-    recorded_population_per_km2 = population / area_km2)
-geo_summary <- districts_m |> select(profile_district) |>
-  left_join(village_summary, by = "profile_district") |>
-  left_join(pop_summary, by = c("profile_district" = "district")) |>
-  mutate(mapped_villages = replace_na(mapped_villages, 0L))
-ag_categories <- c("Tanaman Pangan/Food Crop", "Padi/Paddy", "Palawija/Secondary Food Crops",
-  "Hortikultura/Horticulture", "Perkebunan/Estate Crop", "Peternakan/Livestock",
-  "Perikanan/Fishery", "Budi Daya Ikan/Aquaculture")
-ag_availability <- ag |> filter(category %in% ag_categories) |>
-  distinct(category, district) |> count(category, name = "districts_with_records") |>
-  mutate(category = factor(category, levels = ag_categories)) |> arrange(category)
-ag_table <- ag |> filter(category %in% ag_categories, source_sheet == "agr_hh_corporation_subsector",
-  source_level == "District", metric == "Agricultural_Households") |>
-  select(category, district, value_numeric) |>
-  distinct() |> pivot_wider(names_from = district, values_from = value_numeric)
-ag_titles <- ag |> filter(category %in% ag_categories, source_sheet == "agr_hh_corporation_subsector",
-  source_level == "District", metric == "Agricultural_Households") |>
-  distinct(district, source_title) |> arrange(factor(district, levels = district_order))
-ag_value <- function(category_name, district_name) {
-  row <- ag_table[ag_table$category == category_name, , drop = FALSE]
-  if (nrow(row) != 1 || !district_name %in% names(row)) return(NA_real_)
-  row[[district_name]][[1]]
+# Every figure on this page is queried from data/jenggala.sqlite
+source("R/site_data.R")
+D <- get_districts()
+rownames(D) <- D$id
+miss <- D[D$nopop > 0, ]
+no_pop <- paste(miss$nopop, "in", miss$n, collapse = ", ")
+field_notes <- read.csv("data/web/field_notes.csv", stringsAsFactors = FALSE)
+field_notes$what_stands_out <- gsub("{{takalar_fishery}}", pct(D["takalar", "c_fish"] / D["takalar", "c_ahh"]), field_notes$what_stands_out, fixed = TRUE)
+field_notes$what_stands_out <- gsub("{{nagekeo_livestock}}", pct(D["nagekeo", "c_live"] / D["nagekeo", "c_ahh"]), field_notes$what_stands_out, fixed = TRUE)
+field_notes$what_stands_out <- gsub("{{tts_smallholder}}", pct(D["tts", "c_gurem"] / D["tts", "c_land"]), field_notes$what_stands_out, fixed = TRUE)
+field_table <- function(x) {
+  rows <- paste0("<tr><th scope=\"row\">", x$district, "</th><td>", x$what_stands_out,
+                 "</td><td>", x$what_it_means, "</td></tr>", collapse = "\n")
+  paste0("<div class=\"scroll\"><table><thead><tr><th scope=\"col\">District</th><th scope=\"col\">What stands out</th></tr></thead><tbody>", rows, "</tbody></table></div>")
 }
 ```
 
-<!-- The five project districts span parts of **South Sulawesi and East Nusa Tenggara**. -->
-
-## Understanding the Jenggala landscape
-
-```{r}
-#| label: fig-landscape
-#| fig-cap: "Project boundaries and landscape layers."
-#| echo: false
-map <- mapdeck::mapdeck(
-  style = mapdeck::mapdeck_style("light"), location = c(121.5, -8.1), zoom = 4.4,
-  pitch = 0, height = "650px"
-)
-
-# WMS images are requested by the browser only for visible map tiles. Configure
-# JENGGALA_WMS_URL and the matching layer names in the render environment.
-wms_configuration <- list(url = geoserver_wms, layers = as.list(wms_layers))
-map <- htmlwidgets::onRender(map, "function(el, x, cfg) {
-  if (!cfg.url || !Object.values(cfg.layers).some(Boolean)) return;
-  const deckMap = window[el.id + 'map'];
-  if (!deckMap || typeof deckMap.getMapboxMap !== 'function') return;
-  const addWms = function() {
-    const map = deckMap.getMapboxMap();
-    const endpoint = new URL(cfg.url, window.location.href);
-    const controls = document.createElement('div');
-    controls.className = 'mapboxgl-ctrl mapboxgl-ctrl-group';
-    Object.entries(cfg.layers).forEach(([key, layerName]) => {
-      if (!layerName) return;
-      const sourceId = 'jenggala-wms-' + key;
-      const layerId = 'jenggala-wms-layer-' + key;
-      const params = new URLSearchParams(endpoint.search);
-      params.set('service', 'WMS');
-      params.set('version', '1.1.1');
-      params.set('request', 'GetMap');
-      params.set('layers', layerName);
-      params.set('styles', '');
-      params.set('format', 'image/png');
-      params.set('transparent', 'true');
-      params.set('srs', 'EPSG:3857');
-      params.set('width', '256');
-      params.set('height', '256');
-      params.delete('bbox');
-      const tiles = endpoint.origin + endpoint.pathname + '?' + params.toString() +
-        '&bbox={bbox-epsg-3857}';
-      if (!map.getSource(sourceId)) {
-        map.addSource(sourceId, {
-          type: 'raster', tiles: [tiles], tileSize: 256,
-          attribution: 'Geoserver WMS'
-        });
-        map.addLayer({id: layerId, type: 'raster', source: sourceId,
-          layout: {visibility: key === 'villages' ? 'visible' : 'none'},
-          paint: {'raster-opacity': 0.82}});
-      }
-      const label = document.createElement('label');
-      label.style.cssText = 'display:block;padding:5px 9px;white-space:nowrap;font:12px sans-serif;';
-      const checkbox = document.createElement('input');
-      checkbox.type = 'checkbox';
-      checkbox.checked = key === 'villages';
-      checkbox.setAttribute('aria-label', key + ' WMS overlay');
-      checkbox.addEventListener('change', () => map.setLayoutProperty(layerId, 'visibility', checkbox.checked ? 'visible' : 'none'));
-      label.appendChild(checkbox);
-      const layerLabels = {villages: 'Village boundaries', subdistricts: 'Subdistricts', roads: 'Roads',
-        rivers: 'Rivers', agricultural_land: 'Agricultural land', rice: 'Rice fields',};
-      label.appendChild(document.createTextNode(' ' + layerLabels[key]));
-      controls.appendChild(label);
-    });
-    if (controls.childElementCount) map.addControl({onAdd: () => controls, onRemove: () => controls.remove()}, 'top-left');
-  };
-  if (deckMap.getMapboxMap().isStyleLoaded()) addWms();
-  else deckMap.getMapboxMap().once('load', addWms);
-}", data = wms_configuration)
-map
-```
-
-The districts occupy different island settings: Takalar is in South Sulawesi; the other four are in East Nusa Tenggara.
-
-```{r}
-#| echo: false
-geo_summary |> st_drop_geometry() |> select(profile_district, mapped_villages) |>
-  arrange(factor(profile_district, levels = district_order)) |>
-  kable(col.names = c("District", "Mapped village features"), caption = "Administrative coverage in the validated boundary file")
-```
-
-## People and settlements
-
-Across the five project districts it contains **`r scales::comma(sum(pop_summary$population, na.rm = TRUE))` recorded residents** and **`r scales::comma(sum(pop_summary$households, na.rm = TRUE))` recorded households**.
-
-```{r}
-#| label: fig-population
-#| fig-cap: "Population and households summed from available ecords. Missing records are excluded from the bars and shown in the table below."
-#| echo: false
-pop_plot <- pop_summary |> mutate(district = factor(district, levels = rev(district_order))) |>
-  select(district, population, households) |> pivot_longer(-district, names_to = "measure", values_to = "value") |>
-  mutate(measure = recode(measure, population = "Recorded population", households = "Recorded households")) |>
-  ggplot(aes(value, district, fill = measure)) + geom_col(position = "dodge", width = .68, na.rm = TRUE) +
-  scale_x_continuous(labels = label_comma()) + scale_fill_manual(values = c("Recorded population" = "#176b78", "Recorded households" = "#d5833e")) +
-  labs(x = "People or households in five districts", y = NULL, fill = NULL) +
-  theme_minimal(base_size = 12) + theme(legend.position = "top", panel.grid.major.y = element_blank())
-pop_plot
+```{=html}
+<div class="jg">
+<section class="band sea"><div class="in">
+<h1>Rice country in Takalar, mixed dryland on Timor</h1>
+<p class="lead">Paddy fields cover `r pct(D["takalar", "paddy"] / D["takalar", "ha"])` of Takalar. In Timor Tengah Selatan they cover `r pct(D["tts", "paddy"] / D["tts", "ha"])`, and most farmland is crops mixed with trees and shrubs. Each district needs its own reading before fieldwork starts.</p>
+<p class="wait note">Loading the maps…</p>
+<div class="maps"><div id="m-timor"></div><div><div><h3>Nagekeo, Flores</h3><div id="m-nagekeo"></div></div><div><h3>Takalar, South Sulawesi</h3><div id="m-takalar"></div></div></div></div>
+<ul class="key"><li><i style="background:var(--paddy)"></i>Paddy fields, 2024</li><li><i style="background:var(--dry)"></i>Dryland farming, 2023</li><li><i style="background:var(--mixed)"></i>Mixed dryland farming, 2023</li><li><i style="background:var(--land)"></i>Not mapped as farmland</li></ul>
+<p class="note" style="margin-top:8px">The three maps use different scales. Where layers overlap, paddy is drawn on top.</p>
+</div></section>
+<section class="band"><div class="in">
+<h2>The `r words(nrow(D))` districts side by side</h2>
+<p>Takalar is small, dense and more than half farmland. The other four are large and thinly settled, so travel between villages takes longer.</p>
+<div class="scroll"><table><thead><tr><th scope="col">District</th><th scope="col" class="n">Subdistricts</th><th scope="col" class="n">Villages</th><th scope="col" class="n">Residents</th><th scope="col" class="n">Area (km²)</th><th scope="col">Farmland by type</th><th scope="col" class="n">Farmland share</th><th scope="col" class="n">Paddy (ha)</th></tr></thead><tbody id="t-dist"></tbody></table></div>
+<p class="note" style="margin-top:10px">* Some villages have no population record (`r no_pop`), so these totals are too low. In the bars, land mapped as both paddy and dryland is counted in both parts; the share column counts it once.</p>
+</div></section>
+<section class="band" style="background:#fff"><div class="in">
+<h2>What farm households grow and keep</h2>
+<p>The five most common products in each district. Each bar shows the number of farms with that product, compared with the number of farm households.</p>
+<div class="five" id="b-top"></div>
+<h3 style="margin-top:32px">Share of farm households in each activity</h3>
+<div class="scroll"><table><thead><tr><th scope="col">District</th><th scope="col" class="n">Farm households</th><th scope="col" class="n">Food crops</th><th scope="col" class="n">Horticulture</th><th scope="col" class="n">Estate crops</th><th scope="col" class="n">Livestock</th><th scope="col" class="n">Fishery</th></tr></thead><tbody id="t-farm"></tbody></table></div>
+<p class="note" style="margin-top:10px">A household can do several of these, so the shares add up to more than 100%.</p>
+</div></section>
+<section class="band"><div class="in">
+<h2>Who farms</h2>
+<p>The census mostly counts the person who runs the farm. Young family workers and women who farm alongside a husband or parent are largely missing from these figures, which is one reason the survey lists young people village by village.</p>
+<div class="two">
+<div><h3>Farmers aged 19–39</h3><div id="b-young"></div></div>
+<div><h3>Women among farmers aged 19–39</h3><div id="b-women"></div><p class="note">Bars run from 0 to 30%.</p></div>
+<div><h3>Farm managers aged 15–34</h3><div id="b-m15"></div><p class="note">Share of all farm managers. Bars run from 0 to 30%.</p></div>
+<div><h3>Smallholder (gurem) households</h3><div id="b-gurem"></div><p class="note">Share of land-using farm households with less than half a hectare. Bars run from 0 to 100%.</p></div>
+</div></div></section>
+<section class="band sea"><div class="in">
+<h2>What to expect in the field</h2>
+`r field_table(field_notes)`
+<p style="margin-top:20px"><a href="descriptive.html">Look up any subdistrict or village</a>, or see <a href="analysis.html">how the sample is drawn</a>.</p>
+</div></section>
+</div>
 ```
 
 ```{r}
-#| echo: false
-pop_summary |> mutate(district = factor(district, levels = district_order),
-  recorded_population_per_km2 = round(recorded_population_per_km2, 1)) |> arrange(district) |>
-  select(district, village_records, population_records, population, households_records, households, area_km2, recorded_population_per_km2) |>
-  kable(col.names = c("District", "Village rows", "Rows with population", "Population sum", "Rows with households", "Household sum", "Area (km²)", "Recorded population / km²"),
-    digits = 1, caption = "Coverage and district summaries. Density divides available population by validated district area; it is partial where population records are missing.")
+#| results: asis
+page_data(districts = D, products = get_products(), frames = get_frames(), shapes = get_shapes(c("subdistrict", "district")),
+          subdistricts = get_subdistricts())
 ```
 
-Population totals vary across districts, while the number of records with population also varies.
-
-## Agricultural landscapes and livelihoods
-
-The tables below show Kecamatan-level agricultural statistics from the 2023 Census of Agriculture. Choose a district to view its available figures. Table titles are retained from the source worksheets; metrics remain as reported by each source table. Numeric values use comma thousands separators. Repeated Kecamatan entries in the source are shown separately and labeled by entry order.
-
-<label for="ag-district-select"><strong>District</strong></label>
-<select id="ag-district-select" aria-label="Choose district for agricultural tables">
-  <option>Timor Tengah Selatan</option>
-  <option>Timor Tengah Utara</option>
-  <option selected>Kabupaten Kupang</option>
-  <option>Nagekeo</option>
-  <option>Takalar</option>
-</select>
-
-```{r}
-#| echo: false
-table_patterns <- c(
-  "2.1.2" = "^(Tabel|Table)[[:space:]]*2\\.1\\.2([[:space:]]|$)",
-  "2.1.4" = "^(Tabel|Table)[[:space:]]*2\\.1\\.4([[:space:]]|$)",
-  "3.1" = "^(Tabel|Table)[[:space:]]*3\\.1([[:space:]]|$)",
-  "3.2" = "^(Tabel|Table)[[:space:]]*3\\.2([[:space:]]|$)",
-  "6.1.1" = "^(Tabel|Table)[[:space:]]*6\\.1\\.1([[:space:]]|$)"
-)
-district_panels <- lapply(seq_along(district_order), function(district_index) {
-  district_name <- district_order[[district_index]]
-  district_key_id <- paste0("district-panel-", district_index)
-  district_data <- ag_kecamatan |> filter(district == district_name, source_level == "Kecamatan")
-  panel_content <- list()
-  for (table_no in names(table_patterns)) {
-    table_data <- district_data |> filter(grepl(table_patterns[[table_no]], source_title, ignore.case = TRUE))
-    if (!nrow(table_data)) {
-      panel_content[[length(panel_content) + 1]] <- htmltools::tags$p(
-        "No matching Kecamatan-level records were found for this district."
-      )
-      next
-    }
-    table_title <- table_data |> distinct(source_title) |> slice(1) |> pull(source_title)
-    display_rows <- table_data |>
-      mutate(display_value = if_else(
-        !is.na(value_numeric),
-        format(value_numeric, big.mark = ",", decimal.mark = ".", scientific = FALSE, trim = TRUE, digits = 15),
-        value_text
-      )) |>
-      group_by(kecamatan, metric) |> mutate(source_entry = row_number()) |> ungroup() |>
-      group_by(kecamatan) |> mutate(has_multiple_entries = max(source_entry) > 1) |> ungroup() |>
-      mutate(kecamatan_display = if_else(
-        has_multiple_entries,
-        paste0(kecamatan, " (entry ", source_entry, ")"),
-        kecamatan
-      ))
-    display_data <- display_rows |>
-      select(kecamatan = kecamatan_display, metric, source_entry, display_value) |>
-      pivot_wider(id_cols = c(kecamatan, source_entry), names_from = metric, values_from = display_value) |>
-      select(-source_entry) |> arrange(kecamatan)
-    panel_content[[length(panel_content) + 1]] <- htmltools::tags$p(
-      htmltools::tags$strong(table_title)
-    )
-    panel_content[[length(panel_content) + 1]] <- DT::datatable(
-      display_data,
-      rownames = FALSE,
-      options = list(pageLength = 10, lengthMenu = c(10, 25, 50), scrollX = TRUE)
-    )
-  }
-  panel_args <- c(list(
-    id = district_key_id,
-    class = "ag-district-panel",
-    `data-district` = district_name
-  ), panel_content)
-  do.call(htmltools::tags$div, panel_args)
-})
-htmltools::tagList(district_panels)
+```{=html}
+<script src="assets/jenggala.js"></script>
 ```
-
-<script>
-document.addEventListener("DOMContentLoaded", function () {
-  const select = document.getElementById("ag-district-select");
-  const panels = document.querySelectorAll(".ag-district-panel");
-  function showDistrict() {
-    panels.forEach(panel => {
-      panel.hidden = panel.dataset.district !== select.value;
-    });
-  }
-  select.addEventListener("change", showDistrict);
-  showDistrict();
-});
-</script>
-
-The district-level category comparison below uses a separate district-context measure. Its values are household counts as defined by that source sheet; households can appear in more than one category, so categories must not be added to estimate unique agricultural households. Missing entries mean no matching record was found, not zero.
-
-```{r}
-#| echo: false
-ag_availability |> mutate(category = as.character(category)) |>
-  kable(col.names = c("Agricultural category", "Districts with at least one record"),
-    caption = "Coverage of the selected agricultural categories in district_context_metrics")
-```
-
-The eight requested categories are represented unevenly. The selected source-sheet measure is present for only a subset of districts and categories; values from other sheets may use different definitions or reference years and are not silently combined here. The available evidence describes counts of agricultural households as defined in source tables. It does not measure production, cultivated area, productivity, income, or the number of unique households across subsectors.
-
-<!-- Among the three districts with matched values in this source-sheet series, the paddy category count is `r scales::comma(ag_value("Padi/Paddy", "Takalar"))` for Takalar, `r scales::comma(ag_value("Padi/Paddy", "Kabupaten Kupang"))` for Kabupaten Kupang, and `r scales::comma(ag_value("Padi/Paddy", "Nagekeo"))` for Nagekeo. Livestock category counts are `r scales::comma(ag_value("Peternakan/Livestock", "Kabupaten Kupang"))`, `r scales::comma(ag_value("Peternakan/Livestock", "Nagekeo"))`, and `r scales::comma(ag_value("Peternakan/Livestock", "Takalar"))`, respectively. -->
-
-<!-- ## Five district profiles -->
-
-<!-- ```{r}
-#| echo: false
-district_profiles <- geo_summary |> st_drop_geometry() |>
-  mutate(district = profile_district) |> left_join(
-    ag |> filter(category %in% ag_categories, source_sheet == "agr_hh_corporation_subsector",
-      source_level == "District", metric == "Agricultural_Households") |>
-      distinct(district) |> mutate(ag_household_measure_available = "Yes"), by = "district") |>
-  mutate(ag_household_measure_available = replace_na(ag_household_measure_available, "No matched record"),
-    district = factor(district, levels = district_order)) |> arrange(district) |>
-  select(district, mapped_villages, population, population_records, households, ag_household_measure_available)
-district_profiles |> kable(col.names = c("District", "Mapped villages", "Recorded population", "Rows with population", "Recorded households", "Selected agriculture measure"),
-  digits = 0, caption = "Consistent evidence snapshot across the five districts")
-``` -->
-
-<!-- 
-## What the evidence means for Jenggala
-
-**Observed evidence:** validated boundaries cover all five districts; mapped roads provide an incomplete picture of transport infrastructure; village population and household values have missing records and no explicit reference year; the selected agricultural household measure is unevenly reported.
-
-**Program implications to test:**
-
-- **Youth economic empowerment and leadership:** collect age-disaggregated livelihood, skills, aspiration, and decision-making evidence directly. Population totals cannot serve as a youth denominator.
-- **Young women's participation and inclusion:** establish sex- and age-disaggregated participation baselines, document barriers to voice and resources, and track who influences local agricultural decisions.
-- **Climate-smart agriculture and diversification:** assess locally relevant crops, livestock, water access, seasonal hazards, practices, and market pathways before selecting interventions. Road or river presence alone is not an access measure.
-- **Institutional strengthening:** agree a shared indicator dictionary, source year, geographic identifiers, and missing-data protocol with district partners so future comparisons are interpretable.
-
-These are research and design implications, not causal conclusions from the current descriptive sources. Program choices should follow consultation and baseline measurements that directly address these questions. -->
-
-## Sources and methods
-
-Villages and districts are from the <a href="https://www.indonesia-geospasial.com/2026/09/download-data-shp-batas-administrasi-se.html">Indonesia Geospasial</a> dataset. Roads and rivers are from the OpenStreetMap. Population obtained from the Ministry of Home Affairs <a href="https://gis.dukcapil.kemendagri.go.id/peta/">Dukcapil</a>. Paddy rice fields are from the Ministry of Agriculture.
-The database was created by merging multiple source workbooks, sheets, and metrics into a single table with consistent column names.
-Meanwhile, all the agricultural data were obtained from the Census of Agriculture 2023 <a href="https://sensus.bps.go.id/publikasi/index/st2023?wilayah=312&search=&page=2&per-page=10#">Central Statistics Agency</a> and processed into a single table with consistent column names. The agricultural data are not complete for all districts or categories, and the source workbooks do not always specify reference years. The evidence is descriptive, not causal, and should be interpreted as a baseline orientation rather than a definitive ranking of conditions.
