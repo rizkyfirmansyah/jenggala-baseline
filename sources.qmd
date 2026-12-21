@@ -30,7 +30,7 @@ isl <- q("SELECT farmers_19_39, crop_livestock_households FROM census WHERE cens
 <tr><th scope="row">Village boundaries</th><td>Codes matched to Kemendagri 2025</td><td>Village</td><td>Maps and areas</td><td>Simplified for display. Areas were measured on the full outlines.</td></tr>
 <tr><th scope="row">Landslide index, inaRISK (BNPB)</th><td>Not stated</td><td>Road pieces of up to 100 m</td><td>Landslide risk along roads</td><td>Only rated pieces are in the layer. Takalar has almost none. A gap is not a sign of safety.</td></tr>
 <tr><th scope="row">Roads and towns, OpenStreetMap</th><td>Not stated</td><td>Road</td><td>Road map, distance to town</td><td>`r Words(N$towns)` towns. Kota Kupang and Makassar are not included.</td></tr>
-<tr><th scope="row">Agency list of candidates</th><td>Not stated</td><td>Person</td><td>Marking villages where some names are known</td><td>No personal details are used on the pages built from these figures.</td></tr>
+<tr><th scope="row">Plan list of candidates</th><td>Not stated</td><td>Person</td><td>Marking villages where some names are known</td><td>No personal details are used on the pages built from these figures.</td></tr>
 </tbody></table></div></div></section>
 <section class="band" style="background:#fff"><div class="in"><div class="two">
 <div><h2>Terms</h2>

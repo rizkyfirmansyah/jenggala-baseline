@@ -363,7 +363,7 @@ def run(check=False):
          "Kept in (include.csv)" if r["kept"] and not r.get("out") else "Left out" if r.get("out") == "risk" else "Left out by hand"] for r in caught])
     write_csv("selected_villages.csv", [["district", "no", "subdistrict", "village", "village_id", "names_come_from", "interviews", "women", "men", "selection_chance",
                                          "latitude", "longitude", "backup_village", "backup_subdistrict", "backup_id"]] + [
-        [q["r"]["district"], q["o"], q["r"]["subdistrict"], q["r"]["village"], q["r"]["village_id"], "Agency list" if q["source"] == "agency" else "Village listing",
+        [q["r"]["district"], q["o"], q["r"]["subdistrict"], q["r"]["village"], q["r"]["village_id"], "Plan list" if q["source"] == "agency" else "Village listing",
          q["t"], q["w"], q["m"], f"{q['r']['p']:.6f}", q["r"]["latitude"], q["r"]["longitude"], *([q["b"]["village"], q["b"]["subdistrict"], q["b"]["village_id"]] if q["b"] else ["", "", ""])] for q in flat])
     print("Saved in the database. The website shows this sample when it is next rendered.")
     return s, rows, flat, left_out, caught
