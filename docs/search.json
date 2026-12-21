@@ -1,0 +1,72 @@
+[
+  {
+    "objectID": "kobo-tracking.html",
+    "href": "kobo-tracking.html",
+    "title": "Enumerator Assignments & Survey Tracking",
+    "section": "",
+    "text": "This dashboard brings together the assignments in the field workbook, Kobo interview submissions, and non-response records. The summary below is refreshed when this Quarto page is rendered. The linked Jenggala field tracker is the working source of truth for current respondent-level assignments and follow-up; access to it should be limited to the field team."
+  },
+  {
+    "objectID": "kobo-tracking.html#current-progress",
+    "href": "kobo-tracking.html#current-progress",
+    "title": "Enumerator Assignments & Survey Tracking",
+    "section": "Current progress",
+    "text": "Current progress\nLast refreshed: 21 Dec 2026, 22:58 WIB\nWorking tracker: Open the Jenggala field tracker\n\n\n530assigned in the main sample\n\n\n0completed interviews\n\n\n530still to complete\n\n\n0overdue follow-ups\n\n\n0open non-responses\n\n\n9submissions with an ID problem\n\n\n53listing names needed soon\n\n\n\nBy today, 0 interviews were planned and 0 are completed. An interview with an approved replacement counts as completed. “Still to complete” includes upcoming interviews and logged non-responses. Use the tables below to see where follow-up is needed."
+  },
+  {
+    "objectID": "kobo-tracking.html#is-the-work-on-schedule",
+    "href": "kobo-tracking.html#is-the-work-on-schedule",
+    "title": "Enumerator Assignments & Survey Tracking",
+    "section": "Is the work on schedule?",
+    "text": "Is the work on schedule?\nCompare the two lines. If the completed line stays below the planned line for more than a day or two, move enumerators or extend the dates."
+  },
+  {
+    "objectID": "kobo-tracking.html#where-interviews-stand",
+    "href": "kobo-tracking.html#where-interviews-stand",
+    "title": "Enumerator Assignments & Survey Tracking",
+    "section": "Where interviews stand",
+    "text": "Where interviews stand\nThis chart groups assignments by their current status. “Overdue” means the planned date has passed and no completion or non-response was matched. A logged non-response is shown separately so supervisors can review its disposition."
+  },
+  {
+    "objectID": "kobo-tracking.html#progress-by-district",
+    "href": "kobo-tracking.html#progress-by-district",
+    "title": "Enumerator Assignments & Survey Tracking",
+    "section": "Progress by district",
+    "text": "Progress by district\nUse this comparison to spot districts with a growing follow-up queue. Percent complete is completed interviews divided by assigned interviews. “Ahead or behind” compares completed interviews with the number planned by today."
+  },
+  {
+    "objectID": "kobo-tracking.html#agency-names-and-village-listings",
+    "href": "kobo-tracking.html#agency-names-and-village-listings",
+    "title": "Enumerator Assignments & Survey Tracking",
+    "section": "Agency names and village listings",
+    "text": "Agency names and village listings\nThe two groups need separate attention. Agency villages can run out of names, and listing villages cannot start until their listing is finished."
+  },
+  {
+    "objectID": "kobo-tracking.html#daily-plan-and-enumerator-workload",
+    "href": "kobo-tracking.html#daily-plan-and-enumerator-workload",
+    "title": "Enumerator Assignments & Survey Tracking",
+    "section": "Daily plan and enumerator workload",
+    "text": "Daily plan and enumerator workload\nThese summaries show assignment volumes without displaying respondent IDs, addresses, or interview records on the website. Open the private tracker for the actual respondent lists and follow-up details."
+  },
+  {
+    "objectID": "kobo-tracking.html#what-each-tracker-tab-is-for",
+    "href": "kobo-tracking.html#what-each-tracker-tab-is-for",
+    "title": "Enumerator Assignments & Survey Tracking",
+    "section": "What each tracker tab is for",
+    "text": "What each tracker tab is for\n\n\n\n\n\n\n\n\nTracker tab\nUse it to\nMain fields\n\n\n\n\nEnumerator_Assignments\nGive each enumerator their approved daily list.\nDate, enumerator, sample ID, village, subdistrict, and slot.\n\n\nDaily_Progress\nSee, day by day, whether each district is ahead or behind.\nPlanned and completed interviews, per day and added up.\n\n\nOngoing_Results\nMonitor progress and identify overdue work or non-response.\nAssignment details, matched Kobo submission, and plain-language status.\n\n\nReserve_Suggestions\nReview the next possible replacement after a logged non-response.\nOriginal sample, disposition, and one candidate of the same sex.\n\n\nVillage_Progress\nSee which villages still need interviews, and get the counts for the weights.\nTargets and completed interviews for women and men.\n\n\nUnmatched_IDs\nCorrect submissions with a missing, repeated or unknown ID.\nProblem, ID as typed, and Kobo record.\n\n\n\nAll six tabs are rewritten on every successful render, so do not type in them. After a listing, fill in the yellow cells in the Main_Sample sheet of the workbook in Google Drive. Once names have been added there, do not replace that file with a newly made workbook. Keep respondent-level tracker access restricted to the team members who need it."
+  },
+  {
+    "objectID": "kobo-tracking.html#how-assignments-and-statuses-are-calculated",
+    "href": "kobo-tracking.html#how-assignments-and-statuses-are-calculated",
+    "title": "Enumerator Assignments & Survey Tracking",
+    "section": "How assignments and statuses are calculated",
+    "text": "How assignments and statuses are calculated\nThe assignments come from the Main_Sample sheet of the field workbook made by scripts/make_workbook.py, and the possible replacements from its Replacements sheet. It gives each enumerator four respondents of their own gender per day and visits villages in a short order. The enumerators and the first day are set in this page’s hidden setup chunk; the script reads them from here.\nThe pipeline reads the main-survey sample ID from Kobo’s other_remarks field, and the non-response sample ID from original_sample_id. The ID is expected to look like KUPANG-CP-0004 (agency list) or KUPANG-LS-0004 (village listing). A matched interview is marked Completed. If the person was replaced with approval and the replacement has been interviewed under their own ID, it is marked Completed by replacement. Otherwise, a matched non-response is shown for follow-up or as replacement approved. Other assignments are labeled before pilot, pilot/pre-main-fieldwork, overdue, scheduled today, or upcoming using the Jakarta date at render time.\nSubmissions with an unknown ID are not counted. They are listed in the private Unmatched_IDs tab with the reason, together with repeated IDs. Only the first submission with an ID counts, so check repeated ones in Kobo before making a final field decision."
+  },
+  {
+    "objectID": "kobo-tracking.html#checks-before-sharing-the-daily-plan",
+    "href": "kobo-tracking.html#checks-before-sharing-the-daily-plan",
+    "title": "Enumerator Assignments & Survey Tracking",
+    "section": "Checks before sharing the daily plan",
+    "text": "Checks before sharing the daily plan\n\nConfirm the refresh time and that the latest Kobo submissions are included.\nClear the Unmatched_IDs tab first: a mistyped ID makes a finished interview look overdue.\nCheck that listings are finished before their target dates.\nReview overdue assignments and non-responses with the field supervisor.\nConfirm replacements against the approved sampling protocol before assigning a reserve.\nRemember that batches use calendar days and do not account for travel time, holidays, or enumerator availability.\nKeep respondent-level rows in the access-controlled tracker, not in screenshots or public copies of this page."
+  }
+]
