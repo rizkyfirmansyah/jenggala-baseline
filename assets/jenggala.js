@@ -262,7 +262,9 @@ function start(D, G, T) {
 
   /* ---------- Sampling page ---------- */
   if ($('s-map')) {
-    let d = 'takalar';
+    let d = D.districts.some(q => q.id === 'takalar') ? 'takalar' : D.districts[0]?.id;
+    $('s-d').innerHTML = D.districts.map(q => `<option value="${esc(q.id)}">${esc(q.n)}</option>`).join('');
+    $('s-d').value = d;
     /* the sample in use (view 0) or one of the saved draws. Through scripts/sampling_server.py the buttons can also make
        new draws and keep one; on the published site they only show the saved draws. */
     let view = 0, live = false, busy = false, KEPT = D.sample;
@@ -298,35 +300,48 @@ function start(D, G, T) {
         [0, ...K0].map(k => { const f = facts(rowsOf(k));
           return `<tr${k === view ? ' class="on"' : ''}><th scope="row" style="white-space:nowrap">${k ? 'Draw ' + k : 'In use'}</th><td class="n">${f.av}</td><td class="n">${f.A}</td><td class="n">${f.sub}</td><td class="n">${num(f.km, 1)}</td><td class="n">${num(f.far, 1)}</td>${T?.ready ? `<td class="n">${minutes(f.tt)}</td>` : ''}<td class="n">${f.same} of ${f.n}</td>` +
             `<td><button class="btn" type="button" data-k="${k}" aria-pressed="${k === view}"${k === view ? ' disabled' : ''}>${k === view ? 'Shown' : 'Show'}</button></td></tr>`; }).join('') + '</tbody>'); };
-    const controls = () => { ['s-seed', 's-new', 's-why', 's-pick'].forEach(i => $(i).disabled = !live || busy);
-      $('s-pick').disabled ||= !keys().length || stale();
-      $('s-keep').disabled = !live || busy || !view || stale(); $('s-keep').textContent = view ? `Keep draw ${view}` : 'Keep the draw shown'; };
+    let srv = {};
+    const controls = () => { const off = !live || busy;
+      ['s-seed', 's-new', 's-why', 's-push'].forEach(i => $(i).disabled = off);
+      $('s-upload').disabled = off || !srv.drive; if (!srv.drive) $('s-upload').checked = false;
+      $('s-pick').disabled = off || !keys().length || stale() || srv.fieldwork;
+      $('s-keep').disabled = off || !view || stale() || srv.fieldwork; $('s-keep').textContent = view ? `Save selection: draw ${view}` : 'Save selection'; };
     const pick = k => { view = keys().includes(k) ? k : 0; D.sample = rowsOf(view); S = new Map(D.sample.map(s => [s.id, s])); table(); top(); controls(); show(); };
-    const apply = st => { D.draws = st.draws; KEPT = st.sample; Object.assign(D.settings, st.settings); pick(view); };
-    const post = async (path, body, wait) => { busy = true; controls(); set('s-status', wait);
-      try { const r = await fetch('api/' + path, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)}), j = await r.json();
-        if (j.state) apply(j.state); set('s-status', esc(j.message) + (j.log ? `<details><summary>What the script printed</summary><pre style="white-space:pre-wrap">${esc(j.log)}</pre></details>` : ''));
-        return j; } catch (e) { set('s-status', 'The local server did not answer. Is scripts/sampling_server.py still running?'); } finally { busy = false; controls(); } };
+    const apply = st => { D.draws = st.draws; KEPT = st.sample; srv = st.server || {}; Object.assign(D.settings, st.settings); pick(view); };
+    const say = h => set('s-status', h);
+    const api = async (path, body) => { const r = await fetch('api/' + path, body ? {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)} : {cache: 'no-store'}); return [r.status, await r.json()]; };
+    const steps = j => `<ul class="s-steps">${j.steps.map(x => `<li class="${x.ok ? '' : 'no'}">${esc(x.text)}${x.log ? `<details><summary>Details</summary><pre style="white-space:pre-wrap">${esc(x.log)}</pre></details>` : ''}</li>`).join('')}</ul>`;
+    const follow = async () => { for (;;) { await new Promise(r => setTimeout(r, 1500));
+        let j; try { [, j] = await api('job'); } catch { say('The local server stopped answering. Is scripts/sampling_server.py still running?'); busy = false; controls(); return; }
+        say(`<p>${j.done ? esc(j.message) : 'Saving… this takes a few minutes while the pages are rendered.'}</p>` + steps(j));
+        if (j.done) { busy = false; if (j.ok) { say(`<p><b>${esc(j.message)}</b> The page reloads in a moment with the saved sample.</p>` + steps(j)); setTimeout(() => location.reload(), 4000); } else controls(); return; } } };
+    const save = async k => { busy = true; controls(); say('Saving…');
+      try { const [code, j] = await api('save', {draw: k, reason: $('s-why').value.trim(), push: $('s-push').checked, upload: $('s-upload').checked});
+        if (code !== 202) { say(esc(j.message)); busy = false; controls(); return; } follow(); }
+      catch { say('The local server did not answer. Is scripts/sampling_server.py still running?'); busy = false; controls(); } };
+    const what = () => ['It replaces the sample in use.', srv.workbook ? 'A new workbook is made for the field team. Names changed by hand in the old one do not carry over.' : '',
+      $('s-upload').checked ? 'The workbook on Google Drive is replaced (same link).' : '', 'The pages are rendered again.',
+      $('s-push').checked ? 'The sample files and pages are committed and pushed to GitHub, which publishes them.' : ''].filter(Boolean).join('\n');
     $('s-draws').onclick = e => { const b = e.target.closest('button[data-k]'); if (b) pick(+b.dataset.k); };
-    $('s-new').onclick = () => { const seed = $('s-seed').value.trim();
-      if (seed && !/^[1-9]\d{0,8}$/.test(seed)) { set('s-status', 'Type the seed as a whole number above 0, or leave it empty for a random one.'); return; }
-      view = 0; post('draws', {seed: seed ? +seed : null}, 'Making 10 draws…'); };
-    $('s-keep').onclick = () => { const why = $('s-why').value.trim();
-      if (!why) { set('s-status', 'Type the reason for keeping this draw first. It is saved with the draw.'); $('s-why').focus(); return; }
-      if (!confirm(`Keep draw ${view} as the sample?\n\nIt replaces the sample in use. A new workbook is made for the field team and the tracking page, and names already changed by hand in the old workbook do not carry over.`)) return;
-      const k = view; view = 0; post('keep', {draw: k, reason: why}, `Keeping draw ${k} and making the workbook…`); };
-    $('s-pick').onclick = () => { if (!confirm('Let the script choose one of the draws at random and keep it as the sample?')) return; view = 0; post('pick', {}, 'Choosing a draw at random…'); };
-    const probe = async () => { try { const r = await fetch('api/state', {cache: 'no-store'}); if (!r.ok) throw 0; const st = await r.json(); live = true; apply(st);
-        set('s-status', 'Connected to scripts/sampling_server.py on this computer. The buttons save to data/sampling and the database.'); }
-      catch { set('s-status', 'These buttons work only on your own computer: run <code>python scripts/sampling_server.py</code> and open the address it prints. Here you can still compare the saved draws.'); controls(); } };
-    $('s-d').innerHTML = each(q => `<option value="${q.id}">${esc(q.n)}</option>`);
+    $('s-new').onclick = async () => { const seed = $('s-seed').value.trim();
+      if (seed && !/^[1-9]\d{0,8}$/.test(seed)) { say('Type the seed as a whole number above 0, or leave it empty for a random one.'); return; }
+      busy = true; controls(); say('Making 10 draws…'); view = 0;
+      try { const [, j] = await api('draws', {seed: seed ? +seed : null}); if (j.state) apply(j.state); say(esc(j.message)); }
+      catch { say('The local server did not answer. Is scripts/sampling_server.py still running?'); } finally { busy = false; controls(); } };
+    $('s-keep').onclick = () => { if (!$('s-why').value.trim()) { say('Type why you chose this draw first. It is saved with it.'); $('s-why').focus(); return; }
+      if (confirm(`Save draw ${view} as the sample?\n\n${what()}`)) save(view); };
+    $('s-pick').onclick = () => { if (confirm(`Let the script choose one of the ${keys().length} draws at random and save it as the sample?\n\n${what()}`)) save(null); };
+    const probe = async () => { try { const [code, st] = await api('state'); if (code !== 200) throw 0; live = true; apply(st); $('s-choose').hidden = false;
+        say(srv.fieldwork ? '<b>Fieldwork has started, so the sample can no longer be saved here.</b> You can still compare the draws.' :
+          'Connected to scripts/sampling_server.py on this computer.' + (srv.workbook ? '' : ' It was started without --list, so saving makes no workbook.'));
+        const [, j] = await api('job'); if (j.running) { busy = true; controls(); follow(); } } catch { /* published site: the section stays hidden */ } };
     const list = () => D.sample.filter(s => V.get(s.id).d === d).sort((a, b) => a.o - b.o);
     const redraw = sized($('s-map'), w => map(DI.get(d).frame, {ks: [d], zoom: 1, img: 1, dots: 1, px: w, alt: 'Selected villages in ' + DI.get(d).n}));
     const show = () => { redraw(); const L = list(); $('s-outkey').hidden = !D.villages.some(v => v.x && v.d === d);
       $('s-table').innerHTML = `<thead><tr><th scope="col" class="n">No.</th><th scope="col">Village</th><th scope="col">Subdistrict</th><th scope="col">People come from</th><th scope="col" class="n" style="white-space:normal">Interviews</th><th scope="col" class="n">Women</th><th scope="col" class="n">Men</th><th scope="col" class="n" style="white-space:normal">Farmland share</th><th scope="col" class="n" style="white-space:normal">Km to nearest town</th><th scope="col" class="n" style="white-space:normal">Chance of selection</th><th scope="col">Backup village</th></tr></thead><tbody>` +
         L.map(s => { const v = V.get(s.id), b = V.get(s.b); return `<tr><td class="n">${s.o}</td><th scope="row">${esc(v.n)}</th><td>${esc(K.get(v.k).n)}</td><td>${s.a ? 'Agency list' : 'Village listing'}</td><td class="n">${s.t}</td><td class="n">${s.w}</td><td class="n">${s.m}</td><td class="n">${pct(v.farm / v.ha)}</td><td class="n">${num(v.near_km)}</td><td class="n">${pct(s.p)}</td><td>${b ? esc(b.n) + (b.k !== v.k ? ' (' + esc(K.get(b.k).n) + ')' : '') : 'None left'}</td></tr>`; }).join('') +
         `</tbody><tfoot><tr><td></td><th scope="row" colspan="3">Total</th><td class="n"><b>${L.reduce((q, s) => q + s.t, 0)}</b></td><td class="n"><b>${L.reduce((q, s) => q + s.w, 0)}</b></td><td class="n"><b>${L.reduce((q, s) => q + s.m, 0)}</b></td><td colspan="4"></td></tr></tfoot>`; };
-    $('s-d').onchange = e => { d = e.target.value; show(); };
+    $('s-d').onchange = e => { if (!DI.has(e.target.value)) return; d = e.target.value; show(); };
     $('s-copy').onclick = async () => { const t = [['No', 'Village', 'Village code', 'Subdistrict', 'People come from', 'Interviews', 'Women', 'Men', 'Backup village', 'Backup code'], ...list().map(s => { const v = V.get(s.id), b = V.get(s.b); return [s.o, v.n, v.id, K.get(v.k).n, s.a ? 'Agency list' : 'Village listing', s.t, s.w, s.m, b?.n || '', b?.id || '']; })].map(r => r.join('\t')).join('\n');
       try { await navigator.clipboard.writeText(t); $('s-copied').textContent = 'Copied. Paste it into a spreadsheet.'; } catch { $('s-copied').textContent = 'Copying was blocked. Select the table and copy it instead.'; } };
     hover($('s-map'), i => { if (V.get(i).x) return gone(i); const v = V.get(i), s = S.get(i); return s && `<b>${esc(v.n)}</b>, ${esc(K.get(v.k).n)}<br>${s.t} interviews: ${s.w} women, ${s.m} men<br>${s.a ? 'People on the agency list' : 'Village listing'}`; });

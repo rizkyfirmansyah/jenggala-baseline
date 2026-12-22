@@ -1,7 +1,8 @@
 name,value,meaning
-agency_share,0.60,Share of each district's interviews that go to people on the agency list (0 = none; everyone comes from a village listing)
+agency_share,0.63,Share of each district's interviews that go to people on the agency list (0 = none; everyone comes from a village listing)
 risk_limit,0.80,Leave out villages where at least this share of the rated road is high landslide risk (blank = do not use this rule)
 min_rated_km,0,Use the risk rule only where at least this many km of road have a rating
 villages_per_district,18,Villages to visit in each district
 interviews_per_district,106,Completed interviews in each district
 most_per_village,12,Most interviews in one village
+most_per_sex_per_village,8,Most women and most men in one village

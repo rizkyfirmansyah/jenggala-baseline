@@ -111,3 +111,6 @@ body:has(.jg) #quarto-content{margin:0;padding:0;max-width:none}
 .jg a.btn{color:#fff;text-decoration:none;display:inline-flex;align-items:center}
 .jg details{margin:14px 0 0}.jg summary{cursor:pointer;font-weight:600;min-height:32px}.jg summary:focus-visible{outline:3px solid var(--route)}
 .jg .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.jg .s-in{font:16px Overpass,Arial,sans-serif;min-height:44px;padding:8px 12px;border:2px solid var(--ink);background:#fff;color:var(--ink);border-radius:0}
+.jg .s-check{display:flex!important;gap:8px;align-items:center;min-height:44px}.jg .s-check input{width:20px;height:20px}
+.jg .s-steps{list-style:none;padding:0;margin:12px 0}.jg .s-steps li{margin:6px 0}.jg .s-steps li::before{content:"✓ ";font-weight:700}.jg .s-steps li.no::before{content:"✗ "}

@@ -60,21 +60,27 @@ ex <- q("SELECT v.name, v.subdistrict, d.name AS district, v.farmers_19_39 AS fa
 <li><b id="s-n-range">`r N$low`–`r N$high`</b><span>interviews per village</span><small>Never more than `r per$max`.</small></li>
 <li><b id="s-n-int">`r N$interviews`</b><span>completed interviews</span><small id="s-n-who">`r if (use_agency) paste0(ag$i, " from the agency list, ", ls$i, " from listings.")` `r N$women` women and `r N$men` men.</small></li>
 </ol></div></section>
-<section class="band" style="background:#fff" id="s-choose"><div class="in">
+<section class="band" style="background:#fff" id="s-choose" hidden><div class="in">
 <h2>Choose the sample</h2>
-<p>Each draw follows the same rules, with its own random starting points worked out from one seed number. Press <b>Show</b> to see a draw in the figures and tables on this page. The sample in use stays the same until a draw is kept.</p>
+<p>This section is on your computer only, through <code>scripts/sampling_server.py</code>. Each draw follows the same rules, with its own random starting points worked out from one seed number. Press <b>Show</b> to see a draw everywhere on this page, then <b>Save selection</b> to make it the sample.</p>
 <p class="note" id="s-drawinfo"></p>
 <div class="scroll"><table id="s-draws"></table></div>
 <p class="note" style="margin-top:10px">All five districts together. Distances are straight lines from the village to the nearest town in the project layer`r if (has_tt) ", travel times are estimates by road"`. "Same villages" counts the villages also in the sample in use.</p>
-<div class="ctl" id="s-live" style="margin-top:18px">
-<label for="s-seed">Seed<input id="s-seed" type="number" min="1" step="1" inputmode="numeric" placeholder="random" style="font:16px Overpass,Arial,sans-serif;min-height:44px;padding:8px 12px;border:2px solid var(--ink);width:9em"></label>
+<div class="ctl" style="margin-top:18px">
+<label for="s-seed">Seed<input id="s-seed" type="number" min="1" step="1" inputmode="numeric" placeholder="random" class="s-in" style="width:9em"></label>
 <button class="btn" id="s-new" type="button">Make 10 new draws</button>
-<label for="s-why">Reason for keeping<input id="s-why" type="text" maxlength="200" style="font:16px Overpass,Arial,sans-serif;min-height:44px;padding:8px 12px;border:2px solid var(--ink);width:24em;max-width:100%"></label>
-<button class="btn" id="s-keep" type="button">Keep the draw shown</button>
-<button class="btn" id="s-pick" type="button">Keep one at random</button>
 </div>
-<p id="s-status" role="status" class="note"></p>
-<details><summary>Choosing a draw fairly</summary><p style="margin-top:10px">Each draw on its own is a random sample. Picking one because of how it looks makes the sample less random, and the weights assume a single random draw. Decide the rule before you look, for example "the draw with the fewest villages more than 30 km from a town", and type it as the reason, or press <b>Keep one at random</b>. Keep a draw once, before fieldwork. Every keep is saved in <code>data/sampling/kept.csv</code> with its reason.</p></details>
+<div class="ctl">
+<label for="s-why">Why this draw<input id="s-why" type="text" maxlength="200" class="s-in" style="width:28em;max-width:100%" placeholder="The rule you decided before looking"></label>
+<label class="s-check"><input id="s-push" type="checkbox" checked> Commit and push to GitHub</label>
+<label class="s-check"><input id="s-upload" type="checkbox"> Replace the workbook on Google Drive</label>
+</div>
+<div class="ctl">
+<button class="btn" id="s-keep" type="button">Save selection</button>
+<button class="btn" id="s-pick" type="button">Save a random draw</button>
+</div>
+<div id="s-status" role="status" aria-live="polite" class="note"></div>
+<details><summary>Choosing a draw fairly</summary><p style="margin-top:10px">Each draw on its own is a random sample. Picking one because of how it looks makes the sample less random, and the weights assume a single random draw. Decide the rule before you look, for example "the draw with the fewest villages more than 30 km from a town", and type it as the reason, or press <b>Save a random draw</b>. Save once, before fieldwork. Every saved draw is listed in <code>data/sampling/kept.csv</code> with its reason. Saving is refused once fieldwork has started.</p></details>
 </div></section>
 <section class="band sea"><div class="in">
 <h2>Where the team goes</h2>

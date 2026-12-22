@@ -2,10 +2,14 @@
 JENGGALA: DRAW THE SAMPLE VILLAGES
 
 HOW TO CHANGE THE SAMPLE: edit these files in data/sampling, then run quarto render (it runs this script first).
-    settings.csv      agency share (0.70), landslide limit (0.80), villages, interviews, most per village
+    settings.csv      agency share (0.70), landslide limit (0.80), villages, interviews, most per village (12),
+                      most women and most men per village (most_per_sex_per_village, 8; 8 if the line is missing)
     exclude.csv       areas you leave out by hand. Leave "village" empty for a whole subdistrict:
                           Takalar,Kepulauan Tanakeke,,Hard to reach by boat
-    include.csv       areas you keep although the landslide rule would leave them out (same columns)
+    include.csv       villages to favour, for example the areas of the planned beneficiaries (same columns). Each one
+                      stays in although the landslide rule may catch it, and it gets a 50:50 chance in its subdistrict:
+                      when the draw lands in that subdistrict, it is as likely to land on a listed village as on any
+                      other village there. The draw stays random and every chance is known, so the weights stay right.
 To see the effect first:            python scripts/draw_sample.py --check
 
 TEN DRAWS TO CHOOSE FROM
@@ -29,7 +33,11 @@ HOW THE DRAW WORKS, in each district
        per village). They supply the agency share of the interviews, all with people on the list.
     4. Other villages are drawn with a chance in proportion to their young farmers. The team lists everyone
        eligible there and draws from that list. They supply the remaining interviews.
-    5. Women and men are kept equal over the district. If the list has too few women, the other villages take more.
+    5. Villages in include.csv: in each group, the listed villages of a subdistrict share half of the subdistrict's
+       size, the other villages the other half. Within each half, sizes keep their proportions.
+    6. No village gets more than 8 women or more than 8 men (most_per_sex_per_village), and never more than 12 in all.
+       Agency villages take at most 8 of each sex from the list; listing villages get women and men split within it.
+    7. Women and men are kept equal over the district. If the list has too few women, the other villages take more.
     If the list cannot supply its share, the missing interviews move to the other villages and the script says so.
 
 FAIR USE
@@ -91,12 +99,15 @@ def read_settings():
     s = {q["name"]: q["value"].replace(",", ".") for q in read_csv("settings.csv")[1]}
     try:
         out = {"agency_share": float(s["agency_share"]), "risk_limit": float(s["risk_limit"]) if s["risk_limit"] else None,
-               "min_rated_km": float(s["min_rated_km"] or 0), **{k: int(s[k]) for k in ("villages_per_district", "interviews_per_district", "most_per_village")}}
+               "min_rated_km": float(s["min_rated_km"] or 0), **{k: int(s[k]) for k in ("villages_per_district", "interviews_per_district", "most_per_village")},
+               "most_per_sex_per_village": int(s.get("most_per_sex_per_village") or 8)}
     except (KeyError, ValueError) as e:
         stop(f"settings.csv has a missing or unreadable value: {e}")
     if not 0 <= out["agency_share"] <= 1 or (out["risk_limit"] is not None and not 0 < out["risk_limit"] <= 1):
         stop("settings.csv: write shares as numbers between 0 and 1, for example 0.70.")
-    if out["villages_per_district"] * out["most_per_village"] < out["interviews_per_district"]:
+    if not 1 <= out["most_per_sex_per_village"] <= out["most_per_village"]:
+        stop("settings.csv: most_per_sex_per_village must be between 1 and most_per_village.")
+    if out["villages_per_district"] * min(out["most_per_village"], 2 * out["most_per_sex_per_village"]) < out["interviews_per_district"]:
         stop("settings.csv: that many villages cannot hold the interviews under the most per village.")
     return out
 
@@ -157,6 +168,8 @@ def leave_out(rows, limit, min_km):
     out, kept = [], {}
     for line, q, g in read_areas(rows, "include.csv"):
         kept.update((r["village_id"], line) for r in g)
+        for r in g:
+            r["half"] = True
     for line, q, g in read_areas(rows, "exclude.csv"):
         both = [r["village"] for r in g if r["village_id"] in kept and q["village"]]
         if both:
@@ -190,6 +203,20 @@ def arrange(group):
     return out
 
 
+def halve(group, key):
+    """include.csv: in each subdistrict, the listed villages together get half of the size, the others the other half.
+    Returns the name of the size to draw with."""
+    for r in group:
+        r["drawsize"] = r[key]
+    for k in {r["subdistrict"] for r in group if r.get("half")}:
+        here = [r for r in group if r["subdistrict"] == k]
+        fav, rest = sum(r[key] for r in here if r.get("half")), sum(r[key] for r in here if not r.get("half"))
+        if fav and rest:
+            for r in here:
+                r["drawsize"] = r[key] * (fav + rest) / 2 / (fav if r.get("half") else rest)
+    return "drawsize"
+
+
 def chances(group, m, key):
     """Chance of being drawn: m x size / total. A village whose chance would pass 100% is always drawn."""
     sure = set()
@@ -214,24 +241,25 @@ def pick(group, m, u):
 
 def fewest_places(group, m, most):
     """The fewest agency interviews any possible draw of m villages could hold."""
-    chances(group, m, "names")
+    chances(group, m, halve(group, "names"))
     order = arrange(group)
     cum = list(accumulate(r["p"] for r in order if r["p"] < 1))
     starts = sorted({0.0, *(c % 1 for c in cum)})
     return min(sum(r["names"] for r in pick(order, m, u + 1e-9)) for u in starts if u + 1e-9 < 1)
 
 
-def share_names(villages, target, women, most):
+def share_names(villages, target, women, most, cap):
     """Spreads the agency interviews evenly over the villages, keeping women and men as equal as the list allows."""
     got = {r["village_id"]: [0, 0] for r in villages}
     left = {r["village_id"]: [r["women"], r["men"]] for r in villages}
     done = [0, 0]
     for _ in range(target):
         for sex in ((0, 1) if done[0] < women and (done[0] <= done[1] or done[1] >= target - women) else (1, 0)):
-            can = [i for i in got if left[i][sex] and sum(got[i]) < most]
+            can = [i for i in got if left[i][sex] and sum(got[i]) < most and got[i][sex] < cap]
             if can:
                 # fewest interviews first; when a man is added, leave room where women are still available
-                i = min(can, key=lambda i: (min(left[i][0], most - sum(got[i])) if sex and min(left[i][0], 1) and most - sum(got[i]) <= left[i][0] else 0, sum(got[i]), i))
+                room_w = lambda i: min(left[i][0], cap - got[i][0])
+                i = min(can, key=lambda i: (min(room_w(i), most - sum(got[i])) if sex and room_w(i) > 0 and most - sum(got[i]) <= room_w(i) else 0, sum(got[i]), i))
                 got[i][sex] += 1
                 left[i][sex] -= 1
                 done[sex] += 1
@@ -243,11 +271,11 @@ def share_names(villages, target, women, most):
 
 def draw(rows, start, s):
     """One district."""
-    V, N, most = s["villages_per_district"], s["interviews_per_district"], s["most_per_village"]
+    V, N, most, cap = s["villages_per_district"], s["interviews_per_district"], s["most_per_village"], s["most_per_sex_per_village"]
     name, d = rows[0]["district"], rows[0]["district_id"]
     ok = [r for r in rows if r["pop"] and not r.get("out")]
     for r in ok:
-        r["names"] = min(most, r["women"] + r["men"])
+        r["names"] = min(most, min(cap, r["women"]) + min(cap, r["men"]))
     target = round(s["agency_share"] * N)
     listed = [r for r in ok if r["names"]] if target else []
     other = [r for r in ok if r not in listed]
@@ -261,7 +289,7 @@ def draw(rows, start, s):
     chosen = {}
     for group, k, u, key, source in ((listed, m, start["start_listed"], "names", "agency"), (other, V - m, start["start_other"], "size", "listing")):
         if k:
-            chances(group, k, key)
+            chances(group, k, halve(group, key))
             for r in pick(arrange(group), k, u):
                 chosen[r["village_id"]] = source
     if len(chosen) != V:
@@ -270,7 +298,7 @@ def draw(rows, start, s):
     agency = [r for r in listed if r["village_id"] in chosen]
     target = min(target, sum(r["names"] for r in agency))
     women = (N + 1) // 2
-    got, done = share_names(agency, target, min(women, round(target / 2)), most)
+    got, done = share_names(agency, target, min(women, round(target / 2)), most, cap)
     target = sum(done)
     rest_w, rest = women - done[0], N - target
     if rest > (V - m) * most:
@@ -279,9 +307,13 @@ def draw(rows, start, s):
     for n, r in enumerate(field):
         got[r["village_id"]] = [rest // len(field) + (n < rest % len(field)), 0]
     # women and men in the listing villages, spread as evenly as possible
-    w = {r["village_id"]: 0 for r in field}
-    for _ in range(max(0, min(rest_w, rest))):
-        i = min((i for i in w if w[i] < got[i][0]), key=lambda i: (w[i] / got[i][0], chance("sex", i)))
+    # each listing village needs at least (its interviews - cap) women, so that it has no more than cap men
+    w = {r["village_id"]: max(0, got[r["village_id"]][0] - cap) for r in field}
+    if sum(w.values()) > rest_w or rest_w > sum(min(cap, got[i][0]) for i in w):
+        stop(f"{name}: with at most {cap} women and {cap} men per village, the listing villages cannot take {rest_w} women and {rest - rest_w} men. "
+             "Raise villages_per_district or most_per_sex_per_village in settings.csv.")
+    for _ in range(max(0, min(rest_w, rest) - sum(w.values()))):
+        i = min((i for i in w if w[i] < min(cap, got[i][0])), key=lambda i: (w[i] / got[i][0], chance("sex", i)))
         w[i] += 1
     for i in w:
         got[i] = [w[i], got[i][0] - w[i]]
@@ -301,6 +333,7 @@ def draw(rows, start, s):
             backup = near[min(bisect_right(cum, chance("backup", i) * cum[-1]), len(near) - 1)]
             free.remove(backup)
         out.append({"r": r, "o": n + 1, "source": source, "w": got[i][0], "m": got[i][1], "t": sum(got[i]), "b": backup})
+    assert all(q["w"] <= cap and q["m"] <= cap and q["t"] <= most for q in out), f"{name}: a village has more than {cap} of one sex."
     assert sum(q["t"] for q in out) == N and sum(q["w"] for q in out) <= women and max(q["t"] for q in out) <= most
     return out, target
 
@@ -330,7 +363,7 @@ def draw_all(db, s, start):
 
 def frame_key(rows, s):
     """Changes when anything that decides the draw changes: settings, areas left out, names on the list, villages."""
-    return hashlib.sha256(repr((sorted(s.items()), [(r["village_id"], r.get("out"), r["women"], r["men"], r["unknown"], r["pop"], r["size"], r["farm"]) for r in rows])).encode()).hexdigest()[:12]
+    return hashlib.sha256(repr((sorted(s.items()), [(r["village_id"], r.get("out"), r["women"], r["men"], r["unknown"], r["pop"], r["size"], r["farm"], r.get("half")) for r in rows])).encode()).hexdigest()[:12]
 
 
 def set_values(db, values):
@@ -399,7 +432,7 @@ def run(check=False):
                                          "latitude", "longitude", "backup_village", "backup_subdistrict", "backup_id"]] + [
         [q["r"]["district"], q["o"], q["r"]["subdistrict"], q["r"]["village"], q["r"]["village_id"], "Agency list" if q["source"] == "agency" else "Village listing",
          q["t"], q["w"], q["m"], f"{q['r']['p']:.6f}", q["r"]["latitude"], q["r"]["longitude"], *([q["b"]["village"], q["b"]["subdistrict"], q["b"]["village_id"]] if q["b"] else ["", "", ""])] for q in flat])
-    set_values(db, {"frame_key": frame_key(rows, s)})
+    set_values(db, {"frame_key": frame_key(rows, s), "favoured_villages": "; ".join(f"{r['village']} ({r['subdistrict']}, {r['short']})" for r in rows if r.get("half"))})
     load_draws(db)
     print("Saved in the database. The website shows this sample when it is next rendered.")
     return s, rows, flat, left_out, caught

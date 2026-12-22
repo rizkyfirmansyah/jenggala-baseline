@@ -160,6 +160,23 @@ reserve_df <- if (new_layout) {
     )
 }
 reserve_df <- filter(reserve_df, Sex %in% c("Female", "Male"))
+# Which draw the workbook was made from, against the sample kept on the website.
+about <- if ("About" %in% sheets) {
+  a <- read_excel(sample_path, sheet = "About", col_types = "text")
+  setNames(a$value, a$name)
+} else character()
+kept <- tryCatch({
+  con <- DBI::dbConnect(RSQLite::SQLite(), "data/jenggala.sqlite", flags = RSQLite::SQLITE_RO)
+  s <- DBI::dbGetQuery(con, "SELECT name, value FROM setting")
+  DBI::dbDisconnect(con)
+  setNames(s$value, s$name)
+}, error = function(e) character())
+sample_note <- if (!length(about) || is.na(about["sample_signature"])) {
+  "The workbook on Google Drive does not say which draw it was made from. Make it again with scripts/make_workbook.py and upload it."
+} else if (!is.na(kept["sample_signature"]) && about["sample_signature"] != kept["sample_signature"]) {
+  "The workbook on Google Drive was made for another sample than the one kept on the website. Upload the workbook made when the draw was kept, with Manage versions."
+} else NA_character_
+sample_label <- if (length(about) && !is.na(about["kept_draw"]) && nzchar(about["kept_draw"])) paste0("draw ", about["kept_draw"], " of seed ", about["kept_seed"], ", kept on ", about["kept_on"]) else "the first draw (seed 20261225)"
 unlink(sample_path)
 
 # Extract the standardized sample code from the Kobo form's ID field.
@@ -290,7 +307,16 @@ village_progress <- ongoing_results %>%
 
 # One suggestion for each open non-response, never the same person twice: the next
 # person of the same sex in the same village, then in another agency village of the
-# district. In listing villages the next person comes from the village's own listing.
+# district, but only while that village has fewer than most_per_sex people of that sex
+# (most_per_sex_per_village in data/sampling/settings.csv, 8 if the line is missing).
+# In listing villages the next person comes from the village's own listing.
+most_per_sex <- local({
+  s <- tryCatch(read.csv("data/sampling/settings.csv", stringsAsFactors = FALSE), error = function(e) data.frame(name = character(), value = character()))
+  v <- suppressWarnings(as.integer(s$value[s$name == "most_per_sex_per_village"]))
+  if (length(v) == 1 && !is.na(v)) v else 8L
+})
+village_sex <- count(ongoing_results, Desa = `Desa (dari profil kelompok)`, Kecamatan = `Kecamatan (dari profil kelompok)`, Sex, name = "planned")
+moved_in <- character(0)
 free_reserve <- reserve_df %>%
   filter(!(replacement_id %in% c(done_ids, nonresponse_log$`ID Konsolidasi`, nonresponse_log$replacement_sample_id))) %>%
   arrange(Kabupaten, Kecamatan, Desa, Sex, replacement_order)
@@ -308,10 +334,14 @@ reserve_suggestions <- map_dfr(seq_len(nrow(open_cases)), function(i) {
   pool <- free_reserve %>%
     filter(Kabupaten == case$Kabupaten, Sex == case$Sex, !(replacement_id %in% suggested)) %>%
     mutate(same_village = Desa == case$`Desa (dari profil kelompok)` & Kecamatan == case$`Kecamatan (dari profil kelompok)`) %>%
+    left_join(village_sex, by = c("Desa", "Kecamatan", "Sex")) %>%
+    mutate(planned = coalesce(planned, 0L) + map_int(paste(Desa, Kecamatan, Sex), ~ sum(moved_in == .x))) %>%
+    filter(same_village | planned < most_per_sex) %>%
     arrange(desc(same_village), replacement_order, Desa)
-  if (nrow(pool) == 0) return(mutate(base, suggestion = "No name left in this district: decide with the quantitative lead"))
+  if (nrow(pool) == 0) return(mutate(base, suggestion = paste0("No name left in this district within ", most_per_sex, " of each sex per village: decide with the quantitative lead")))
   pick <- pool[1, ]
   suggested <<- c(suggested, pick$replacement_id)
+  if (!pick$same_village) moved_in <<- c(moved_in, paste(pick$Desa, pick$Kecamatan, pick$Sex))
   bind_cols(
     mutate(base, suggestion = if (pick$same_village) "Same village" else "Other village: check the limit per village first"),
     select(pick, replacement_id, replacement_name, replacement_phone, Desa_replacement = Desa, replacement_age_bracket, check_first)
@@ -433,6 +463,12 @@ enumerator_summary <- ongoing_results %>%
 
 **Last refreshed:** `r refreshed_at`  
 **Working tracker:** [Open the Jenggala field tracker](`r tracker_url`)
+**Sample:** `r sample_label`
+
+```{r}
+#| output: asis
+if (!is.na(sample_note)) cat("::: {.callout-warning}\n", sample_note, "\n:::\n", sep = "")
+```
 
 ```{r}
 #| output: asis

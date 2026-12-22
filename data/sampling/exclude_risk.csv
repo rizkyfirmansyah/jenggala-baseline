@@ -31,11 +31,11 @@ Timor Tengah Utara,Miomaffo Barat,Sa'tab,53.03.02.2028,1.05,1.05,1.0,Left out
 Timor Tengah Utara,Biboki Utara,Biloe,53.03.06.2004,0.21,0.21,1.0,Left out by hand
 Timor Tengah Utara,Biboki Utara,Sapaen,53.03.06.2006,1.3,1.19,0.915,Left out by hand
 Timor Tengah Utara,Biboki Utara,Hauteas Barat,53.03.06.2014,0.82,0.82,1.0,Left out by hand
-Timor Tengah Utara,Miomaffo Tengah,Tuabatan,53.03.11.2001,0.63,0.63,1.0,Left out
-Timor Tengah Utara,Miomaffo Tengah,Akomi,53.03.11.2002,0.24,0.24,1.0,Left out
-Timor Tengah Utara,Miomaffo Tengah,Bijaepasu,53.03.11.2003,0.13,0.13,1.0,Left out
-Timor Tengah Utara,Miomaffo Tengah,Neonasi,53.03.11.2004,0.19,0.19,1.0,Left out
-Timor Tengah Utara,Miomaffo Tengah,Tuabatan Barat,53.03.11.2006,1.17,0.99,0.846,Left out
+Timor Tengah Utara,Miomaffo Tengah,Tuabatan,53.03.11.2001,0.63,0.63,1.0,Left out by hand
+Timor Tengah Utara,Miomaffo Tengah,Akomi,53.03.11.2002,0.24,0.24,1.0,Left out by hand
+Timor Tengah Utara,Miomaffo Tengah,Bijaepasu,53.03.11.2003,0.13,0.13,1.0,Left out by hand
+Timor Tengah Utara,Miomaffo Tengah,Neonasi,53.03.11.2004,0.19,0.19,1.0,Left out by hand
+Timor Tengah Utara,Miomaffo Tengah,Tuabatan Barat,53.03.11.2006,1.17,0.99,0.846,Left out by hand
 Timor Tengah Utara,Musi,Oetulu,53.03.12.2002,4.0,4.0,1.0,Left out by hand
 Timor Tengah Utara,Musi,Oeolo,53.03.12.2003,6.31,5.83,0.924,Left out by hand
 Timor Tengah Utara,Musi,Bisafe,53.03.12.2005,0.73,0.73,1.0,Left out by hand
@@ -109,25 +109,25 @@ Timor Tengah Selatan,Kolbano,Se'i,53.02.19.2007,11.56,10.08,0.872,Left out
 Timor Tengah Selatan,Kolbano,Nununamat,53.02.19.2008,10.21,8.48,0.831,Left out
 Timor Tengah Selatan,Kolbano,Pana,53.02.19.2009,8.52,7.5,0.88,Left out
 Timor Tengah Selatan,Kolbano,Haunobenak,53.02.19.2010,5.45,5.45,1.0,Left out
-Timor Tengah Selatan,Kot Olin,Kot'olin,53.02.20.2001,14.45,13.65,0.945,Left out by hand
-Timor Tengah Selatan,Kot Olin,Nunbena,53.02.20.2002,9.3,8.47,0.911,Left out by hand
-Timor Tengah Selatan,Kot Olin,Fatuat,53.02.20.2003,7.07,7.07,1.0,Left out by hand
-Timor Tengah Selatan,Kot Olin,Hoibeti,53.02.20.2004,9.77,9.73,0.996,Left out by hand
-Timor Tengah Selatan,Kot Olin,Nualunat,53.02.20.2005,6.02,6.02,1.0,Left out by hand
-Timor Tengah Selatan,Kot Olin,Binenok,53.02.20.2006,5.77,5.66,0.981,Left out by hand
-Timor Tengah Selatan,Kot Olin,Ponite,53.02.20.2007,2.9,2.9,1.0,Left out by hand
-Timor Tengah Selatan,Kot Olin,O'obibi,53.02.20.2008,4.79,4.11,0.858,Left out by hand
+Timor Tengah Selatan,Kot Olin,Kot'olin,53.02.20.2001,14.45,13.65,0.945,Left out
+Timor Tengah Selatan,Kot Olin,Nunbena,53.02.20.2002,9.3,8.47,0.911,Left out
+Timor Tengah Selatan,Kot Olin,Fatuat,53.02.20.2003,7.07,7.07,1.0,Left out
+Timor Tengah Selatan,Kot Olin,Hoibeti,53.02.20.2004,9.77,9.73,0.996,Left out
+Timor Tengah Selatan,Kot Olin,Nualunat,53.02.20.2005,6.02,6.02,1.0,Left out
+Timor Tengah Selatan,Kot Olin,Binenok,53.02.20.2006,5.77,5.66,0.981,Left out
+Timor Tengah Selatan,Kot Olin,Ponite,53.02.20.2007,2.9,2.9,1.0,Left out
+Timor Tengah Selatan,Kot Olin,O'obibi,53.02.20.2008,4.79,4.11,0.858,Left out
 Timor Tengah Selatan,Noebeba,Fatutnana,53.02.26.2002,6.12,5.14,0.84,Left out by hand
 Timor Tengah Selatan,Noebeba,Eno Nabuasa,53.02.26.2007,6.57,5.55,0.845,Left out by hand
 Timor Tengah Selatan,Kuatnana,Tetaf,53.02.27.2001,9.36,7.79,0.832,Left out by hand
 Timor Tengah Selatan,Kuatnana,Naukae,53.02.27.2002,14.94,12.28,0.822,Left out by hand
 Timor Tengah Selatan,Kuatnana,Enoneontes,53.02.27.2005,9.18,7.93,0.864,Left out by hand
 Timor Tengah Selatan,Kuatnana,Oe Oe,53.02.27.2008,4.96,4.51,0.909,Left out by hand
-Timor Tengah Selatan,Tobu,Tutem,53.02.31.2002,6.76,6.6,0.976,Left out by hand
-Timor Tengah Selatan,Tobu,Tune,53.02.31.2003,5.66,5.56,0.982,Left out by hand
-Timor Tengah Selatan,Tobu,Pubasu,53.02.31.2005,1.77,1.53,0.864,Left out by hand
-Timor Tengah Selatan,Tobu,Huetalan,53.02.31.2006,1.41,1.28,0.908,Left out by hand
-Timor Tengah Selatan,Tobu,Saubalan,53.02.31.2007,2.48,2.48,1.0,Left out by hand
-Timor Tengah Selatan,Tobu,Bestobe,53.02.31.2008,2.04,1.66,0.814,Left out by hand
+Timor Tengah Selatan,Tobu,Tutem,53.02.31.2002,6.76,6.6,0.976,Left out
+Timor Tengah Selatan,Tobu,Tune,53.02.31.2003,5.66,5.56,0.982,Left out
+Timor Tengah Selatan,Tobu,Pubasu,53.02.31.2005,1.77,1.53,0.864,Left out
+Timor Tengah Selatan,Tobu,Huetalan,53.02.31.2006,1.41,1.28,0.908,Left out
+Timor Tengah Selatan,Tobu,Saubalan,53.02.31.2007,2.48,2.48,1.0,Left out
+Timor Tengah Selatan,Tobu,Bestobe,53.02.31.2008,2.04,1.66,0.814,Left out
 Timor Tengah Selatan,Nunbena,Taneotob,53.02.32.2004,1.41,1.41,1.0,Left out by hand
 Timor Tengah Selatan,Nunbena,Feto Mone,53.02.32.2005,2.81,2.33,0.829,Left out by hand
