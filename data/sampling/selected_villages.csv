@@ -1,44 +1,44 @@
 district,no,subdistrict,village,village_id,names_come_from,interviews,women,men,selection_chance,latitude,longitude,backup_village,backup_subdistrict,backup_id
-Takalar,1,Polongbangkeng Selatan,Lantang,73.05.03.2008,Plan list,12,4,8,1.000000,-5.40479,119.51662,Somba Bella,Pattallassang,73.05.07.1003
-Takalar,2,Polongbangkeng Selatan,Moncongkomba,73.05.03.2006,Plan list,8,1,7,1.000000,-5.41395,119.48998,Lakatong,Mangarabombang,73.05.02.2004
-Takalar,3,Mangarabombang,Banggae,73.05.02.2007,Village listing,6,3,3,0.153477,-5.47956,119.42872,Mangadu,Mangarabombang,73.05.02.1002
-Takalar,4,Laikang,Bontoparang,73.05.12.2002,Plan list,1,1,0,0.166667,-5.53457,119.48291,Pattallassang,Pattallassang,73.05.07.1001
-Takalar,5,Mangarabombang,Bontomanai,73.05.02.2008,Plan list,6,1,5,1.000000,-5.51506,119.46758,Palleko,Polongbangkeng Utara,73.05.04.1004
-Takalar,6,Laikang,Punaga,73.05.12.2005,Village listing,6,3,3,0.100475,-5.57272,119.43555,Laikang,Laikang,73.05.12.2006
-Takalar,7,Mappakasunggu,Takalar,73.05.01.1001,Plan list,10,3,7,1.000000,-5.47291,119.41342,,,
-Takalar,8,Galesong Utara,Bontolebang,73.05.06.1004,Village listing,6,3,3,0.182936,-5.25709,119.39218,Sampulungan,Galesong Utara,73.05.06.2012
-Takalar,9,Polongbangkeng Timur,Timbuseng,73.05.11.2006,Plan list,5,4,1,0.833333,-5.37503,119.53009,,,
-Takalar,10,Polongbangkeng Utara,Panrannuangku,73.05.04.1001,Village listing,6,3,3,0.140646,-5.38804,119.46712,Kale Ko'mara,Polongbangkeng Timur,73.05.11.2002
-Takalar,11,Polongbangkeng Timur,Balangtanaya,73.05.11.2007,Plan list,5,5,0,1.000000,-5.38407,119.49286,,,
-Takalar,12,Pattallassang,Pallantikang,73.05.07.1002,Village listing,6,3,3,0.066468,-5.45485,119.42538,Maradekaya,Pattallassang,73.05.07.1005
-Takalar,13,Galesong Selatan,Bontokassi,73.05.05.2009,Plan list,5,5,0,1.000000,-5.37546,119.38375,,,
-Takalar,14,Galesong Selatan,Mangindara,73.05.05.2008,Plan list,5,2,3,1.000000,-5.40256,119.36305,,,
-Takalar,15,Sanrobone,Sanrobone,73.05.08.2003,Plan list,5,4,1,1.000000,-5.43153,119.39158,,,
-Takalar,16,Sanrobone,Tonasa,73.05.08.2006,Village listing,6,3,3,0.087373,-5.41619,119.39566,Laguruda,Sanrobone,73.05.08.2001
-Takalar,17,Sanrobone,Paddinging,73.05.08.2004,Plan list,2,2,0,0.333333,-5.41692,119.41129,,,
-Takalar,18,Galesong,Pa'lalakkang,73.05.09.2009,Village listing,6,3,3,0.079487,-5.31299,119.36713,Parambambe,Galesong,73.05.09.2007
+Takalar,1,Polongbangkeng Selatan,Lantang,73.05.03.2008,Agency list,12,5,7,1.000000,-5.40479,119.51662,Somba Bella,Pattallassang,73.05.07.1003
+Takalar,2,Polongbangkeng Selatan,Moncongkomba,73.05.03.2006,Agency list,8,1,7,1.000000,-5.41395,119.48998,Lakatong,Mangarabombang,73.05.02.2004
+Takalar,3,Polongbangkeng Selatan,Canrego,73.05.03.1004,Village listing,6,3,3,0.175299,-5.46243,119.45774,Bontokadatto,Polongbangkeng Selatan,73.05.03.1003
+Takalar,4,Mangarabombang,Topejawa,73.05.02.2003,Village listing,6,3,3,0.259440,-5.49986,119.43239,Banggae,Mangarabombang,73.05.02.2007
+Takalar,5,Mangarabombang,Bontomanai,73.05.02.2008,Agency list,6,1,5,1.000000,-5.51506,119.46758,Pattallassang,Pattallassang,73.05.07.1001
+Takalar,6,Mappakasunggu,Takalar,73.05.01.1001,Agency list,10,3,7,1.000000,-5.47291,119.41342,,,
+Takalar,7,Polongbangkeng Utara,Mattompodale,73.05.04.1005,Village listing,6,3,3,0.185937,-5.34134,119.47017,Lassang Barat,Polongbangkeng Utara,73.05.04.2016
+Takalar,8,Polongbangkeng Utara,Palleko,73.05.04.1004,Agency list,1,0,1,0.176471,-5.36373,119.46631,,,
+Takalar,9,Polongbangkeng Timur,Balangtanaya,73.05.11.2007,Agency list,5,5,0,1.000000,-5.38407,119.49286,,,
+Takalar,10,Polongbangkeng Utara,Lassang,73.05.04.2007,Village listing,6,3,3,0.108577,-5.32209,119.50969,Massamaturu,Polongbangkeng Timur,73.05.11.2005
+Takalar,11,Polongbangkeng Timur,Timbuseng,73.05.11.2006,Agency list,5,4,1,0.882353,-5.37503,119.53009,,,
+Takalar,12,Pattallassang,Maradekaya,73.05.07.1005,Village listing,6,3,3,0.061979,-5.42176,119.45713,Sabintang,Pattallassang,73.05.07.1008
+Takalar,13,Galesong Selatan,Mangindara,73.05.05.2008,Agency list,5,2,3,1.000000,-5.40256,119.36305,,,
+Takalar,14,Galesong Selatan,Bontokassi,73.05.05.2009,Agency list,5,5,0,1.000000,-5.37546,119.38375,,,
+Takalar,15,Galesong Selatan,Bontomarannu,73.05.05.2007,Village listing,6,3,3,0.095549,-5.38716,119.37217,Barangmamase,Galesong Selatan,73.05.05.2012
+Takalar,16,Sanrobone,Paddinging,73.05.08.2004,Agency list,2,2,0,0.352941,-5.41692,119.41129,,,
+Takalar,17,Sanrobone,Sanrobone,73.05.08.2003,Agency list,5,4,1,1.000000,-5.43153,119.39158,,,
+Takalar,18,Sanrobone,Banyuanyara,73.05.08.2002,Village listing,6,3,3,0.160045,-5.45649,119.40611,Ujung Baji,Sanrobone,73.05.08.2005
 Nagekeo,1,Wolowae,Natatoto,53.16.05.2005,Village listing,6,3,3,0.150362,-8.65447,121.36724,Tendakinde,Wolowae,53.16.05.2003
-Nagekeo,2,Aesesa Selatan,Renduwawo,53.16.07.2005,Plan list,6,0,6,1.000000,-8.67546,121.25366,,,
-Nagekeo,3,Aesesa Selatan,Langedhawe,53.16.07.2003,Plan list,5,5,0,1.000000,-8.61277,121.24563,,,
+Nagekeo,2,Aesesa Selatan,Renduwawo,53.16.07.2005,Agency list,6,0,6,1.000000,-8.67546,121.25366,,,
+Nagekeo,3,Aesesa Selatan,Langedhawe,53.16.07.2003,Agency list,5,5,0,1.000000,-8.61277,121.24563,,,
 Nagekeo,4,Aesesa,Tedamude,53.16.01.2004,Village listing,6,3,3,0.074360,-8.56918,121.14794,Mbay I,Aesesa,53.16.01.1003
-Nagekeo,5,Aesesa,Dhawe,53.16.01.1001,Plan list,10,2,8,1.000000,-8.5952,121.23078,,,
+Nagekeo,5,Aesesa,Dhawe,53.16.01.1001,Agency list,10,2,8,1.000000,-8.5952,121.23078,,,
 Nagekeo,6,Aesesa,Olaia,53.16.01.2008,Village listing,6,3,3,0.143200,-8.64079,121.31595,Nggolonio,Aesesa,53.16.01.2006
-Nagekeo,7,Aesesa,Aerama,53.16.01.2010,Plan list,11,4,7,1.000000,-8.57704,121.34215,,,
-Nagekeo,8,Aesesa,Ngegedhawe,53.16.01.2015,Plan list,5,5,0,1.000000,-8.62901,121.28026,,,
+Nagekeo,7,Aesesa,Aerama,53.16.01.2010,Agency list,11,4,7,1.000000,-8.57704,121.34215,,,
+Nagekeo,8,Aesesa,Ngegedhawe,53.16.01.2015,Agency list,5,5,0,1.000000,-8.62901,121.28026,,,
 Nagekeo,9,Aesesa,Danga,53.16.01.1009,Village listing,6,3,3,0.708275,-8.56954,121.2663,Tadakisa,Aesesa,53.16.01.2016
 Nagekeo,10,Boawae,Natanage Timur,53.16.03.1021,Village listing,6,3,3,0.139351,-8.76004,121.17,Olakile,Boawae,53.16.03.1013
-Nagekeo,11,Boawae,Natanage,53.16.03.1001,Plan list,5,0,5,1.000000,-8.76337,121.1648,,,
-Nagekeo,12,Boawae,Wolowea Timur,53.16.03.2024,Plan list,5,1,4,1.000000,-8.75186,121.23477,,,
-Nagekeo,13,Boawae,Raja,53.16.03.2016,Plan list,5,5,0,1.000000,-8.738,121.25339,,,
+Nagekeo,11,Boawae,Natanage,53.16.03.1001,Agency list,5,0,5,1.000000,-8.76337,121.1648,,,
+Nagekeo,12,Boawae,Wolowea Timur,53.16.03.2024,Agency list,5,1,4,1.000000,-8.75186,121.23477,,,
+Nagekeo,13,Boawae,Raja,53.16.03.2016,Agency list,5,5,0,1.000000,-8.738,121.25339,,,
 Nagekeo,14,Boawae,Mulakoli,53.16.03.2014,Village listing,6,3,3,0.093502,-8.81355,121.21062,Wolowea,Boawae,53.16.03.2017
-Nagekeo,15,Boawae,Raja Selatan,53.16.03.2027,Plan list,5,5,0,1.000000,-8.77736,121.27573,,,
-Nagekeo,16,Boawae,Gerodhere,53.16.03.2018,Plan list,5,5,0,1.000000,-8.71187,121.22143,,,
+Nagekeo,15,Boawae,Raja Selatan,53.16.03.2027,Agency list,5,5,0,1.000000,-8.77736,121.27573,,,
+Nagekeo,16,Boawae,Gerodhere,53.16.03.2018,Agency list,5,5,0,1.000000,-8.71187,121.22143,,,
 Nagekeo,17,Mauponggo,Ua,53.16.04.2015,Village listing,6,3,3,0.093339,-8.8657,121.22497,Wololelu,Mauponggo,53.16.04.2020
-Nagekeo,18,Mauponggo,Bela,53.16.04.2002,Plan list,2,0,2,1.000000,-8.86454,121.131,,,
-Kabupaten Kupang,1,Amarasi Selatan,Nekmese,53.01.18.2003,Plan list,10,2,8,1.000000,-10.24866,123.89287,,,
+Nagekeo,18,Mauponggo,Bela,53.16.04.2002,Agency list,2,0,2,1.000000,-8.86454,121.131,,,
+Kabupaten Kupang,1,Amarasi Selatan,Nekmese,53.01.18.2003,Agency list,10,2,8,1.000000,-10.24866,123.89287,,,
 Kabupaten Kupang,2,Amarasi Selatan,Retraen,53.01.18.2004,Village listing,4,2,2,0.104063,-10.31753,123.84281,Buraen,Amarasi Selatan,53.01.18.1001
 Kabupaten Kupang,3,Kupang Tengah,Penfui Timur,53.01.08.2011,Village listing,4,2,2,0.502449,-10.16466,123.68719,Tarus,Kupang Tengah,53.01.08.1007
-Kabupaten Kupang,4,Kupang Tengah,Mata Air,53.01.08.2013,Plan list,12,3,9,1.000000,-10.13249,123.69076,,,
+Kabupaten Kupang,4,Kupang Tengah,Mata Air,53.01.08.2013,Agency list,12,3,9,1.000000,-10.13249,123.69076,,,
 Kabupaten Kupang,5,Kupang Tengah,Noelbaki,53.01.08.2008,Village listing,4,2,2,0.650582,-10.12674,123.71211,Oebelo,Kupang Tengah,53.01.08.2010
 Kabupaten Kupang,6,Kupang Timur,Tuatuka,53.01.06.1008,Village listing,5,3,2,0.195717,-10.16247,123.84098,Merdeka,Kupang Timur,53.01.06.1005
 Kabupaten Kupang,7,Kupang Timur,Manusak,53.01.06.2016,Village listing,4,2,2,0.356539,-10.09947,123.88019,Nunkurus,Kupang Timur,53.01.06.2002
@@ -47,45 +47,45 @@ Kabupaten Kupang,9,Kupang Timur,Oesao,53.01.06.1004,Village listing,4,2,2,0.4910
 Kabupaten Kupang,10,Amabi Oefeto Timur,Nunmafo,53.01.20.2003,Village listing,5,2,3,0.270732,-10.08998,124.09172,Oemolo,Amabi Oefeto Timur,53.01.20.2008
 Kabupaten Kupang,11,Amabi Oefeto Timur,Pathau,53.01.20.2005,Village listing,4,2,2,0.210284,-10.1552,124.03816,Oenuntono,Amabi Oefeto Timur,53.01.20.2007
 Kabupaten Kupang,12,Amarasi,Oenoni,53.01.09.2006,Village listing,4,2,2,0.107367,-10.20906,123.92891,Tesbatan II,Amarasi,53.01.09.2009
-Kabupaten Kupang,13,Fatuleu,Kuimasi,53.01.10.2012,Plan list,12,10,2,1.000000,-10.06565,123.88889,,,
+Kabupaten Kupang,13,Fatuleu,Kuimasi,53.01.10.2012,Agency list,12,10,2,1.000000,-10.06565,123.88889,,,
 Kabupaten Kupang,14,Fatuleu,Oebola Dalam,53.01.10.2014,Village listing,5,2,3,0.068533,-10.07279,123.96139,Camplong I,Fatuleu,53.01.10.1001
-Kabupaten Kupang,15,Fatuleu,Camplong II,53.01.10.2007,Plan list,12,8,4,1.000000,-10.00914,123.91775,,,
+Kabupaten Kupang,15,Fatuleu,Camplong II,53.01.10.2007,Agency list,12,8,4,1.000000,-10.00914,123.91775,,,
 Kabupaten Kupang,16,Amabi Oefeto,Raknamo,53.01.25.2003,Village listing,4,2,2,0.270474,-10.11762,123.97954,Kuanheum,Amabi Oefeto,53.01.25.2004
 Kabupaten Kupang,17,Nekamese,Tunfeu,53.01.16.2006,Village listing,4,2,2,0.152613,-10.24133,123.64566,Oelomin,Nekamese,53.01.16.2001
 Kabupaten Kupang,18,Taebenu,Baumata,53.01.24.2002,Village listing,5,3,2,0.173787,-10.19854,123.67581,Bokong,Taebenu,53.01.24.2005
-Timor Tengah Utara,1,Biboki Anleu,Motadik,53.03.07.2001,Village listing,4,2,2,0.260001,-9.04968,124.79087,Sifaniha,Biboki Anleu,53.03.07.2003
-Timor Tengah Utara,2,Biboki Anleu,Nonotbatan,53.03.07.2002,Village listing,4,2,2,0.189827,-9.06988,124.76572,Tuamese,Biboki Anleu,53.03.07.2006
-Timor Tengah Utara,3,Biboki Tan Pah,T'Eba Timur,53.03.22.2004,Village listing,4,2,2,0.219860,-9.36651,124.78069,Oerinbesi,Biboki Tan Pah,53.03.22.2002
-Timor Tengah Utara,4,Bikomi Nilulat,Sunkaen,53.03.16.2002,Plan list,8,0,8,1.000000,-9.46256,124.36641,,,
-Timor Tengah Utara,5,Miomaffo Barat,Suanae,53.03.02.2003,Village listing,5,3,2,0.106621,-9.58334,124.32692,Fatunisuan,Miomaffo Barat,53.03.02.2005
-Timor Tengah Utara,6,Insana,Loeram,53.03.08.2007,Plan list,8,2,6,1.000000,-9.47623,124.74578,,,
-Timor Tengah Utara,7,Insana,Manunain B,53.03.08.2008,Village listing,5,3,2,0.105073,-9.42153,124.67855,Fatu'Ana,Insana,53.03.08.2026
-Timor Tengah Utara,8,Insana,Manunain A,53.03.08.2018,Plan list,5,4,1,1.000000,-9.42767,124.69329,,,
-Timor Tengah Utara,9,Insana,Bitauni,53.03.08.1029,Plan list,8,1,7,1.000000,-9.45968,124.66529,,,
-Timor Tengah Utara,10,Insana,Fatoin,53.03.08.2024,Village listing,4,2,2,0.149710,-9.4484,124.70109,Oenbit,Insana,53.03.08.2017
-Timor Tengah Utara,11,Biboki Moenleu,Oepuah Utara,53.03.23.2006,Village listing,4,2,2,0.249931,-9.17385,124.60437,Oepuah Selatan,Biboki Moenleu,53.03.23.2007
-Timor Tengah Utara,12,Insana Barat,Subun,53.03.20.2001,Village listing,4,2,2,0.105071,-9.45754,124.54197,Lapeom,Insana Barat,53.03.20.2003
-Timor Tengah Utara,13,Insana Barat,Oabikase,53.03.20.2009,Plan list,7,2,5,1.000000,-9.50046,124.55749,,,
-Timor Tengah Utara,14,Noemuti,Seo,53.03.04.2003,Village listing,4,2,2,0.078937,-9.63587,124.48423,Banfanu,Noemuti,53.03.04.2010
-Timor Tengah Utara,15,Noemuti,Noebaun,53.03.04.2002,Village listing,4,2,2,0.187180,-9.61072,124.47997,Kiuola,Noemuti,53.03.04.2015
-Timor Tengah Utara,16,Noemuti,Oenak,53.03.04.2011,Plan list,8,7,1,1.000000,-9.57473,124.51622,,,
-Timor Tengah Utara,17,Bikomi Tengah,Oenenu,53.03.15.2002,Plan list,12,12,0,1.000000,-9.43138,124.45612,,,
-Timor Tengah Utara,18,Bikomi Tengah,Oenenu Selatan,53.03.15.2008,Plan list,8,3,5,1.000000,-9.44367,124.44632,,,
-Timor Tengah Selatan,1,Santian,Santian,53.02.25.2001,Village listing,6,3,3,0.044482,-9.79453,124.69112,Manufui,Santian,53.02.25.2003
-Timor Tengah Selatan,2,Mollo Tengah,Oelbubuk,53.02.30.2001,Plan list,5,2,3,0.637681,-9.76392,124.25858,Oenai,Ki'e,53.02.10.2003
-Timor Tengah Selatan,3,Ki'e,Fatukusi,53.02.10.2012,Plan list,5,3,2,0.637681,-9.7661,124.50204,Naile'u,Ki'e,53.02.10.2013
-Timor Tengah Selatan,4,Ki'e,Belle,53.02.10.2004,Village listing,6,3,3,0.131143,-9.90773,124.57535,Oinlasi,Ki'e,53.02.10.2009
-Timor Tengah Selatan,5,Ki'e,Eno Napi,53.02.10.2011,Plan list,6,1,5,0.371981,-9.82357,124.56528,Napi,Ki'e,53.02.10.2005
-Timor Tengah Selatan,6,Fautmolo,Nunukhniti,53.02.28.2002,Plan list,4,3,1,0.212560,-9.76426,124.56937,Bileon,Fautmolo,53.02.28.2006
-Timor Tengah Selatan,7,Amanuban Timur,Sini,53.02.04.2016,Plan list,5,4,1,0.478261,-9.74218,124.52689,Tliu,Amanuban Timur,53.02.04.2017
-Timor Tengah Selatan,8,Amanuban Timur,Pisan,53.02.04.2004,Plan list,7,2,5,0.531401,-9.74046,124.60476,Oe'Ekam,Amanuban Timur,53.02.04.2012
-Timor Tengah Selatan,9,Amanuban Timur,Teluk,53.02.04.2009,Plan list,5,2,3,0.637681,-9.71608,124.64124,Billa,Amanuban Timur,53.02.04.2001
-Timor Tengah Selatan,10,Amanuban Timur,Mauleum,53.02.04.2005,Plan list,8,5,3,0.637681,-9.74373,124.56172,Fatukoto,Mollo Utara,53.02.03.2015
-Timor Tengah Selatan,11,Noebana,Noebana,53.02.24.2001,Village listing,6,3,3,0.065949,-9.76798,124.63851,Suni,Noebana,53.02.24.2003
-Timor Tengah Selatan,12,Mollo Utara,Iusmolo,53.02.03.2019,Plan list,8,1,7,0.531401,-9.67842,124.21304,Haumeni Baki,Amanuban Barat,53.02.07.2013
-Timor Tengah Selatan,13,Mollo Utara,To'manat,53.02.03.2020,Village listing,6,3,3,0.027844,-9.74317,124.22593,Nefokoko,Mollo Utara,53.02.03.2011
-Timor Tengah Selatan,14,Amanuban Barat,Pusu,53.02.07.2011,Village listing,6,3,3,0.095569,-9.90416,124.3305,Nifukani,Amanuban Barat,53.02.07.2015
-Timor Tengah Selatan,15,Kota Soe,Cendana,53.02.01.1002,Plan list,6,4,2,0.318841,-9.87781,124.26499,To'i,Amanatun Selatan,53.02.08.2009
-Timor Tengah Selatan,16,Toianas,Tuataum,53.02.16.2006,Village listing,6,3,3,0.094475,-9.67546,124.79884,Toianas,Toianas,53.02.16.2001
-Timor Tengah Selatan,17,Amanatun Utara,Fatu Oni,53.02.09.2006,Village listing,6,3,3,0.086996,-9.66823,124.71575,Snok,Amanatun Utara,53.02.09.2004
-Timor Tengah Selatan,18,Fatumnasi,Kuanoel,53.02.12.2009,Plan list,5,5,0,0.637681,-9.65331,124.1992,Sillu,Fautmolo,53.02.28.2001
+Timor Tengah Utara,1,Biboki Anleu,Motadik,53.03.07.2001,Village listing,3,2,1,0.286001,-9.04968,124.79087,Sifaniha,Biboki Anleu,53.03.07.2003
+Timor Tengah Utara,2,Biboki Anleu,Nonotbatan,53.03.07.2002,Village listing,4,2,2,0.208810,-9.06988,124.76572,Tuamese,Biboki Anleu,53.03.07.2006
+Timor Tengah Utara,3,Biboki Anleu,Oemanu,53.03.07.2008,Village listing,4,2,2,0.140776,-9.16424,124.66895,Nifutasi,Biboki Anleu,53.03.07.2009
+Timor Tengah Utara,4,Biboki Tan Pah,Oerinbesi,53.03.22.2002,Village listing,3,2,1,0.203048,-9.3477,124.79233,Oekopa,Biboki Tan Pah,53.03.22.2003
+Timor Tengah Utara,5,Bikomi Nilulat,Sunkaen,53.03.16.2002,Agency list,11,0,11,1.000000,-9.46256,124.36641,,,
+Timor Tengah Utara,6,Miomaffo Tengah,N i a n,53.03.11.2005,Village listing,4,2,2,0.253171,-9.51679,124.45143,Suanae,Miomaffo Barat,53.03.02.2003
+Timor Tengah Utara,7,Insana,Manunain A,53.03.08.2018,Agency list,5,4,1,1.000000,-9.42767,124.69329,,,
+Timor Tengah Utara,8,Insana,Oenbit,53.03.08.2017,Village listing,4,2,2,0.269855,-9.42889,124.76368,Nunmafo,Insana,53.03.08.2016
+Timor Tengah Utara,9,Insana,Bitauni,53.03.08.1029,Agency list,8,1,7,1.000000,-9.45968,124.66529,,,
+Timor Tengah Utara,10,Biboki Moenleu,Tunbes,53.03.23.2001,Village listing,4,2,2,0.076331,-9.29319,124.6651,Matabesi,Biboki Moenleu,53.03.23.2003
+Timor Tengah Utara,11,Biboki Moenleu,Kaubele,53.03.23.2005,Village listing,4,2,2,0.160164,-9.22189,124.6354,Oepuah,Biboki Moenleu,53.03.23.2004
+Timor Tengah Utara,12,Insana Barat,Atmen,53.03.20.2007,Village listing,4,2,2,0.152587,-9.48381,124.577,Subun Tualele,Insana Barat,53.03.20.2012
+Timor Tengah Utara,13,Insana Barat,Oabikase,53.03.20.2009,Agency list,7,2,5,1.000000,-9.50046,124.55749,,,
+Timor Tengah Utara,14,Noemuti,Oeperigi,53.03.04.2016,Village listing,4,3,1,0.057804,-9.64399,124.50322,Fatumuti,Noemuti,53.03.04.2014
+Timor Tengah Utara,15,Noemuti,Bijeli,53.03.04.2001,Village listing,4,3,1,0.108075,-9.5952,124.49026,Noebaun,Noemuti,53.03.04.2002
+Timor Tengah Utara,16,Noemuti,Oenak,53.03.04.2011,Agency list,10,7,3,1.000000,-9.57473,124.51622,,,
+Timor Tengah Utara,17,Bikomi Tengah,Oenenu,53.03.15.2002,Agency list,12,12,0,1.000000,-9.43138,124.45612,,,
+Timor Tengah Utara,18,Bikomi Tengah,Oenenu Selatan,53.03.15.2008,Agency list,11,3,8,1.000000,-9.44367,124.44632,,,
+Timor Tengah Selatan,1,Santian,Santian,53.02.25.2001,Village listing,6,3,3,0.046080,-9.79453,124.69112,Manufui,Santian,53.02.25.2003
+Timor Tengah Selatan,2,Mollo Tengah,Oelbubuk,53.02.30.2001,Agency list,5,2,3,0.705882,-9.76392,124.25858,Oenai,Ki'e,53.02.10.2003
+Timor Tengah Selatan,3,Ki'e,Fatukusi,53.02.10.2012,Agency list,5,3,2,0.705882,-9.7661,124.50204,Eno Napi,Ki'e,53.02.10.2011
+Timor Tengah Selatan,4,Ki'e,Naile'u,53.02.10.2013,Agency list,5,4,1,0.294118,-9.88319,124.51626,Napi,Ki'e,53.02.10.2005
+Timor Tengah Selatan,5,Ki'e,Belle,53.02.10.2004,Village listing,6,3,3,0.135857,-9.90773,124.57535,Oinlasi,Ki'e,53.02.10.2009
+Timor Tengah Selatan,6,Fautmolo,Sillu,53.02.28.2001,Agency list,5,1,4,0.588235,-9.77557,124.55369,Nunukhniti,Fautmolo,53.02.28.2002
+Timor Tengah Selatan,7,Amanuban Timur,Sini,53.02.04.2016,Agency list,5,4,1,0.529412,-9.74218,124.52689,Billa,Amanuban Timur,53.02.04.2001
+Timor Tengah Selatan,8,Amanuban Timur,Tliu,53.02.04.2017,Agency list,5,2,3,0.529412,-9.71977,124.54744,Mauleum,Amanuban Timur,53.02.04.2005
+Timor Tengah Selatan,9,Amanuban Timur,Teluk,53.02.04.2009,Agency list,6,3,3,0.705882,-9.71608,124.64124,Fatukoto,Mollo Utara,53.02.03.2015
+Timor Tengah Selatan,10,Amanuban Timur,Oe'Ekam,53.02.04.2012,Agency list,8,3,5,0.705882,-9.69561,124.57041,Haumeni Baki,Amanuban Barat,53.02.07.2013
+Timor Tengah Selatan,11,Noebana,Mella,53.02.24.2004,Village listing,6,3,3,0.084085,-9.79564,124.64261,Mnelapetu,Noebana,53.02.24.2005
+Timor Tengah Selatan,12,Mollo Utara,Iusmolo,53.02.03.2019,Agency list,10,3,7,0.588235,-9.67842,124.21304,,,
+Timor Tengah Selatan,13,Mollo Utara,Lelobatan,53.02.03.2013,Village listing,6,3,3,0.050320,-9.74263,124.17903,Bosen,Mollo Utara,53.02.03.2003
+Timor Tengah Selatan,14,Amanuban Barat,Nule,53.02.07.2008,Village listing,6,3,3,0.182040,-9.89295,124.35914,Nifukani,Amanuban Barat,53.02.07.2015
+Timor Tengah Selatan,15,Toianas,Bokong,53.02.16.2005,Village listing,6,3,3,0.058237,-9.65913,124.78631,Toianas,Toianas,53.02.16.2001
+Timor Tengah Selatan,16,Amanatun Utara,Snok,53.02.09.2004,Village listing,6,3,3,0.098346,-9.69724,124.68654,Sono,Amanatun Utara,53.02.09.2007
+Timor Tengah Selatan,17,Amanatun Selatan,To'i,53.02.08.2009,Agency list,5,2,3,0.705882,-9.81679,124.60353,,,
+Timor Tengah Selatan,18,Fatumnasi,Kuanoel,53.02.12.2009,Agency list,5,5,0,0.705882,-9.65331,124.1992,,,

@@ -7,6 +7,14 @@ HOW TO CHANGE THE SAMPLE: edit these files in data/sampling, then run quarto ren
                           Takalar,Kepulauan Tanakeke,,Hard to reach by boat
     include.csv       areas you keep although the landslide rule would leave them out (same columns)
 To see the effect first:            python scripts/draw_sample.py --check
+
+TEN DRAWS TO CHOOSE FROM
+    python scripts/draw_sample.py --draws 10 [--seed 12345]    ten draws from one seed (a random seed if none is given)
+    python scripts/draw_sample.py --keep 3 --reason "..."      use draw 3 from now on
+    python scripts/draw_sample.py --pick-random                use one of the ten, chosen at random
+    The same buttons are on the page "How the sample is drawn" when it is opened through scripts/sampling_server.py.
+    The draws are saved in data/sampling/draws.csv and in the database. Every keep is added to data/sampling/kept.csv.
+    Keeping a draw copies its random starting points into random_numbers.csv, so every later run gives that draw again.
 To make the Excel workbook as well: python scripts/make_workbook.py
 
 FILES IT WRITES
@@ -26,7 +34,9 @@ HOW THE DRAW WORKS, in each district
 
 FAIR USE
     - Decide what to leave out before fieldwork starts, for access or safety only.
-    - The random numbers are stored and reused. Do not replace them to get a different result.
+    - Each of the ten draws is a proper random sample. Choosing one because of how it looks makes it less random.
+      Decide the rule before you look (for example: the fewest villages far from a town), write it as the reason,
+      or let the script pick one at random. Keep a draw once, before fieldwork, and do not keep looking for a better one.
     No packages are needed, only Python 3.8 or later.
 """
 
@@ -35,7 +45,9 @@ import csv
 import difflib
 import hashlib
 import re
+import secrets
 import sqlite3
+from datetime import date
 import sys
 from bisect import bisect_right
 from itertools import accumulate
@@ -298,21 +310,43 @@ def write_csv(name, rows):
         csv.writer(f).writerows(rows)
 
 
+def stored_starts(db):
+    start = {}
+    for d, item, value in db.execute("SELECT district_id, item, value FROM random_number WHERE item LIKE 'start%' AND position = 0"):
+        start.setdefault(d, {})[item] = value
+    return start
+
+
+def draw_all(db, s, start):
+    """The whole sample for one set of starting points. Returns rows, left out, caught, the villages and the agency counts."""
+    rows = read_frame(db)
+    left_out, caught = leave_out(rows, s["risk_limit"], s["min_rated_km"])
+    flat, supplied = [], {}
+    for d in dict.fromkeys(r["district_id"] for r in rows):
+        q, supplied[d] = draw([r for r in rows if r["district_id"] == d], start[d], s)
+        flat += q
+    return rows, left_out, caught, flat, supplied
+
+
+def frame_key(rows, s):
+    """Changes when anything that decides the draw changes: settings, areas left out, names on the list, villages."""
+    return hashlib.sha256(repr((sorted(s.items()), [(r["village_id"], r.get("out"), r["women"], r["men"], r["unknown"], r["pop"], r["size"], r["farm"]) for r in rows])).encode()).hexdigest()[:12]
+
+
+def set_values(db, values):
+    with db:
+        for k, v in values.items():
+            if db.execute("SELECT value FROM setting WHERE name = ?", (k,)).fetchone() != (str(v),):
+                db.execute("INSERT OR REPLACE INTO setting VALUES (?, ?)", (k, str(v)))
+
+
 def run(check=False):
     if not DB.exists():
         sys.exit(f"File not found: {DB}")
     db = sqlite3.connect(DB)
     s = read_settings()
-    rows = read_frame(db)
-    left_out, caught = leave_out(rows, s["risk_limit"], s["min_rated_km"])
     before = {r[0] for r in db.execute("SELECT village_id FROM sample")}
-    start = {}
-    for d, item, value in db.execute("SELECT district_id, item, value FROM random_number WHERE item LIKE 'start%'"):
-        start.setdefault(d, {})[item] = value
-    flat, supplied = [], {}
-    for d in dict.fromkeys(r["district_id"] for r in rows):
-        q, supplied[d] = draw([r for r in rows if r["district_id"] == d], start[d], s)
-        flat += q
+    rows, left_out, caught, flat, supplied = draw_all(db, s, stored_starts(db))
     ids = {q["r"]["village_id"] for q in flat}
 
     print(f"{sum(bool(r['pop']) and not r.get('out') for r in rows)} of {len(rows)} villages can be drawn.")
@@ -363,13 +397,149 @@ def run(check=False):
          "Kept in (include.csv)" if r["kept"] and not r.get("out") else "Left out" if r.get("out") == "risk" else "Left out by hand"] for r in caught])
     write_csv("selected_villages.csv", [["district", "no", "subdistrict", "village", "village_id", "names_come_from", "interviews", "women", "men", "selection_chance",
                                          "latitude", "longitude", "backup_village", "backup_subdistrict", "backup_id"]] + [
-        [q["r"]["district"], q["o"], q["r"]["subdistrict"], q["r"]["village"], q["r"]["village_id"], "Plan list" if q["source"] == "agency" else "Village listing",
+        [q["r"]["district"], q["o"], q["r"]["subdistrict"], q["r"]["village"], q["r"]["village_id"], "Agency list" if q["source"] == "agency" else "Village listing",
          q["t"], q["w"], q["m"], f"{q['r']['p']:.6f}", q["r"]["latitude"], q["r"]["longitude"], *([q["b"]["village"], q["b"]["subdistrict"], q["b"]["village_id"]] if q["b"] else ["", "", ""])] for q in flat])
+    set_values(db, {"frame_key": frame_key(rows, s)})
+    load_draws(db)
     print("Saved in the database. The website shows this sample when it is next rendered.")
     return s, rows, flat, left_out, caught
+
+
+# ------------------------------------------------------------------ ten draws to choose from
+DRAW_COLS = ["seed", "draw", "made_on", "frame_key", "district_id", "start_listed", "start_other", "village_id", "no", "source", "interviews", "women", "men",
+             "selection_chance", "size", "group_draws", "group_size", "backup_village_id"]
+KEPT_COLS = ["kept_on", "seed", "draw", "reason", "start_numbers_before"]
+
+
+def read_rows(name):
+    path = DIR / name
+    if not path.exists():
+        return []
+    with open(path, encoding="utf-8", newline="") as f:
+        return list(csv.DictReader(f))
+
+
+def load_draws(db):
+    """Copies data/sampling/draws.csv into the database, so that the pages can show it. The CSV is the original."""
+    rows = read_rows("draws.csv")
+    cols = "draw_no INTEGER, village_id TEXT, no INTEGER, source TEXT, interviews INTEGER, women INTEGER, men INTEGER, selection_chance REAL, size REAL, group_draws INTEGER, group_size REAL, backup_village_id TEXT"
+    new = sorted((int(r["draw"]), r["village_id"], int(r["no"]), r["source"], int(r["interviews"]), int(r["women"]), int(r["men"]), float(r["selection_chance"]), float(r["size"]),
+                  int(r["group_draws"]), float(r["group_size"]), r["backup_village_id"] or None) for r in rows)
+    with db:
+        if [c[1] for c in db.execute("PRAGMA table_info(draw_village)")] != [c.split()[0] for c in cols.split(", ")]:
+            db.execute("DROP TABLE IF EXISTS draw_village")
+            db.execute(f"CREATE TABLE draw_village({cols}, PRIMARY KEY(draw_no, village_id))")
+        if new != sorted(db.execute("SELECT * FROM draw_village")):
+            db.execute("DELETE FROM draw_village")
+            db.executemany("INSERT INTO draw_village VALUES (?,?,?,?,?,?,?,?,?,?,?,?)", new)
+    first = rows[0] if rows else {}
+    set_values(db, {"draws_seed": first.get("seed", ""), "draws_made_on": first.get("made_on", ""), "draws_count": len({r["draw"] for r in rows}), "draws_key": first.get("frame_key", "")})
+
+
+def make_draws(n=10, seed=None):
+    """n draws from one seed. Each district gets its own two starting points in each draw."""
+    if not 1 <= n <= 50:
+        stop("Make between 1 and 50 draws.")
+    if seed is None:
+        seed = 100000 + secrets.randbelow(900000)
+    if seed < 1:
+        stop("The seed must be a whole number above 0.")
+    db = sqlite3.connect(DB)
+    s = read_settings()
+    out, today = [DRAW_COLS], date.today().isoformat()
+    for k in range(1, n + 1):
+        start = {d: {"start_listed": chance("draw", seed, k, d, "listed"), "start_other": chance("draw", seed, k, d, "other")} for d in stored_starts(db)}
+        rows, _, _, flat, _ = draw_all(db, s, start)
+        key = frame_key(rows, s)
+        for q in flat:
+            d = q["r"]["district_id"]
+            out.append([seed, k, today, key, d, start[d]["start_listed"], start[d]["start_other"], q["r"]["village_id"], q["o"], q["source"], q["t"], q["w"], q["m"],
+                        round(q["r"]["p"], 9), round(q["r"]["measure"], 9), q["r"]["draws"], round(q["r"]["group_total"], 9), q["b"]["village_id"] if q["b"] else ""])
+        ids = [x[7] for x in out[1:] if x[1] == k]
+        print(f"  Draw {k}: {len(ids)} villages, {sum(x[9] == 'agency' for x in out[1:] if x[1] == k)} with agency names.")
+    write_csv("draws.csv", out)
+    load_draws(db)
+    set_values(db, {"frame_key": key})
+    print(f"{n} draws made with seed {seed}. Saved in data/sampling/draws.csv and the database.")
+    return seed
+
+
+def keep(k, reason):
+    """Uses draw k from now on: its starting points replace the stored ones, and the sample is saved again."""
+    reason = " ".join(str(reason or "").split())
+    if not reason:
+        stop("Give a reason for keeping this draw. It is saved with it.")
+    rows = [r for r in read_rows("draws.csv") if r["draw"] == str(k)]
+    if not rows:
+        stop(f"There is no draw {k}. Make the draws first: python scripts/draw_sample.py --draws 10")
+    db = sqlite3.connect(DB)
+    s = read_settings()
+    now = frame_key(read_frame_checked(db, s), s)
+    if rows[0]["frame_key"] != now:
+        stop("The settings, the areas left out or the agency list changed after these draws were made, so draw "
+             f"{k} would come out differently now. Make new draws first.")
+    old = stored_starts(db)
+    new = {r["district_id"]: {"start_listed": float(r["start_listed"]), "start_other": float(r["start_other"])} for r in rows}
+
+    def put(starts):
+        with db:
+            for d, v in starts.items():
+                for item, value in v.items():
+                    db.execute("UPDATE random_number SET value = ? WHERE district_id = ? AND item = ? AND position = 0", (value, d, item))
+        lines = read_rows("random_numbers.csv")
+        for r in lines:
+            if r["item"] in ("start_listed", "start_other") and r["position"] == "0" and r["district_id"] in starts:
+                r["value"] = repr(starts[r["district_id"]][r["item"]])
+        if lines:
+            write_csv("random_numbers.csv", [list(lines[0])] + [list(r.values()) for r in lines])
+
+    put(new)
+    try:
+        flat = run()[2]
+    except SystemExit:
+        put(old)
+        raise
+    got = sorted((q["r"]["village_id"], q["t"], q["w"], q["m"]) for q in flat)
+    if got != sorted((r["village_id"], int(r["interviews"]), int(r["women"]), int(r["men"])) for r in rows):
+        put(old)
+        run()
+        stop(f"Draw {k} could not be made again, so the earlier sample was put back.")
+    log = read_rows("kept.csv")
+    write_csv("kept.csv", [KEPT_COLS] + [[r[c] for c in KEPT_COLS] for r in log] + [[date.today().isoformat(), rows[0]["seed"], k, reason,
+                                                                                     ";".join(f"{d}:{v['start_listed']}/{v['start_other']}" for d, v in old.items())]])
+    set_values(db, {"kept_seed": rows[0]["seed"], "kept_draw": k, "kept_on": date.today().isoformat(), "kept_reason": reason})
+    print(f"Draw {k} of seed {rows[0]['seed']} is now the sample. Next: python scripts/make_workbook.py, then quarto render.")
+    return k
+
+
+def read_frame_checked(db, s):
+    rows = read_frame(db)
+    leave_out(rows, s["risk_limit"], s["min_rated_km"])
+    return rows
+
+
+def pick_random():
+    n = len({r["draw"] for r in read_rows("draws.csv")})
+    if not n:
+        stop("There are no draws yet. Make them first: python scripts/draw_sample.py --draws 10")
+    k = 1 + secrets.randbelow(n)
+    return keep(k, f"Picked at random by the script: draw {k} of {n}")
 
 
 if __name__ == "__main__":
     a = argparse.ArgumentParser(description="Draw the sample villages from the files in data/sampling.")
     a.add_argument("--check", action="store_true", help="show the result without saving it")
-    run(a.parse_args().check)
+    a.add_argument("--draws", type=int, help="make this many draws to choose from (10)")
+    a.add_argument("--seed", type=int, help="seed for --draws; a random one if not given")
+    a.add_argument("--keep", type=int, help="use this draw from now on")
+    a.add_argument("--reason", help="why this draw is kept (needed with --keep)")
+    a.add_argument("--pick-random", action="store_true", help="keep one of the draws, chosen at random")
+    a = a.parse_args()
+    if a.draws:
+        make_draws(a.draws, a.seed)
+    elif a.keep:
+        keep(a.keep, a.reason)
+    elif a.pick_random:
+        pick_random()
+    else:
+        run(a.check)

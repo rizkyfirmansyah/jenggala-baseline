@@ -108,3 +108,6 @@ body:has(.jg) #quarto-content{margin:0;padding:0;max-width:none}
 .jg .tw{background:var(--ink);border:2px solid #fff}
 .jg .key .ln{height:4px;border:0}
 .jg .mapnote{font-size:14px;margin:6px 0 0}
+.jg a.btn{color:#fff;text-decoration:none;display:inline-flex;align-items:center}
+.jg details{margin:14px 0 0}.jg summary{cursor:pointer;font-weight:600;min-height:32px}.jg summary:focus-visible{outline:3px solid var(--route)}
+.jg .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}

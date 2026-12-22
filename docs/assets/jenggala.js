@@ -49,7 +49,7 @@ const hbar = (l, v, max, t) => `<div class="hb"><span>${esc(l)}</span><span clas
 
 function start(D, G, T) {
   const V = new Map(D.villages.map(v => [v.id, v])), K = new Map(D.subdistricts.map(k => [k.id, k])), DI = new Map(D.districts.map(d => [d.id, d]));
-  const S = new Map(D.sample.map(s => [s.id, s]));
+  let S = new Map(D.sample.map(s => [s.id, s]));
   D.villages.forEach(v => { v.nopop = v.pop == null ? 1 : 0; });
 
   /* one map frame. o: ks districts shown, img farmland layer, fill(area) + level, dots, on, label */
@@ -74,7 +74,7 @@ function start(D, G, T) {
     if (o.dots) Object.entries(g.v).forEach(([i, q]) => { const v = V.get(i); if (v.x && ks.includes(v.d)) t.push(`<path d="${q}" data-i="${i}" fill="var(--out)"/>`); });
     if (o.dots) D.sample.filter(s => ks.includes(V.get(s.id).d) && g.c[s.id]).forEach(s => {
       const [x, y] = g.c[s.id];
-      t.push(`<g data-i="${s.id}" class="hit"><circle cx="${x}" cy="${y}" r="${11 * u}" fill="var(--route)" stroke="#fff" stroke-width="${1.5 * u}"/><text x="${x}" y="${y + 4.2 * u}" text-anchor="middle" style="font-size:${12 * u}px;fill:#fff;stroke:none">${s.o}</text></g>`);
+      t.push(`<g data-i="${s.id}" class="hit"><circle cx="${x}" cy="${y}" r="${11 * u}" fill="var(${s.a ? '--route' : '--ink'})" stroke="#fff" stroke-width="${1.5 * u}"/><text x="${x}" y="${y + 4.2 * u}" text-anchor="middle" style="font-size:${12 * u}px;fill:#fff;stroke:none">${s.o}</text></g>`);
     });
     if (o.label) ks.forEach(k => { const [x, y] = o.at?.[k] || g.dc[k]; SHORT[k].split(' ').length > 2
       ? t.push(`<text text-anchor="middle" style="font-size:${15 * u}px;stroke-width:${4 * u}"><tspan x="${x}" y="${y}">${SHORT[k].slice(0, 12)}</tspan><tspan x="${x}" dy="${16 * u}">${SHORT[k].slice(12).trim()}</tspan></text>`)
@@ -241,7 +241,7 @@ function start(D, G, T) {
       Z.set('Subdistrict boundaries', edges('subdistrict', d, {weight: 1.4, color: '#3c5158'}).map(e => e[1])); Z.set('District boundary', edge);
       Z.set('Towns', T0.map(t => L.marker([t.lat, t.lon], {icon: L.divIcon({className: 'tw', iconSize: [14, 14]}), title: t.n, alt: t.n + ', town', keyboard: false, zIndexOffset: -500})));
       Z.set('Selected villages', S.map(s => { const v = V.get(s.id), r = ls(s.id), q = T?.v[s.id], P = mid(s.id);
-        return L.marker(P, {icon: L.divIcon({className: 'no', iconSize: [26, 26], html: s.o}), alt: v.n, title: v.n}).bindPopup(`<h3>${esc(v.n)}</h3><p>${esc(K.get(v.k).n)}. ${s.t} interviews.</p><p>${num(r.km, 1)} km from ${esc(r.town)} in a straight line.</p>` + (q?.t != null ? `<p><b>${mins(q.t)}</b> by road from ${esc(q.town)}, ${num(q.km, 1)} km.</p>` : '') + `<p>${r.t ? num(r.t, 1) + ' km of rated road in the village, ' + pct(r.hi / r.t) + ' high risk.' : 'No rated road in the village.'}</p>`); }));
+        return L.marker(P, {icon: L.divIcon({className: 'no', iconSize: [26, 26], html: s.o}), alt: v.n, title: v.n}).bindPopup(`<h3>${esc(v.n)}</h3><p>${esc(K.get(v.k).n)}. ${s.t} interview${s.t > 1 ? 's' : ''}, ${s.a ? 'from the agency list' : 'from a village listing'}.</p><p>${num(r.km, 1)} km from ${esc(r.town)} in a straight line.</p>` + (q?.t != null ? `<p><b>${mins(q.t)}</b> by road from ${esc(q.town)}, ${num(q.km, 1)} km.</p>` : '') + `<p>${r.t ? num(r.t, 1) + ' km of rated road in the village, ' + pct(r.hi / r.t) + ' high risk.' : 'No rated road in the village.'}</p>`); }));
       const pickd = new Set(S.map(s => s.id));
       Z.setNames([...T0.map(t => ({t: t.n, at: [t.lat, t.lon], big: 1, shift: 20})), ...S.map(s => ({t: V.get(s.id).n, at: mid(s.id), big: 1, shift: 26})), ...nameList(D.villages.filter(v => v.d === d && !pickd.has(v.id)))],
         () => [...S.map(s => [mid(s.id), 13]), ...T0.map(t => [[t.lat, t.lon], 7])], 'Town and village names');
@@ -263,18 +263,74 @@ function start(D, G, T) {
   /* ---------- Sampling page ---------- */
   if ($('s-map')) {
     let d = 'takalar';
+    /* the sample in use (view 0) or one of the saved draws. Through scripts/sampling_server.py the buttons can also make
+       new draws and keep one; on the published site they only show the saved draws. */
+    let view = 0, live = false, busy = false, KEPT = D.sample;
+    const set = (id, h) => { const e = $(id); if (e) e.innerHTML = h; };
+    const keys = () => [...new Set((D.draws || []).map(r => r.k))].sort((a, b) => a - b);
+    const rowsOf = k => k ? (D.draws || []).filter(r => r.k === k) : KEPT;
+    const median = a => { a = a.filter(x => x != null).sort((x, y) => x - y); const n = a.length; return !n ? null : n % 2 ? a[(n - 1) / 2] : (a[n / 2 - 1] + a[n / 2]) / 2; };
+    const minutes = x => x == null ? 'No data' : Math.round(x) < 60 ? num(x) + ' min' : Math.floor(Math.round(x) / 60) + ' h ' + Math.round(x) % 60 + ' min';
+    const stale = () => !!D.settings.draws_key && D.settings.draws_key !== D.settings.frame_key;
+    const facts = L => { const ag = L.filter(s => s.a), I = L.reduce((q, s) => q + s.t, 0), A = ag.reduce((q, s) => q + s.t, 0), v = L.map(s => V.get(s.id));
+      return {n: L.length, av: ag.length, I, A, W: L.reduce((q, s) => q + s.w, 0), M: L.reduce((q, s) => q + s.m, 0), lo: Math.min(...L.map(s => s.t)), hi: Math.max(...L.map(s => s.t)),
+        sub: new Set(v.map(x => x.k)).size, km: median(v.map(x => x.near_km)), far: Math.max(...v.map(x => x.near_km)), tt: T?.ready ? median(v.map(x => x.t)) : null,
+        same: L.filter(s => KEPT.some(x => x.id === s.id)).length}; };
+    const inUse = () => D.settings.kept_draw ? `draw ${esc(D.settings.kept_draw)} of seed ${esc(D.settings.kept_seed)}, kept on ${esc(D.settings.kept_on)}` : 'the first draw, seed 20261225';
+    const top = () => { const f = facts(D.sample);
+      set('s-showing', view ? `draw ${view} of seed ${esc(D.settings.draws_seed)}, not in use` : 'the sample in use, ' + inUse());
+      set('s-showing2', view ? 'The workbook and the tracking page still follow the sample in use.' : 'The workbook and the tracking page follow this sample.');
+      set('s-n-drawn', f.n); set('s-n-range', `${f.lo}–${f.hi}`); set('s-n-int', f.I);
+      set('s-n-split', f.av ? `${f.av} with agency names, ${f.n - f.av} with a fresh listing.` : `${esc(D.settings.villages_per_district)} in each district.`);
+      set('s-n-who', (f.A ? `${f.A} from the agency list, ${f.I - f.A} from listings. ` : '') + `${f.W} women and ${f.M} men.`);
+      document.querySelectorAll('.s-own').forEach(e => e.textContent = pct(f.A / f.I));
+      set('s-agi', f.A); set('s-lsi', f.I - f.A); if (f.I > f.A) set('s-wider', Math.round(10 * (Math.sqrt(f.I / (f.I - f.A)) - 1)) * 10);
+      const x = D.sample.find(s => !s.a && s.p < 1);
+      if (x && x.w && $('s-calc')) { const v = V.get(x.id);
+        set('s-calc', `<h3>Worked example: ${esc(v.n)}, ${esc(K.get(v.k).n)}, ${esc(DI.get(v.d).n)}</h3><p>Size of the village<br><code>${num(x.f)} farmers × ${num(x.pop)} ÷ ${num(x.apop)} residents = ${num(x.z, 1)}</code></p>` +
+          `<p>Chance of being drawn<br><code>${x.g} draws × ${num(x.z, 1)} ÷ ${num(x.gz, 1)} total size = ${pct(x.p)}</code></p>` +
+          `<p>Weight of one interview, if 20 women are eligible and ${x.w} are interviewed (made-up numbers)<br><code>1 ÷ (${num(x.p, 3)} × ${x.w} ÷ 20) = ${num(20 / (x.p * x.w))}</code></p>` +
+          '<p class="note" style="margin:0">The district score is the weighted average of the personal scores. Use the village as the cluster when calculating margins of error.</p>'); } };
+    const table = () => { const h = (t, n) => `<th scope="col"${n ? ' class="n"' : ''}>${t}</th>`, K0 = keys();
+      set('s-drawinfo', K0.length ? `${K0.length} draws, made on ${esc(D.settings.draws_made_on)} with seed ${esc(D.settings.draws_seed)}. The sample in use is ${inUse()}.` +
+        (stale() ? ' <strong>The settings, the areas left out or the agency list changed after these draws were made. Make new draws before keeping one.</strong>' : '') : 'No draws saved yet. Make them with the button below, or run: python scripts/draw_sample.py --draws 10');
+      set('s-draws', `<thead><tr>${h('Sample')}${h('Villages with agency names', 1)}${h('Agency interviews', 1)}${h('Subdistricts visited', 1)}${h('Median distance to a town (km)', 1)}${h('Farthest village (km)', 1)}${T?.ready ? h('Median travel time', 1) : ''}${h('Same villages', 1)}${h('<span class="sr-only">Show</span>')}</tr></thead><tbody>` +
+        [0, ...K0].map(k => { const f = facts(rowsOf(k));
+          return `<tr${k === view ? ' class="on"' : ''}><th scope="row" style="white-space:nowrap">${k ? 'Draw ' + k : 'In use'}</th><td class="n">${f.av}</td><td class="n">${f.A}</td><td class="n">${f.sub}</td><td class="n">${num(f.km, 1)}</td><td class="n">${num(f.far, 1)}</td>${T?.ready ? `<td class="n">${minutes(f.tt)}</td>` : ''}<td class="n">${f.same} of ${f.n}</td>` +
+            `<td><button class="btn" type="button" data-k="${k}" aria-pressed="${k === view}"${k === view ? ' disabled' : ''}>${k === view ? 'Shown' : 'Show'}</button></td></tr>`; }).join('') + '</tbody>'); };
+    const controls = () => { ['s-seed', 's-new', 's-why', 's-pick'].forEach(i => $(i).disabled = !live || busy);
+      $('s-pick').disabled ||= !keys().length || stale();
+      $('s-keep').disabled = !live || busy || !view || stale(); $('s-keep').textContent = view ? `Keep draw ${view}` : 'Keep the draw shown'; };
+    const pick = k => { view = keys().includes(k) ? k : 0; D.sample = rowsOf(view); S = new Map(D.sample.map(s => [s.id, s])); table(); top(); controls(); show(); };
+    const apply = st => { D.draws = st.draws; KEPT = st.sample; Object.assign(D.settings, st.settings); pick(view); };
+    const post = async (path, body, wait) => { busy = true; controls(); set('s-status', wait);
+      try { const r = await fetch('api/' + path, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)}), j = await r.json();
+        if (j.state) apply(j.state); set('s-status', esc(j.message) + (j.log ? `<details><summary>What the script printed</summary><pre style="white-space:pre-wrap">${esc(j.log)}</pre></details>` : ''));
+        return j; } catch (e) { set('s-status', 'The local server did not answer. Is scripts/sampling_server.py still running?'); } finally { busy = false; controls(); } };
+    $('s-draws').onclick = e => { const b = e.target.closest('button[data-k]'); if (b) pick(+b.dataset.k); };
+    $('s-new').onclick = () => { const seed = $('s-seed').value.trim();
+      if (seed && !/^[1-9]\d{0,8}$/.test(seed)) { set('s-status', 'Type the seed as a whole number above 0, or leave it empty for a random one.'); return; }
+      view = 0; post('draws', {seed: seed ? +seed : null}, 'Making 10 draws…'); };
+    $('s-keep').onclick = () => { const why = $('s-why').value.trim();
+      if (!why) { set('s-status', 'Type the reason for keeping this draw first. It is saved with the draw.'); $('s-why').focus(); return; }
+      if (!confirm(`Keep draw ${view} as the sample?\n\nIt replaces the sample in use. A new workbook is made for the field team and the tracking page, and names already changed by hand in the old workbook do not carry over.`)) return;
+      const k = view; view = 0; post('keep', {draw: k, reason: why}, `Keeping draw ${k} and making the workbook…`); };
+    $('s-pick').onclick = () => { if (!confirm('Let the script choose one of the draws at random and keep it as the sample?')) return; view = 0; post('pick', {}, 'Choosing a draw at random…'); };
+    const probe = async () => { try { const r = await fetch('api/state', {cache: 'no-store'}); if (!r.ok) throw 0; const st = await r.json(); live = true; apply(st);
+        set('s-status', 'Connected to scripts/sampling_server.py on this computer. The buttons save to data/sampling and the database.'); }
+      catch { set('s-status', 'These buttons work only on your own computer: run <code>python scripts/sampling_server.py</code> and open the address it prints. Here you can still compare the saved draws.'); controls(); } };
     $('s-d').innerHTML = each(q => `<option value="${q.id}">${esc(q.n)}</option>`);
     const list = () => D.sample.filter(s => V.get(s.id).d === d).sort((a, b) => a.o - b.o);
     const redraw = sized($('s-map'), w => map(DI.get(d).frame, {ks: [d], zoom: 1, img: 1, dots: 1, px: w, alt: 'Selected villages in ' + DI.get(d).n}));
     const show = () => { redraw(); const L = list(); $('s-outkey').hidden = !D.villages.some(v => v.x && v.d === d);
-      $('s-table').innerHTML = `<thead><tr><th scope="col" class="n">No.</th><th scope="col">Village</th><th scope="col">Subdistrict</th><th scope="col" class="n" style="white-space:normal">Interviews</th><th scope="col" class="n">Women</th><th scope="col" class="n">Men</th><th scope="col" class="n" style="white-space:normal">Farmland share</th><th scope="col" class="n" style="white-space:normal">Km to nearest town</th><th scope="col" class="n" style="white-space:normal">Chance of selection</th><th scope="col">Backup village</th></tr></thead><tbody>` +
-        L.map(s => { const v = V.get(s.id), b = V.get(s.b); return `<tr><td class="n">${s.o}</td><th scope="row">${esc(v.n)}${s.a ? ' <span title="Some youth here are on the agency list">†</span>' : ''}</th><td>${esc(K.get(v.k).n)}</td><td class="n">${s.t}</td><td class="n">${s.w}</td><td class="n">${s.m}</td><td class="n">${pct(v.farm / v.ha)}</td><td class="n">${num(v.near_km)}</td><td class="n">${pct(s.p)}</td><td>${esc(b.n)}${b.k !== v.k ? ' (' + esc(K.get(b.k).n) + ')' : ''}</td></tr>`; }).join('') +
-        `</tbody><tfoot><tr><td></td><th scope="row" colspan="2">Total</th><td class="n"><b>${L.reduce((q, s) => q + s.t, 0)}</b></td><td class="n"><b>${L.reduce((q, s) => q + s.w, 0)}</b></td><td class="n"><b>${L.reduce((q, s) => q + s.m, 0)}</b></td><td colspan="4"></td></tr></tfoot>`; };
+      $('s-table').innerHTML = `<thead><tr><th scope="col" class="n">No.</th><th scope="col">Village</th><th scope="col">Subdistrict</th><th scope="col">People come from</th><th scope="col" class="n" style="white-space:normal">Interviews</th><th scope="col" class="n">Women</th><th scope="col" class="n">Men</th><th scope="col" class="n" style="white-space:normal">Farmland share</th><th scope="col" class="n" style="white-space:normal">Km to nearest town</th><th scope="col" class="n" style="white-space:normal">Chance of selection</th><th scope="col">Backup village</th></tr></thead><tbody>` +
+        L.map(s => { const v = V.get(s.id), b = V.get(s.b); return `<tr><td class="n">${s.o}</td><th scope="row">${esc(v.n)}</th><td>${esc(K.get(v.k).n)}</td><td>${s.a ? 'Agency list' : 'Village listing'}</td><td class="n">${s.t}</td><td class="n">${s.w}</td><td class="n">${s.m}</td><td class="n">${pct(v.farm / v.ha)}</td><td class="n">${num(v.near_km)}</td><td class="n">${pct(s.p)}</td><td>${b ? esc(b.n) + (b.k !== v.k ? ' (' + esc(K.get(b.k).n) + ')' : '') : 'None left'}</td></tr>`; }).join('') +
+        `</tbody><tfoot><tr><td></td><th scope="row" colspan="3">Total</th><td class="n"><b>${L.reduce((q, s) => q + s.t, 0)}</b></td><td class="n"><b>${L.reduce((q, s) => q + s.w, 0)}</b></td><td class="n"><b>${L.reduce((q, s) => q + s.m, 0)}</b></td><td colspan="4"></td></tr></tfoot>`; };
     $('s-d').onchange = e => { d = e.target.value; show(); };
-    $('s-copy').onclick = async () => { const t = [['No', 'Village', 'Village code', 'Subdistrict', 'Interviews', 'Women', 'Men', 'Backup village', 'Backup code'], ...list().map(s => { const v = V.get(s.id), b = V.get(s.b); return [s.o, v.n, v.id, K.get(v.k).n, s.t, s.w, s.m, b.n, b.id]; })].map(r => r.join('\t')).join('\n');
+    $('s-copy').onclick = async () => { const t = [['No', 'Village', 'Village code', 'Subdistrict', 'People come from', 'Interviews', 'Women', 'Men', 'Backup village', 'Backup code'], ...list().map(s => { const v = V.get(s.id), b = V.get(s.b); return [s.o, v.n, v.id, K.get(v.k).n, s.a ? 'Agency list' : 'Village listing', s.t, s.w, s.m, b?.n || '', b?.id || '']; })].map(r => r.join('\t')).join('\n');
       try { await navigator.clipboard.writeText(t); $('s-copied').textContent = 'Copied. Paste it into a spreadsheet.'; } catch { $('s-copied').textContent = 'Copying was blocked. Select the table and copy it instead.'; } };
-    hover($('s-map'), i => { if (V.get(i).x) return gone(i); const v = V.get(i), s = S.get(i); return s && `<b>${esc(v.n)}</b>, ${esc(K.get(v.k).n)}<br>${s.t} interviews: ${s.w} women, ${s.m} men`; });
-    show();
+    hover($('s-map'), i => { if (V.get(i).x) return gone(i); const v = V.get(i), s = S.get(i); return s && `<b>${esc(v.n)}</b>, ${esc(K.get(v.k).n)}<br>${s.t} interviews: ${s.w} women, ${s.m} men<br>${s.a ? 'People on the agency list' : 'Village listing'}`; });
+    pick(0); probe();
   }
   if ($('s-left') && D.left_out?.length) { $('s-left').hidden = false;
     $('s-leftt').innerHTML = '<thead><tr><th scope="col">Area</th><th scope="col">District</th><th scope="col" class="n">Villages</th><th scope="col" class="n">Residents</th><th scope="col" class="n">Farmers aged 19–39</th><th scope="col" class="n">Share of the district\'s farmers aged 19–39</th><th scope="col">Reason</th></tr></thead><tbody>' +
@@ -292,7 +348,7 @@ if (el) {
     c.forEach(([k]) => delete r[k]);
   }
   D.districts.forEach(d => d.top = (D.products || []).filter(p => p.d === d.id).map(p => [p.n, p.v]));
-  ['villages', 'sample', 'left_out', 'towns'].forEach(k => D[k] ||= []);
+  ['villages', 'sample', 'draws', 'left_out', 'towns'].forEach(k => D[k] ||= []);
   D.settings ||= {};
   (D.frames || []).forEach(f => G[f.f] = {...f, v: {}, k: {}, d: {}, c: {}, dc: {}});
   (D.shapes || []).forEach(s => { const g = G[s.f]; g[by[s.l]][s.i] = s.p; if (s.l === 'village') g.c[s.i] = [s.x, s.y]; if (s.l === 'district') g.dc[s.i] = [s.x, s.y]; });

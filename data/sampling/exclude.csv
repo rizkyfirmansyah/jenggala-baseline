@@ -1,5 +1,8 @@
 district,subdistrict,village,reason
 Takalar,Kepulauan Tanakeke,,Hard to reach: islands with limited access
+Takalar,Galesong Utara,,Not potential beneficiaries
+Takalar,Galesong,,Not potential beneficiaries
+Takalar,Laikang,,Not potential beneficiaries
 Kupang,Semau,,Hard to reach: islands with limited access
 Kupang,Semau Selatan,,Hard to reach: islands with limited access
 Kupang,Semau Selatan,,Hard to reach: islands with limited access
@@ -25,6 +28,8 @@ Timor Tengah Selatan,Kuan Fatu,,Belum termasuk area calon beneficiaries
 Timor Tengah Selatan,Kualin,,Belum termasuk area calon beneficiaries
 Timor Tengah Selatan,Amanuban Tengah,,Belum termasuk area calon beneficiaries
 Timor Tengah Selatan,Amanuban Selatan,,Belum termasuk area calon beneficiaries
+Timor Tengah Selatan,Amanuban Timur,Pisan,Belum termasuk area calon beneficiaries
+Timor Tengah Selatan,Fautmolo,Bileon,Belum termasuk area calon beneficiaries
 Timor Tengah Selatan,Kot'olin,,Belum termasuk area calon beneficiaries
 Timor Tengah Selatan,Mollo Barat,,Belum termasuk area calon beneficiaries
 Timor Tengah Selatan,Tobu,,Belum termasuk area calon beneficiaries
@@ -32,6 +37,7 @@ Timor Tengah Selatan,Nunbena,,Belum termasuk area calon beneficiaries
 Timor Tengah Selatan,Polen,,Belum termasuk area calon beneficiaries
 Timor Tengah Selatan,Batu Putih,,Belum termasuk area calon beneficiaries
 Timor Tengah Selatan,Kuatnana,,Belum termasuk area calon beneficiaries
+Timor Tengah Selatan,Kota Soe,,Not applicable
 Nagekeo,Keo Tengah,,Tidak direkomendasikan atas resiko keselamatan mengingat medan perbukitan tinggi, jurang terjal, dan sebagian wilayah pesisir selatan. BPS dan laporan kecamatan menyebut adanya jalan sempit dan rusak akibat longsor berulang pada musim hujan. Jarak 65 km dari pusat kota Mbay.
 Nagekeo,Nangaroro,,Tidak direkomendasikan atas resiko keselamatan: Terdapat laporan gangguan akses jalan akibat longsor di kawasan Nagekeo, termasuk ruas yang menghubungkan wilayah Nangaroro dan Keo Tengah; BPBD melaporkan sejumlah ruas di Nangaroro terdampak longsor dan memerlukan penanganan pada 2026.
 Timor Tengah Utara,Musi,,Tercatat 1 desa terdampak longsor.
@@ -47,3 +53,4 @@ Timor Tengah Utara,Insana Fafinesu,,Tidak ada catatan banjir/longsor; akses perl
 Timor Tengah Utara,Biboki Selatan,,Tercatat 1 desa terdampak banjir dan 1 longsor. Potensi padi ladang, jagung, ubi kayu, ubi jalar, kacang tanah, kacang hijau; serta berbagai komoditas buah-buahan. Tapi jarak jauh, 41 km dari pusat kota Kefa
 Timor Tengah Utara,Biboki Utara,,Tercatat 3 desa terdampak banjir.
 Timor Tengah Utara,Biboki Feotleu,,Tidak ada catatan banjir/longsor pada tabel 2022–2024; BPBD melaporkan banjir pada 2024.
+Timor Tengah Utara,Insana,Loeram,Belum termasuk area calon beneficiaries

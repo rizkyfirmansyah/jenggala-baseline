@@ -42,10 +42,17 @@ get_villages <- function() q(paste("SELECT v.village_id id, v.district_id d, sub
   FROM v_village v JOIN village_access a USING(village_id) LEFT JOIN travel_time t USING(village_id)
   JOIN district d ON d.district_id = v.district_id ORDER BY d.sort_order, v.village_id"))
 
-get_sample <- function() q("SELECT s.village_id id, no o, interviews t, women w, men m, selection_chance p, on_agency_list a, backup_village_id b, longitude lon, latitude lat
-  FROM sample s JOIN village USING(village_id) JOIN district d USING(district_id) ORDER BY d.sort_order, no")
+get_sample <- function() q("SELECT s.village_id id, no o, interviews t, s.women w, s.men m, selection_chance p, source = 'agency' a, backup_village_id b, v.longitude lon, v.latitude lat,
+  s.size z, group_draws g, group_size gz, v.farmers_19_39 f, v.population pop, v.area_population apop
+  FROM sample s JOIN v_village v USING(village_id) JOIN district d ON d.district_id = v.district_id ORDER BY d.sort_order, no")
 
-get_left_out <- function() q("SELECT l.district_id d, l.subdistrict k, l.village v, reason why, COUNT(*) nv, COUNT(v.population) nd,
+get_draws <- function() {
+  if (!nrow(q("SELECT 1 FROM sqlite_master WHERE name = 'draw_village'"))) return(data.frame())
+  q("SELECT draw_no k, s.village_id id, no o, interviews t, s.women w, s.men m, selection_chance p, source = 'agency' a, backup_village_id b, v.longitude lon, v.latitude lat,
+  s.size z, group_draws g, group_size gz, v.farmers_19_39 f, v.population pop, v.area_population apop
+  FROM draw_village s JOIN v_village v USING(village_id) JOIN district d ON d.district_id = v.district_id ORDER BY draw_no, d.sort_order, no")
+}
+get_left_out <- function() q("SELECT l.district_id d, l.subdistrict k, line >= 10000 rule, l.village v, reason why, COUNT(*) nv, COUNT(v.population) nd,
   SUM(v.population) pop, SUM(v.size) y, d.farmers_19_39 all_y
   FROM left_out l JOIN v_village v USING(village_id) JOIN v_district d ON d.district_id = l.district_id GROUP BY line ORDER BY line")
 
